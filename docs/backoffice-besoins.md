@@ -142,7 +142,7 @@ Les problèmes :
 - **Réveil de la base** : Serverless SQL s'endort quand elle ne sert pas, d'où
   quelques secondes d'attente à la première requête. C'est acceptable.
 
-### 5.2 Variante : API d'administration sur la fonction existante
+### 5.2 Variante : outil local qui passe par une API d'administration
 
 Le back-office (local ou hébergé) ne parle qu'à l'API Scaleway, avec de
 nouvelles routes `/admin/...` protégées. Seule la fonction détient les secrets
@@ -170,7 +170,113 @@ Le back-office est une page web sur Cloudflare, par exemple
 - Il faut quand même vérifier côté API que l'appel vient bien de Cloudflare
   Access (jeton signé), sinon l'API admin reste ouverte à qui la trouve.
 
-### 5.4 Comparaison rapide
+« Hébergé » ne veut pas dire un nouveau serveur : le back-office se découpe
+en deux morceaux, qui réutilisent chacun ce qui existe déjà.
+
+```
+Navigateur de l'associé
+   │
+   ▼
+admin.picaron.fr ─────────── Cloudflare Pages, derrière Cloudflare Access
+   │  (écrans seulement,      (connexion par code reçu par email)
+   │   ni données ni secret)
+   ▼
+API Scaleway, routes /admin ─ vérifie que l'appel vient d'un associé connecté
+   │  (seule à détenir les secrets)
+   ├──► base Serverless SQL (commandes)
+   └──► API Mondial Relay (étiquettes)
+```
+
+1. **L'interface** : un petit site statique, comme le site public. Il ne
+   contient que des écrans. Cloudflare Access le protège : sans email
+   autorisé et code reçu, la page ne s'affiche pas.
+2. **Les données et les actions** : de nouvelles routes `/admin/...` côté
+   Scaleway. C'est là, et seulement là, que se trouvent la clé de la base et
+   la clé Mondial Relay.
+
+Point technique à régler à la conception : l'interface et l'API ne sont pas
+sur le même domaine, donc le jeton Cloudflare Access n'est pas envoyé
+automatiquement à l'API Scaleway. Deux pistes, à comparer :
+
+- un petit relais sur Cloudflare (`admin.picaron.fr/api/...`, fonction
+  Cloudflare Pages) qui transmet l'appel à Scaleway avec le jeton Access ;
+- ou une adresse d'API sur le domaine Picaron (`admin-api.picaron.fr`)
+  protégée elle aussi par Cloudflare Access.
+
+### 5.4 Où placer les deux morceaux
+
+#### Interface : projet Cloudflare séparé, ou dans le site public ?
+
+**Projet Cloudflare Pages séparé** (`admin.picaron.fr`), recommandé.
+
+- Avantages :
+  - aucun code d'administration n'est livré avec le site public, donc rien
+    à découvrir pour un visiteur curieux ;
+  - Cloudflare Access protège tout le projet d'un coup, sans risque d'oublier
+    une page ;
+  - le site public et le back-office se déploient indépendamment : une erreur
+    dans l'un ne bloque pas l'autre.
+- Inconvénients :
+  - un projet Cloudflare de plus à créer et à configurer (une fois) ;
+  - une adresse en plus dans le DNS, et une pour staging.
+
+**Dans le site public** (pages `/admin` du même projet).
+
+- Avantages :
+  - rien de nouveau à créer chez Cloudflare ;
+  - même code, même mise en page, même build.
+- Inconvénients :
+  - le code des écrans d'administration est publié avec le site, même si les
+    données restent protégées par l'API ;
+  - Access doit protéger un chemin précis : une erreur de règle expose la
+    page ;
+  - le contrôle « pas de réglage de test en production »
+    (`check-production-build`) et les tests du site public doivent aussi
+    couvrir l'admin, ce qui alourdit chaque déploiement de la boutique.
+
+Dans les deux cas, le code peut rester dans le dépôt `picaron-website` pour
+partager les types et la mise en forme (voir A6).
+
+#### API admin : dans la fonction actuelle, ou une fonction séparée ?
+
+**Fonction séparée `admin`**, dans le même espace Scaleway, recommandée.
+
+- Avantages :
+  - **cloisonnement** : la fonction publique de la boutique, appelée par
+    n'importe quel visiteur, ne détient ni la clé Mondial Relay ni le code
+    qui modifie les commandes ; une faille dans la boutique n'ouvre pas
+    l'admin, et inversement ;
+  - **droits séparés** : chaque fonction peut avoir sa propre clé de base
+    (applications IAM différentes), révocable sans couper l'autre ;
+  - **mises à jour sans risque pour la boutique** : modifier l'admin ne
+    redéploie pas la fonction qui encaisse les paiements ;
+  - réglages propres : délai plus long pour les étiquettes par lot,
+    origines autorisées limitées à `admin.picaron.fr`.
+- Inconvénients :
+  - une ressource Terraform de plus, et un second paquet à construire
+    (`build:functions`) ;
+  - des secrets en double à tenir à jour (adresse de la base par exemple) ;
+  - son propre « réveil » : la première requête après une pause attend
+    quelques secondes, en plus de celui de la base.
+- Coût : quasi nul, elle ne tourne que quand un associé s'en sert.
+
+**Routes ajoutées à la fonction `api` actuelle.**
+
+- Avantages :
+  - le plus simple : pas de nouvelle ressource, un seul déploiement ;
+  - un seul jeu de secrets et de réglages.
+- Inconvénients :
+  - la fonction exposée au public détient aussi la clé Mondial Relay et le
+    code d'administration ; une erreur de contrôle d'accès sur une route
+    `/admin` est directement exploitable depuis Internet ;
+  - chaque évolution de l'admin redéploie la fonction des paiements ;
+  - les origines autorisées (CORS) mélangent le site public et l'admin.
+
+Le code commun (lecture des commandes, configuration, accès à la base) reste
+dans `lib/server` dans les deux cas : la fonction séparée n'est qu'un second
+point d'entrée, comme `functions/api/handler.ts`.
+
+### 5.5 Comparaison rapide
 
 | | 5.1 Local + base directe | 5.2 Local + API admin | 5.3 Hébergé + API admin |
 |---|---|---|---|
@@ -181,11 +287,13 @@ Le back-office est une page web sur Cloudflare, par exemple
 | Journal par associé | Difficile | Oui | Oui |
 | Travail de développement | Plus faible au départ | Moyen | Moyen, plus la config Access |
 
-**Avis préliminaire** : 5.3, ou 5.2 si vous tenez à une application locale.
+**Avis préliminaire** : 5.3, avec une interface sur un projet Cloudflare
+séparé et une fonction Scaleway `admin` séparée (voir le 5.4). Sinon 5.2 si
+vous tenez à une application locale.
 La connexion directe (5.1) marche techniquement, mais met une clé d'accès à
 toutes les données clients sur chaque PC et dépend d'IP qui changent.
 
-### 5.5 Mondial Relay : création d'étiquettes
+### 5.6 Mondial Relay : création d'étiquettes
 
 - Deux interfaces existent :
   - l'ancien web service SOAP (`WSI2_CreationEtiquette`), avec code enseigne
@@ -202,7 +310,7 @@ toutes les données clients sur chaque PC et dépend d'IP qui changent.
 - Créer une étiquette crée une expédition facturable : il faut éviter les
   doubles clics et les créations en double.
 
-### 5.6 Changements de base prévisibles
+### 5.7 Changements de base prévisibles
 
 À ajouter à `schema.sql`, toujours en `ALTER ... IF NOT EXISTS` :
 
@@ -221,7 +329,7 @@ toutes les données clients sur chaque PC et dépend d'IP qui changent.
 
 ### Architecture et sécurité
 
-- **A1. Local ou hébergé ?** Voir le 5.4. C'est la décision qui conditionne
+- **A1. Local ou hébergé ?** Voir le 5.5. C'est la décision qui conditionne
   presque tout le reste.
 - **A2. Connexion directe à la base ou API admin ?** Si connexion directe :
   accepter une clé IAM par PC, ou une clé commune ? Restreindre par IP
@@ -239,6 +347,13 @@ toutes les données clients sur chaque PC et dépend d'IP qui changent.
   installations ou adresses séparées ?
 - **A8. Données personnelles** : durée de conservation des commandes, et
   mention de cet accès dans la politique de confidentialité.
+- **A9. Interface : projet Cloudflare séparé ou pages dans le site public ?**
+  Voir le 5.4. Recommandé : projet séparé.
+- **A10. API admin : fonction Scaleway séparée ou routes dans la fonction
+  actuelle ?** Voir le 5.4. Recommandé : fonction séparée.
+- **A11. Comment le jeton Cloudflare Access arrive à l'API** : relais sur
+  Cloudflare, ou adresse d'API sur le domaine Picaron protégée par Access ?
+  Voir le 5.3. À trancher à la conception.
 
 ### Usage et périmètre
 
