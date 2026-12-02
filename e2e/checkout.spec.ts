@@ -18,12 +18,12 @@ async function addBoucaniersAndChoose(page: Page, method: 'Mondial Relay' | 'Col
   await page.getByRole('button', { name: 'Ajouter au panier' }).first().click();
   await page.goto('/fr/panier');
   await expect(page.getByTestId('cart-shipping')).toContainText('Choisissez un mode de livraison');
-  // Each carrier shows its fee before it is chosen (placeholders, lib/shipping.ts).
-  await expect(page.getByTestId('shipping-fee-mondial_relay')).toContainText('8,42');
-  await expect(page.getByTestId('shipping-fee-colissimo')).toContainText('9,42');
+  // Each carrier shows its fee before it is chosen (lib/shipping.ts).
+  await expect(page.getByTestId('shipping-fee-mondial_relay')).toContainText('7,99');
+  await expect(page.getByTestId('shipping-fee-colissimo')).toContainText('10,48');
   await page.getByRole('button', { name: new RegExp(method) }).click();
   // One game: 69 € + the chosen carrier's game fee.
-  const [fee, total] = method === 'Mondial Relay' ? ['8,42', '77,42'] : ['9,42', '78,42'];
+  const [fee, total] = method === 'Mondial Relay' ? ['7,99', '76,99'] : ['10,48', '79,48'];
   await expect(page.getByTestId('cart-shipping')).toContainText(fee);
   await expect(page.getByTestId('cart-total')).toContainText(total);
   await page.getByRole('button', { name: 'Passer commande' }).click();
@@ -155,10 +155,10 @@ test('the shipping fee follows the carrier and the free novel', async ({ page })
   // One game and one novel: the novel ships free with the game.
   await expect(page.getByTestId('cart-free-novels')).toContainText('1 nouvelle livrée gratuitement');
   await page.getByRole('button', { name: /Mondial Relay/ }).click();
-  await expect(page.getByTestId('cart-shipping')).toContainText('8,42');
+  await expect(page.getByTestId('cart-shipping')).toContainText('7,99');
   await page.getByRole('button', { name: /Colissimo/ }).click();
-  await expect(page.getByTestId('cart-shipping')).toContainText('9,42');
-  await expect(page.getByTestId('cart-total')).toContainText('88,42');
+  await expect(page.getByTestId('cart-shipping')).toContainText('10,48');
+  await expect(page.getByTestId('cart-total')).toContainText('89,48');
 
   // A second novel pays the Colissimo novel fee: 9,42 + 3,42.
   await page.getByRole('button', { name: 'Augmenter la quantité' }).last().click();
