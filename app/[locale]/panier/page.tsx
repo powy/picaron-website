@@ -135,6 +135,11 @@ export default function PanierPage() {
             >
               {t('summary.checkout')}
             </button>
+            {items.length > 0 && shippingMethod === null && (
+              <p role="alert" className="m-0 text-base text-center text-pirate-red" data-testid="cart-select-delivery">
+                {t('summary.selectDelivery')}
+              </p>
+            )}
 
             <Link href={`/${locale}/boutique`} className="link-pirate block text-center text-base">
               {t('summary.continueShopping')}
