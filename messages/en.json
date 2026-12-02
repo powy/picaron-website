@@ -6,7 +6,7 @@
     },
     "boutique": {
       "title": "Shop",
-      "description": "Order Boucaniers - Strategic board game for 2-6 players"
+      "description": "Order Boucaniers - Strategic board game for 2 to 5 players"
     },
     "faq": {
       "title": "FAQ",
@@ -107,6 +107,11 @@
   },
   "shop": {
     "title": "Shop",
+    "shortcuts": {
+      "title": "Our products",
+      "game": "Board game",
+      "novel": "Illustrated novella"
+    },
     "gameTitle": "Boucaniers",
     "price": "€69.00 incl. VAT",
     "gameDescription": "Simultaneous strategy game. For 2 to 5 players from 10 years old with games lasting 30 to 60 minutes.",
@@ -154,6 +159,7 @@
       "itemsSubtotal": "Items subtotal",
       "shipping": "Shipping",
       "shippingPending": "Choose a delivery method",
+      "freeNovels": "{count, plural, one {# novel delivered free with the game} other {# novels delivered free with the games}}",
       "total": "Total"
     },
     "shippingMethod": {
@@ -304,8 +310,12 @@
   "video": {
     "play": "Play the video: {title}"
   },
+  "presentation": {
+    "pageTitle": "Boucaniers, the board game",
+    "orderButton": "Order Boucaniers"
+  },
   "bgg": {
-    "label": "Player rating on",
+    "label": "{rating}/10 on BoardGameGeek",
     "ariaLabel": "Rated {rating} out of 10 on BoardGameGeek (new tab)",
     "checkedAt": "BoardGameGeek rating checked on {date}"
   },

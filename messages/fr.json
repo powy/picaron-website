@@ -6,7 +6,7 @@
     },
     "boutique": {
       "title": "Boutique",
-      "description": "Commandez le jeu Boucaniers - Jeu de société stratégique pour 2-6 joueurs"
+      "description": "Commandez le jeu Boucaniers - Jeu de société stratégique pour 2 à 5 joueurs"
     },
     "faq": {
       "title": "FAQ",
@@ -107,6 +107,11 @@
   },
   "shop": {
     "title": "Boutique",
+    "shortcuts": {
+      "title": "Nos produits",
+      "game": "Jeu de société",
+      "novel": "Nouvelle illustrée"
+    },
     "gameTitle": "Boucaniers",
     "price": "69,00 € TTC",
     "gameDescription": "Jeu de stratégie en simultané. Pour 2 à 5 joueurs à partir de 10 ans et des parties de 30 à 60 minutes.",
@@ -154,6 +159,7 @@
       "itemsSubtotal": "Sous-total articles",
       "shipping": "Livraison",
       "shippingPending": "Choisissez un mode de livraison",
+      "freeNovels": "{count, plural, one {# nouvelle livrée gratuitement avec le jeu} other {# nouvelles livrées gratuitement avec les jeux}}",
       "total": "Total"
     },
     "shippingMethod": {
@@ -304,8 +310,12 @@
   "video": {
     "play": "Lire la vidéo : {title}"
   },
+  "presentation": {
+    "pageTitle": "Boucaniers, le jeu de société",
+    "orderButton": "Commander Boucaniers"
+  },
   "bgg": {
-    "label": "Note des joueurs sur",
+    "label": "{rating}/10 sur BoardGameGeek",
     "ariaLabel": "Note de {rating} sur 10 sur BoardGameGeek (nouvel onglet)",
     "checkedAt": "Note BoardGameGeek relevée le {date}"
   },
