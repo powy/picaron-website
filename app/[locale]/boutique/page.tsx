@@ -208,7 +208,7 @@ export default function BoutiquePage() {
             {/* Description - Troisième sur mobile */}
             <div className="order-3 prose max-w-none">
               <p className="text-ink text-lg leading-relaxed">
-                Armand ou Les Rêveurs du Nouveau Monde se plonge dans la vie et les pensées des contemporains du siècle des Lumières, sentant les préludes des chamboulements de l&apos;Ancien Monde quand le Nouveau éclot déjà. Cette nouvelle illustrée introduit le jeu de société Boucaniers. Texte et illustrations par VINCENT TELLIER.
+                <em>Armand ou Les Rêveurs du Nouveau Monde</em> se plonge dans la vie et les pensées des contemporains du siècle des Lumières, sentant les préludes des chamboulements de l&apos;Ancien Monde quand le Nouveau éclot déjà. Cette nouvelle illustrée introduit le jeu de société Boucaniers. Texte et illustrations par VINCENT TELLIER.
               </p>
 
                <p>Livraison en France, prévue sous 15 jours indicatifs. Livraison à l'international : Nous contacter directement.</p>
