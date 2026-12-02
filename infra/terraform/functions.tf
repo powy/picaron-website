@@ -1,7 +1,8 @@
 # The order API (create-order, payment intent, Stripe webhook — tasks 5 to 7)
-# as a single Scaleway function. All logic lives in picaron_web_2/lib/server;
+# as a single Scaleway function. All logic lives in lib/server;
 # functions/api/handler.ts only adapts the Scaleway HTTP event to it.
-# Build the bundle first: `npm run build:functions` (from picaron_web_2).
+# Build the bundle first, from the repository root: `npm run build:functions`.
+# Without a fresh bundle, plan sees no code change.
 
 locals {
   # APP_ENV as understood by lib/server/config.ts.
