@@ -86,6 +86,7 @@ Terraform must run from one workstation only, otherwise the states diverge.
 | 2026-11-09 | `picaron.fr` DNS moved to Cloudflare. The domain stays registered at Online.net. v2 records (apex A `216.198.79.1`, `www` CNAME `cname.vercel-dns.com`) are kept as **DNS only**. |
 | 2026-11-10 | Pickup-point carrier: Mondial Relay. |
 | 2026-11-11 | BoardGameGeek badge redesigned to match the artist's version (ten stars, partial star). |
+| 2026-12-02 | Presentation video shows its own cover image and loads YouTube only on click (PR #20). To undo, revert that single squash commit; the steps are in the PR comments. |
 | Standing | Full-width images keep their native resolution. File size is reduced with AVIF/WebP and responsive `srcset`, not by capping the width. |
 
 ---
@@ -97,7 +98,7 @@ Terraform must run from one workstation only, otherwise the states diverge.
 - v2 is live on Vercel, served through Cloudflare DNS.
 - v3 staging is deployed on Cloudflare Pages at `picaron-website-staging.pages.dev`.
 - A Stripe test payment has completed end to end through the staging API.
-- `staging` is behind `main` and needs to be updated.
+- `staging` is behind `main` (video cover, back-office analysis, dependency updates) and needs to be updated.
 - `staging.picaron.fr` is not configured yet.
 - The production environment does not exist yet.
 
@@ -141,18 +142,18 @@ Terraform must run from one workstation only, otherwise the states diverge.
 ### 5.6 Maintenance
 
 - [ ] Update the comments in `.env.staging.example` and `.env.production.example` that still mention Vercel.
-- [ ] Review the open Dependabot Terraform branches.
+- [ ] Plan the deferred major updates: TypeScript 7, and `@types/node` 26 (only when the runtime moves past Node 24).
 - [ ] Decide whether to delete `vinz-3-bgg-badge`, which PR #15 superseded.
 
 ---
 
 ## 6. Work in progress
 
-### 6.1 Order back-office (branch `backoffice`)
+### 6.1 Order back-office
 
-**Status:** requirements analysis. Nothing is built yet.
+**Status:** requirements analysis (merged in PR #32). Nothing is built yet.
 
-An interface for the partners to list, filter and sort orders, update their status and create Mondial Relay shipping labels (Colissimo later). The full analysis, with options, trade-offs and the complete list of questions, is in `docs/backoffice-besoins.md` on that branch.
+An interface for the partners to list, filter and sort orders, update their status and create Mondial Relay shipping labels (Colissimo later). The full analysis, with options, trade-offs and the complete list of questions, is in [`docs/backoffice-besoins.md`](backoffice-besoins.md) (in French).
 
 **Decisions needed first** (they determine the architecture):
 
@@ -167,11 +168,7 @@ An interface for the partners to list, filter and sort orders, update their stat
 
 **Current recommendation:** interface as a separate Cloudflare project (A9), admin API as a separate Scaleway function (A10).
 
-### 6.2 YouTube overlay (branch `youtube-overlay`)
-
-Open feature branch, up to date with the November 2026 dependency updates.
-
-### 6.3 Meta Pixel and cookie consent (v2 repository, branch `meta-ads`)
+### 6.2 Meta Pixel and cookie consent (v2 repository, branch `meta-ads`)
 
 Meta Pixel, a cookie consent banner and tracking events for shop visits and checkout. Work has started in `powy/picaron_web_2`. **Open question:** ship it on v2, which is otherwise frozen, or move it to v3.
 
