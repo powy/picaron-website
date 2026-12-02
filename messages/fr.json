@@ -307,6 +307,9 @@
   "testBanner": {
     "text": "Environnement de test ({env}) — aucun paiement réel"
   },
+  "video": {
+    "play": "Lire la vidéo : {title}"
+  },
   "presentation": {
     "pageTitle": "Boucaniers, le jeu de société",
     "orderButton": "Commander Boucaniers"

@@ -307,6 +307,9 @@
   "testBanner": {
     "text": "Test environment ({env}) — no real payment"
   },
+  "video": {
+    "play": "Play the video: {title}"
+  },
   "presentation": {
     "pageTitle": "Boucaniers, the board game",
     "orderButton": "Order Boucaniers"
