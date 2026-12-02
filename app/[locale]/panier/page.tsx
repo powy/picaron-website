@@ -59,8 +59,8 @@ export default function PanierPage() {
           </div>
 
           <div>
-            <h2 className="font-oldstyle text-xl text-pirate-red mb-1">{t('shippingMethod.title')}</h2>
-            <p className="text-sm text-ink mb-1">{t('shippingMethod.deliveryEstimate')}</p>
+            <h2 className="font-oldstyle text-2xl text-pirate-red mb-1">{t('shippingMethod.title')}</h2>
+            <p className="text-base text-ink mb-1">{t('shippingMethod.deliveryEstimate')}</p>
             <FranceOnlyNotice className="mb-4" />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -84,7 +84,7 @@ export default function PanierPage() {
                       </span>
                     )}
                   </p>
-                  <p className="text-sm">{t(`shippingMethod.${i18nKey}.description`)}</p>
+                  <p className="text-base">{t(`shippingMethod.${i18nKey}.description`)}</p>
                 </button>
               ))}
             </div>
@@ -100,13 +100,13 @@ export default function PanierPage() {
             <div className="flex justify-between items-center text-ink" data-testid="cart-shipping">
               <span>{t('summary.shipping')}</span>
               {shippingCents === null ? (
-                <span className="text-sm italic">{t('summary.shippingPending')}</span>
+                <span className="text-base italic">{t('summary.shippingPending')}</span>
               ) : (
                 <span>{formatPriceCents(shippingCents, locale)}</span>
               )}
             </div>
             {freeNovels > 0 && (
-              <p className="m-0 text-sm text-ink" data-testid="cart-free-novels">
+              <p className="m-0 text-base text-ink" data-testid="cart-free-novels">
                 {t('summary.freeNovels', { count: freeNovels })}
               </p>
             )}
@@ -124,7 +124,7 @@ export default function PanierPage() {
               {t('summary.checkout')}
             </button>
 
-            <Link href={`/${locale}/boutique`} className="link-pirate block text-center text-sm">
+            <Link href={`/${locale}/boutique`} className="link-pirate block text-center text-base">
               {t('summary.continueShopping')}
             </Link>
           </div>

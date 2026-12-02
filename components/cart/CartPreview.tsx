@@ -31,14 +31,14 @@ export default function CartPreview({ locale, highlightId = null }: CartPreviewP
           {t('title')}
         </h2>
         {itemCount > 0 && (
-          <span className="text-sm text-ink whitespace-nowrap">{t('items', { count: itemCount })}</span>
+          <span className="text-base text-ink whitespace-nowrap">{t('items', { count: itemCount })}</span>
         )}
       </div>
 
       {items.length === 0 ? (
         <div className="py-4 text-center text-ink stack-y-1">
           <p className="m-0 font-oldstyle text-lg">{t('empty')}</p>
-          <p className="m-0 text-sm">{t('emptyHint')}</p>
+          <p className="m-0 text-base">{t('emptyHint')}</p>
         </div>
       ) : (
         <>
@@ -58,15 +58,15 @@ export default function CartPreview({ locale, highlightId = null }: CartPreviewP
               <span>{t('subtotal')}</span>
               <span data-testid="cart-preview-subtotal">{formatPriceCents(subtotalCents, locale)}</span>
             </div>
-            <p className="m-0 text-xs text-ink">{t('shippingNextStep')}</p>
+            <p className="m-0 text-base text-ink">{t('shippingNextStep')}</p>
           </div>
 
           <Link href={`/${locale}/panier`} className="btn-primary-full block text-center text-base">
             {t('viewCart')}
           </Link>
 
-          <p className="m-0 text-xs text-center">
-            <Link href={`/${locale}/cgv`} className="link-pirate text-xs">
+          <p className="m-0 text-base text-center">
+            <Link href={`/${locale}/cgv`} className="link-pirate text-base">
               {t('terms')}
             </Link>
           </p>
@@ -131,7 +131,7 @@ function CartPreviewLine({ item, locale, highlighted }: { item: CartItem; locale
             type="button"
             onClick={() => removeItem(item.productId)}
             aria-label={`${tCart('aria.removeItem')} — ${name}`}
-            className="link-pirate text-sm p-0"
+            className="link-pirate text-base p-0"
           >
             {tCart('remove')}
           </button>

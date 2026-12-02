@@ -31,13 +31,13 @@ export default function OrderSummaryCard({ order, locale }: { order: OrderSummar
         <span>{formatPriceCents(order.totalCents, locale)}</span>
       </div>
       {order.relay && (
-        <p className="text-sm text-ink">
+        <p className="text-base text-ink">
           <strong>{t('relayLabel')}</strong> : {order.relay.name} — {order.relay.address}, {order.relay.postalCode}{' '}
           {order.relay.city}
         </p>
       )}
       {order.delivery && (
-        <p className="text-sm text-ink">
+        <p className="text-base text-ink">
           <strong>{t('colissimoLabel')}</strong> : {order.delivery.name} — {order.delivery.postalCode}{' '}
           {order.delivery.city}
         </p>

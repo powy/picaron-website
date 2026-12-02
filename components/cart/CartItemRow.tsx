@@ -27,7 +27,7 @@ export default function CartItemRow({ item, locale }: { item: CartItem; locale: 
           <p className="font-oldstyle text-lg text-ink leading-tight">
             {t(`products.${item.productId}.name`)}
           </p>
-          <p className="text-sm text-ink">
+          <p className="text-base text-ink">
             {t('unitPrice')} {formatPriceCents(product.priceCents, locale)}
           </p>
         </div>
@@ -66,7 +66,7 @@ export default function CartItemRow({ item, locale }: { item: CartItem; locale: 
             onClick={() => removeItem(item.productId)}
             disabled={item.quantity === 0}
             aria-label={t('aria.removeItem')}
-            className="link-pirate text-sm shrink-0 disabled:invisible max-sm:disabled:hidden"
+            className="link-pirate text-base shrink-0 disabled:invisible max-sm:disabled:hidden"
           >
             {t('remove')}
           </button>
