@@ -73,7 +73,7 @@ export default function PanierPage() {
                   className={`text-left border-2 rounded-lg p-4 transition-colors ${
                     shippingMethod === method
                       ? 'border-pirate-red bg-pirate-red text-bone'
-                      : 'border-wood text-ink hover:bg-parchment/50'
+                      : 'border-wood text-ink bg-parchment/50 hover:bg-parchment/80'
                   }`}
                 >
                   <p className="flex justify-between gap-2 font-oldstyle text-lg">
@@ -92,7 +92,7 @@ export default function PanierPage() {
         </div>
 
         <div className="lg:col-span-1">
-          <div className="stack-y-4 border-2 border-parchment rounded-lg p-6">
+          <div className="stack-y-4 border-2 border-parchment bg-parchment/50 rounded-lg p-6">
             <div className="flex justify-between items-center text-ink">
               <span>{t('summary.itemsSubtotal')}</span>
               <span>{formatPriceCents(subtotalCents, locale)}</span>
