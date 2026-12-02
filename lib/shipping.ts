@@ -1,10 +1,16 @@
 // Shipping fees — shared by the cart/checkout pages and the server
 // (lib/server/orders/create-order.ts), which is the one that bills them.
 //
-// Rule (amounts are PLACEHOLDERS until the real carrier rates are set):
-// - each copy of the board game pays the game fee;
+// Rule:
+// - each copy of the board game pays the game fee (one parcel per game: it is
+//   large and fragile, so several games are not grouped into a cheaper parcel);
 // - each novel pays the novel fee, except that every game brings one novel
 //   with free delivery.
+//
+// Amounts are the carriers' prices as of 2026-12, without handling or
+// packaging (box, paper, tape), which are still to be decided:
+// - game, 1.45 kg: Mondial Relay pickup point 7.99 €, La Poste Colissimo home 10.48 €;
+// - novel, about 150 g packed: Mondial Relay 4.15 €, Colissimo 6.84 €.
 
 import type { ShippingMethod } from './checkout/order';
 import { PRODUCTS, type ProductId } from './products';
@@ -17,8 +23,8 @@ export interface ShippingRate {
 }
 
 export const SHIPPING_RATES: Record<ShippingMethod, ShippingRate> = {
-  mondial_relay: { perGameCents: 842, perNovelCents: 242 },
-  colissimo: { perGameCents: 942, perNovelCents: 342 },
+  mondial_relay: { perGameCents: 799, perNovelCents: 415 },
+  colissimo: { perGameCents: 1048, perNovelCents: 684 },
 };
 
 type Items = { productId: ProductId; quantity: number }[];
