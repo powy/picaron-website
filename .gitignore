@@ -163,6 +163,7 @@ infra/terraform/*.tfstate
 infra/terraform/*.tfstate.*
 infra/terraform/*.tfvars
 infra/terraform/*.secrets.env
+infra/terraform/*.tfplan
 infra/terraform/crash.log
 infra/terraform/crash.*.log
 # One state per environment (terraform workspace staging / prod) and the

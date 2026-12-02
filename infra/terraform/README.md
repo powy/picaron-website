@@ -41,20 +41,33 @@ cp staging.tfvars.example staging.tfvars      # puis adapter (git-ignoré)
 terraform workspace new staging               # un état séparé par environnement
 ```
 
-Déploiement (staging ; remplacer par `prod` pour la production) :
+Déploiement (staging ; remplacer par `prod` pour la production), depuis la
+racine du dépôt :
 
 ```bash
-# depuis picaron_web_2 : construire le bundle de la fonction
+# 1. Construire le bundle de la fonction. Obligatoire à chaque déploiement :
+#    sans ce bundle à jour, `plan` ne voit aucun changement de code.
 npm run build:functions
 
-cd infra/terraform
-terraform workspace select staging
-export TF_VAR_database_url='postgres://...'          # vide au tout premier apply, voir ci-dessous
-export TF_VAR_stripe_secret_key='sk_test_...'        # prod : sk_live_...
-export TF_VAR_stripe_webhook_secret='whsec_...'
-export TF_VAR_smtp_user='...' TF_VAR_smtp_pass='...'
-terraform apply -var-file=staging.tfvars
+# 2. Choisir l'environnement (une fois, puis il reste sélectionné)
+npm run tf -- workspace select staging
+
+# 3. Vérifier puis appliquer
+npm run tf -- plan -out=staging.tfplan
+npm run tf -- apply staging.tfplan
 ```
+
+`npm run tf` (`scripts/terraform.mjs`) ajoute `-var-file=<workspace>.tfvars`
+à `plan` et `apply`, et charge les secrets sans les écrire sur disque :
+`STRIPE_SECRET_KEY` de `.env.local` (clé `sk_test_` hors prod) et
+`<workspace>.secrets.env` (git-ignoré, une ligne `TF_VAR_...=...` par secret :
+`TF_VAR_database_url`, `TF_VAR_stripe_webhook_secret`, SMTP, et pour la prod
+`TF_VAR_stripe_secret_key` en `sk_live_`).
+
+Mise à jour d'un provider (fichier `.terraform.lock.hcl` modifié par une PR) :
+`npm run tf -- init` installe la version verrouillée. `init -upgrade` ignore
+le verrou et prend la dernière version : à réserver à une mise à jour
+volontaire, en committant le fichier de verrou.
 
 Garde-fous :
 - `terraform apply` refuse de continuer si le workspace ne correspond pas à
@@ -69,14 +82,14 @@ Garde-fous :
    tant que `DATABASE_URL` / les clés Stripe ne sont pas fournies).
 2. Console Scaleway : créer l'IAM Application + API key pour la base ;
    construire la chaîne de connexion avec `terraform output database_endpoint`.
-3. Appliquer le schéma : depuis `picaron_web_2`,
+3. Appliquer le schéma : depuis la racine du dépôt,
    `DATABASE_URL='postgres://...' npm run db:setup`.
 4. Stripe (mode **test** pour staging, **live** pour prod) : Developers →
    Webhooks → Add endpoint → URL = `terraform output stripe_webhook_url`,
    événements `payment_intent.succeeded` et `payment_intent.payment_failed`.
    Récupérer le `whsec_...`.
-5. Relancer `terraform apply` avec `TF_VAR_database_url` et
-   `TF_VAR_stripe_webhook_secret` renseignés.
+5. Renseigner `TF_VAR_database_url` et `TF_VAR_stripe_webhook_secret` dans
+   `<workspace>.secrets.env`, puis relancer `plan` et `apply`.
 6. Cloudflare Pages : un **projet par environnement** (`picaron-staging` sur
    `staging.picaron.fr`, `picaron-prod` sur `picaron.fr` au go-live), chacun
    avec ses propres variables (modèles : `.env.staging.example`,

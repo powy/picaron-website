@@ -160,10 +160,10 @@ test('the shipping fee follows the carrier and the free novel', async ({ page })
   await expect(page.getByTestId('cart-shipping')).toContainText('10,48');
   await expect(page.getByTestId('cart-total')).toContainText('89,48');
 
-  // A second novel pays the Colissimo novel fee: 9,42 + 3,42.
+  // A second novel pays the novel fee: Colissimo 10,48 + 6,84, Mondial Relay 7,99 + 4,15.
   await page.getByRole('button', { name: 'Augmenter la quantité' }).last().click();
-  await expect(page.getByTestId('cart-shipping')).toContainText('12,84');
-  await expect(page.getByTestId('shipping-fee-mondial_relay')).toContainText('10,84');
+  await expect(page.getByTestId('cart-shipping')).toContainText('17,32');
+  await expect(page.getByTestId('shipping-fee-mondial_relay')).toContainText('12,14');
 });
 
 test('the address page shows an error when the API rejects the order', async ({ page }) => {
