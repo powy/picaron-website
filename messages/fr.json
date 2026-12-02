@@ -164,7 +164,8 @@
     },
     "shippingMethod": {
       "title": "Mode de livraison",
-      "deliveryEstimate": "Livraison en France, prévue sous 15 jours indicatifs.",
+      "deliveryEstimate": "Livraison en France, prévue sous 7 jours indicatifs.",
+      "christmasNotice": "Pour être livré avant Noël, commandez avant le 19 décembre.",
       "mondialRelay": {
         "name": "Mondial Relay",
         "description": "Livraison en point relais"
@@ -246,7 +247,7 @@
     "nextSteps": "Prochaines étapes :",
     "steps": {
       "email": "Vous allez recevoir un email de confirmation",
-      "delivery": "Livraison en France, prévue sous 15 jours indicatifs.",
+      "delivery": "Livraison en France, prévue sous 7 jours indicatifs.",
       "tracking": "Vous recevrez un email avec le suivi de livraison"
     },
     "orderRef": "Référence de commande: {ref}",

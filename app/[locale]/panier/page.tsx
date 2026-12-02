@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useCart } from '@/lib/cart-context';
 import { PRODUCTS, ProductId, formatPriceCents } from '@/lib/products';
+import { isChristmasNoticeVisible } from '@/lib/christmas-notice';
 import { computeShippingCents, countFreeNovels } from '@/lib/shipping';
 import { useShippingMethod, ShippingMethod } from '@/lib/use-shipping-method';
 import CartItemRow from '@/components/cart/CartItemRow';
@@ -28,6 +29,9 @@ export default function PanierPage() {
   const params = useParams();
   const router = useRouter();
   const locale = params.locale as string;
+  // Checked after mount: the static HTML must not depend on the build date.
+  const [showChristmasNotice, setShowChristmasNotice] = useState(false);
+  useEffect(() => setShowChristmasNotice(isChristmasNoticeVisible(new Date())), []);
   const t = useTranslations('cart');
   const { items, subtotalCents } = useCart();
   // Every product keeps its row, even at 0, so a visitor who missed the novel
@@ -61,6 +65,11 @@ export default function PanierPage() {
           <div>
             <h2 className="font-oldstyle text-2xl text-pirate-red mb-1">{t('shippingMethod.title')}</h2>
             <p className="text-base text-ink mb-1">{t('shippingMethod.deliveryEstimate')}</p>
+            {showChristmasNotice && (
+              <p className="text-base font-semibold text-pirate-red mb-1" data-testid="christmas-notice">
+                {t('shippingMethod.christmasNotice')}
+              </p>
+            )}
             <FranceOnlyNotice className="mb-4" />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

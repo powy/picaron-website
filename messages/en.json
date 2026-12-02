@@ -164,7 +164,8 @@
     },
     "shippingMethod": {
       "title": "Shipping method",
-      "deliveryEstimate": "Delivery in France, expected within 15 days (indicative).",
+      "deliveryEstimate": "Delivery in France, expected within 7 days (indicative).",
+      "christmasNotice": "To be delivered for Christmas, order before 19 December.",
       "mondialRelay": {
         "name": "Mondial Relay",
         "description": "Delivery to a pickup point"
@@ -246,7 +247,7 @@
     "nextSteps": "Next steps:",
     "steps": {
       "email": "You will receive a confirmation email",
-      "delivery": "Delivery in France, expected within 15 days (indicative).",
+      "delivery": "Delivery in France, expected within 7 days (indicative).",
       "tracking": "You will receive an email with delivery tracking"
     },
     "orderRef": "Order reference: {ref}",
