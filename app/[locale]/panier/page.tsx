@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -29,9 +29,12 @@ export default function PanierPage() {
   const params = useParams();
   const router = useRouter();
   const locale = params.locale as string;
-  // Checked after mount: the static HTML must not depend on the build date.
-  const [showChristmasNotice, setShowChristmasNotice] = useState(false);
-  useEffect(() => setShowChristmasNotice(isChristmasNoticeVisible(new Date())), []);
+  // Server snapshot is false: the static HTML must not depend on the build date.
+  const showChristmasNotice = useSyncExternalStore(
+    () => () => {},
+    () => isChristmasNoticeVisible(new Date()),
+    () => false
+  );
   const t = useTranslations('cart');
   const { items, subtotalCents } = useCart();
   // Every product keeps its row, even at 0, so a visitor who missed the novel
