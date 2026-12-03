@@ -37,6 +37,8 @@ export default defineConfig({
       API_PORT: String(PORT),
       APP_ENV: 'local',
       NEXT_PUBLIC_APP_ENV: 'local',
+      // These tests cover the v3 shop and its cart (lib/shop-mode.ts).
+      NEXT_PUBLIC_SHOP_MODE: 'cart',
       PAYMENT_PROVIDER: 'mock',
       NEXT_PUBLIC_RELAY_PICKER: 'mock',
       NEXT_PUBLIC_API_BASE_URL: '',

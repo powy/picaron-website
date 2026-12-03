@@ -6,6 +6,7 @@ import Image from 'next/image'
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useCart } from '@/lib/cart-context'
+import { isCartShop } from '@/lib/shop-mode'
 
 type NavItem = {
   href: string
@@ -67,7 +68,9 @@ export default function Navigation() {
   const tCart = useTranslations('cart')
   const locale = useLocale()
   const pathname = usePathname()
-  const { itemCount } = useCart()
+  const { itemCount: cartItemCount } = useCart()
+  // The old shop (lib/shop-mode.ts) has no cart, so no count on the shop link.
+  const itemCount = isCartShop ? cartItemCount : 0
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [dropdownOpen, setDropdownOpen] = useState<string | null>(null) // desktop
   const [mobileAccordionOpen, setMobileAccordionOpen] = useState<string | null>(null) // mobile

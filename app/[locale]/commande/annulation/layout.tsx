@@ -1,5 +1,7 @@
 import { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
+import LegacyShopGate from '@/components/shop/LegacyShopGate'
+import { isCartShop } from '@/lib/shop-mode'
 
 export async function generateMetadata({
   params
@@ -20,5 +22,6 @@ export default function CommandeAnnulationLayout({
 }: {
   children: React.ReactNode
 }) {
-  return <>{children}</>
+  // The old shop (lib/shop-mode.ts) has no cart: see LegacyShopGate.
+  return isCartShop ? <>{children}</> : <LegacyShopGate kind="cancel" />
 }
