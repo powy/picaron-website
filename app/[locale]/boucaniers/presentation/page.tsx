@@ -1,3 +1,5 @@
+import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
 import { use } from 'react'
 import { useTranslations } from 'next-intl'
 import { setRequestLocale } from 'next-intl/server'
@@ -8,6 +10,11 @@ import BggRatingBadge from '@/components/BggRatingBadge'
 import YoutubeVideo from '@/components/YoutubeVideo'
 import Image from 'next/image'
 import Link from 'next/link'
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params
+  return pageMetadata(locale, 'presentation', '/boucaniers/presentation')
+}
 
 export default function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = use(params)

@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import { Metadata } from 'next'
-import { getTranslations } from 'next-intl/server'
+import { pageMetadata } from '@/lib/seo'
 
 export async function generateMetadata({
   params
@@ -8,12 +8,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>
 }): Promise<Metadata> {
   const { locale } = await params
-  const t = await getTranslations({ locale, namespace: 'metadata' })
-
-  return {
-    title: t('equipe.title'),
-    description: t('equipe.description')
-  }
+  return pageMetadata(locale, 'equipe', '/equipe')
 }
 
 const teamMembers = [

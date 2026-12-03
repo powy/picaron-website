@@ -1,8 +1,9 @@
 import { use } from 'react'
 import { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { setRequestLocale } from 'next-intl/server'
 
 // The site's 404 page: scripts/finish-static-build.mjs copies it to 404.html
 // for each language. A regular page rather than not-found.tsx, which would not
@@ -14,13 +15,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>
 }): Promise<Metadata> {
   const { locale } = await params
-  const t = await getTranslations({ locale, namespace: 'metadata' })
-
-  return {
-    title: t('notFound.title'),
-    description: t('notFound.description'),
-    robots: { index: false }
-  }
+  return pageMetadata(locale, 'notFound', '/introuvable', { index: false })
 }
 
 export default function NotFoundPage({ params }: { params: Promise<{ locale: string }> }) {

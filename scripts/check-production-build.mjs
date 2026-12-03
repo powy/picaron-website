@@ -23,6 +23,13 @@ const robots = readFileSync(join(outDir, 'robots.txt'), 'utf8');
 if (!robots.includes('Allow: /') || robots.includes('Disallow: /')) {
   problems.push('robots.txt does not allow indexing');
 }
+if (!robots.includes('Sitemap: https://picaron.fr/sitemap.xml')) {
+  problems.push('robots.txt does not point to the sitemap');
+}
+const sitemapPath = join(outDir, 'sitemap.xml');
+if (!existsSync(sitemapPath) || !readFileSync(sitemapPath, 'utf8').includes('<loc>https://picaron.fr/fr/boutique</loc>')) {
+  problems.push('sitemap.xml is missing or does not list the shop');
+}
 if (existsSync(join(outDir, '_headers')) && readFileSync(join(outDir, '_headers'), 'utf8').includes('noindex')) {
   problems.push('_headers sends noindex');
 }

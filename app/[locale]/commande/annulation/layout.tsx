@@ -1,5 +1,5 @@
 import { Metadata } from 'next'
-import { getTranslations } from 'next-intl/server'
+import { pageMetadata } from '@/lib/seo'
 import LegacyShopGate from '@/components/shop/LegacyShopGate'
 import { isCartShop } from '@/lib/shop-mode'
 
@@ -9,12 +9,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>
 }): Promise<Metadata> {
   const { locale } = await params
-  const t = await getTranslations({ locale, namespace: 'metadata' })
-
-  return {
-    title: t('commandeAnnulation.title'),
-    description: t('commandeAnnulation.description')
-  }
+  return pageMetadata(locale, 'commandeAnnulation', '/commande/annulation', { index: false })
 }
 
 export default function CommandeAnnulationLayout({

@@ -9,8 +9,13 @@ import TestModeBanner from '@/components/TestModeBanner'
 import CartProvider from '@/lib/cart-context'
 import { locales, type Locale } from '@/i18n'
 import { garamondFont, granjonFont } from '../fonts'
+import { SITE_URL } from '@/lib/seo'
 
+// Each page sets its own title, description and addresses with
+// pageMetadata() (lib/seo.ts); the template adds the site name.
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: { template: '%s | Picaron', default: 'Picaron' },
   icons: {
     icon: '/favicon.png',
     apple: '/favicon.png',
