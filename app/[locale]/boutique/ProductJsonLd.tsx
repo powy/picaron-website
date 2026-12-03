@@ -2,7 +2,7 @@ import { PRODUCTS } from '@/lib/products'
 import { computeShippingCents } from '@/lib/shipping'
 import type { ShippingMethod } from '@/lib/checkout/order'
 import { LEGACY_GAME_SHIPPING_CENTS, isCartShop } from '@/lib/shop-mode'
-import { SITE_URL } from '@/lib/seo'
+import { SITE_URL, pageLocales, pageUrl } from '@/lib/seo'
 
 // What one game costs to ship with the shop the site shows (lib/shop-mode.ts):
 // the cart's rates, or what the old shop's Stripe Payment Links charge.
@@ -18,7 +18,8 @@ function shippingCents(method: ShippingMethod): number {
 // return policy mirror the CGV (sections 1 and 10).
 export default function ProductJsonLd({ locale, description }: { locale: string; description: string }) {
   const product = PRODUCTS.boucaniers
-  const url = `${SITE_URL}/${locale}/boutique`
+  // The shop's canonical address (lib/seo.ts): French until the page is translated.
+  const url = pageUrl(pageLocales('/boutique').includes(locale) ? locale : 'fr', '/boutique')
 
   const jsonLd = {
     '@context': 'https://schema.org',
