@@ -40,7 +40,7 @@ export function LegacySuccess({ locale }: { locale: string }) {
               </li>
               <li className="flex items-start gap-2">
                 <span>🚚</span>
-                <span>Livraison prévue pour mi-décembre</span>
+                <span>Livraison en France, prévue sous 7 jours indicatifs.</span>
               </li>
               <li className="flex items-start gap-2">
                 <span>📧</span>

@@ -4,8 +4,12 @@
 // opens a Stripe Payment Link, and Stripe takes the address and the payment.
 // The v3 shop with its own cart is CartShop.tsx.
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useSyncExternalStore } from 'react';
 import Image from 'next/image';
+import { useTranslations } from 'next-intl';
+import FranceOnlyNotice from '@/components/checkout/FranceOnlyNotice';
+import { isChristmasNoticeVisible } from '@/lib/christmas-notice';
+import { PRODUCTS, formatPriceCents } from '@/lib/products';
 
 // Stripe Payment Links (live), the same as on v2.
 const PAYMENT_LINKS = {
@@ -15,6 +19,19 @@ const PAYMENT_LINKS = {
 } as const;
 
 export default function LegacyShop({ locale }: { locale: string }) {
+  const t = useTranslations('cart');
+  // Server snapshot is false: the static HTML must not depend on the build date.
+  const showChristmasNotice = useSyncExternalStore(
+    () => () => {},
+    () => isChristmasNoticeVisible(new Date()),
+    () => false
+  );
+  const christmasNotice = showChristmasNotice && (
+    <p className="text-base font-semibold text-pirate-red text-center" data-testid="christmas-notice">
+      {t('shippingMethod.christmasNotice')}
+    </p>
+  );
+
   // State pour gérer l'image agrandie dans le lightbox
   const [zoomedImage, setZoomedImage] = useState<string | null>(null);
 
@@ -47,15 +64,22 @@ export default function LegacyShop({ locale }: { locale: string }) {
 
   return (
     <div className="mt-8">
-      <h1 className="title-page">
-        Boutique
-      </h1>
-
       <div className="max-w-6xl mx-auto px-4 py-8">
         <div id="boucaniers" className="flex flex-col md:flex-row gap-8 scroll-mt-24">
           {/* Galerie d'images - Deuxième sur mobile, gauche sur desktop */}
           <div className="order-2 md:order-1 md:w-1/2 stack-y-4">
-            {/* Image du matériel */}
+            {/* Boîte du jeu */}
+            <div className="relative cursor-pointer hover:opacity-90 transition-opacity">
+              <Image
+                src={PRODUCTS.boucaniers.image}
+                alt="Boîte du jeu Boucaniers"
+                width={1600}
+                height={1323}
+                className="w-full h-auto"
+                onClick={() => setZoomedImage(PRODUCTS.boucaniers.image)}
+              />
+            </div>
+            {/* Matériel du jeu */}
             <div className="relative cursor-pointer hover:opacity-90 transition-opacity">
               <Image
                 src="/boutique/boucaniers-materiel.webp"
@@ -72,7 +96,7 @@ export default function LegacyShop({ locale }: { locale: string }) {
           <div className="contents md:block md:w-1/2 md:stack-y-4">
             {/* Header (nom + commande) - Premier sur mobile */}
             <div className="order-1">
-              <h2 className="text-3xl font-oldstyle text-pirate-red mb-2">Boucaniers</h2>
+              <h1 className="text-3xl font-oldstyle text-pirate-red mb-2">Boucaniers</h1>
 
               {/* Stock status */}
               <div className="mb-3">
@@ -81,7 +105,9 @@ export default function LegacyShop({ locale }: { locale: string }) {
                 </span>
               </div>
 
-              <p className="text-2xl font-semibold text-ink mb-4">69,00 € TTC</p>
+              <p className="text-2xl font-semibold text-ink mb-4">
+                {formatPriceCents(PRODUCTS.boucaniers.priceCents, locale)}
+              </p>
 
               {/* Boutons de commande */}
               <div className="stack-y-4 mb-6">
@@ -96,6 +122,8 @@ export default function LegacyShop({ locale }: { locale: string }) {
                 <p className="text-sm text-gray-500 text-center">
                   Paiement sécurisé par Stripe
                 </p>
+                {christmasNotice}
+                <FranceOnlyNotice />
               </div>
             </div>
 
@@ -111,7 +139,7 @@ export default function LegacyShop({ locale }: { locale: string }) {
                 recrutez, pillez et commercez en prenant garde aux Compagnies des Indes.
                 Le dénouement n&apos;est jamais certain et chaque tour donne le frisson !
               </p>
-              <p>Livraison en France, prévue sous 15 jours indicatifs. Livraison à l&apos;international: Nous contacter directement.</p>
+              <p>Livraison en France, prévue sous 7 jours indicatifs. Livraison à l&apos;international : Nous contacter directement.</p>
 
               {legalLinks}
             </div>
@@ -160,7 +188,9 @@ export default function LegacyShop({ locale }: { locale: string }) {
                 </span>
               </div>
 
-              <p className="text-2xl font-semibold text-ink mb-4">10,00 € TTC</p>
+              <p className="text-2xl font-semibold text-ink mb-4">
+                {formatPriceCents(PRODUCTS.armand.priceCents, locale)}
+              </p>
 
               <div className="stack-y-4 mb-6">
                 <a href={PAYMENT_LINKS.gameAndNovel} className="btn-primary-full block text-center">
@@ -174,16 +204,17 @@ export default function LegacyShop({ locale }: { locale: string }) {
                 <p className="text-sm text-gray-500 text-center">
                   Paiement sécurisé par Stripe
                 </p>
+                {christmasNotice}
               </div>
             </div>
 
             {/* Description - Troisième sur mobile */}
             <div className="order-3 prose max-w-none">
               <p className="text-ink text-lg leading-relaxed">
-                Armand ou Les Rêveurs du Nouveau Monde se plonge dans la vie et les pensées des contemporains du siècle des Lumières, sentant les préludes des chamboulements de l&apos;Ancien Monde quand le Nouveau éclot déjà. Cette nouvelle illustrée introduit le jeu de société Boucaniers. Texte et illustrations par VINCENT TELLIER.
+                <em>Armand ou Les Rêveurs du Nouveau Monde</em> se plonge dans la vie et les pensées des contemporains du siècle des Lumières, sentant les préludes des chamboulements de l&apos;Ancien Monde quand le Nouveau éclot déjà. Cette nouvelle illustrée introduit le jeu de société Boucaniers. Texte et illustrations par VINCENT TELLIER.
               </p>
 
-              <p>Livraison en France, prévue sous 15 jours indicatifs. Livraison à l&apos;international: Nous contacter directement.</p>
+              <p>Livraison en France, prévue sous 7 jours indicatifs. Livraison à l&apos;international : Nous contacter directement.</p>
 
               {legalLinks}
             </div>
