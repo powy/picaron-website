@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default function CommentJouerPage() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
-        <h1 className="title-page">Comment jouer ?</h1>
+        <h1 className="title-page">Comment jouer à Boucaniers ?</h1>
 
         <div className="my-8 w-full max-w-4xl mx-auto">
           <div className="relative aspect-video w-full">
