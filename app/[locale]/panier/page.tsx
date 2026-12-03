@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useCart } from '@/lib/cart-context';
 import { PRODUCTS, ProductId, formatPriceCents } from '@/lib/products';
+import { isChristmasNoticeVisible } from '@/lib/christmas-notice';
 import { computeShippingCents, countFreeNovels } from '@/lib/shipping';
 import { useShippingMethod, ShippingMethod } from '@/lib/use-shipping-method';
 import CartItemRow from '@/components/cart/CartItemRow';
@@ -28,6 +29,12 @@ export default function PanierPage() {
   const params = useParams();
   const router = useRouter();
   const locale = params.locale as string;
+  // Server snapshot is false: the static HTML must not depend on the build date.
+  const showChristmasNotice = useSyncExternalStore(
+    () => () => {},
+    () => isChristmasNoticeVisible(new Date()),
+    () => false
+  );
   const t = useTranslations('cart');
   const { items, subtotalCents } = useCart();
   // Every product keeps its row, even at 0, so a visitor who missed the novel
@@ -59,8 +66,13 @@ export default function PanierPage() {
           </div>
 
           <div>
-            <h2 className="font-oldstyle text-xl text-pirate-red mb-1">{t('shippingMethod.title')}</h2>
-            <p className="text-sm text-ink mb-1">{t('shippingMethod.deliveryEstimate')}</p>
+            <h2 className="font-oldstyle text-2xl text-pirate-red mb-1">{t('shippingMethod.title')}</h2>
+            <p className="text-base text-ink mb-1">{t('shippingMethod.deliveryEstimate')}</p>
+            {showChristmasNotice && (
+              <p className="text-base font-semibold text-pirate-red mb-1" data-testid="christmas-notice">
+                {t('shippingMethod.christmasNotice')}
+              </p>
+            )}
             <FranceOnlyNotice className="mb-4" />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -73,7 +85,7 @@ export default function PanierPage() {
                   className={`text-left border-2 rounded-lg p-4 transition-colors ${
                     shippingMethod === method
                       ? 'border-pirate-red bg-pirate-red text-bone'
-                      : 'border-wood text-ink hover:bg-parchment/50'
+                      : 'border-wood text-ink bg-parchment/50 hover:bg-parchment/80'
                   }`}
                 >
                   <p className="flex justify-between gap-2 font-oldstyle text-lg">
@@ -84,7 +96,7 @@ export default function PanierPage() {
                       </span>
                     )}
                   </p>
-                  <p className="text-sm">{t(`shippingMethod.${i18nKey}.description`)}</p>
+                  <p className="text-base">{t(`shippingMethod.${i18nKey}.description`)}</p>
                 </button>
               ))}
             </div>
@@ -92,7 +104,7 @@ export default function PanierPage() {
         </div>
 
         <div className="lg:col-span-1">
-          <div className="stack-y-4 border-2 border-parchment rounded-lg p-6">
+          <div className="stack-y-4 border-2 border-parchment bg-parchment/50 rounded-lg p-6">
             <div className="flex justify-between items-center text-ink">
               <span>{t('summary.itemsSubtotal')}</span>
               <span>{formatPriceCents(subtotalCents, locale)}</span>
@@ -100,13 +112,13 @@ export default function PanierPage() {
             <div className="flex justify-between items-center text-ink" data-testid="cart-shipping">
               <span>{t('summary.shipping')}</span>
               {shippingCents === null ? (
-                <span className="text-sm italic">{t('summary.shippingPending')}</span>
+                <span className="text-base italic">{t('summary.shippingPending')}</span>
               ) : (
                 <span>{formatPriceCents(shippingCents, locale)}</span>
               )}
             </div>
             {freeNovels > 0 && (
-              <p className="m-0 text-sm text-ink" data-testid="cart-free-novels">
+              <p className="m-0 text-base text-ink" data-testid="cart-free-novels">
                 {t('summary.freeNovels', { count: freeNovels })}
               </p>
             )}
@@ -123,8 +135,13 @@ export default function PanierPage() {
             >
               {t('summary.checkout')}
             </button>
+            {items.length > 0 && shippingMethod === null && (
+              <p role="alert" className="m-0 text-base text-center text-pirate-red" data-testid="cart-select-delivery">
+                {t('summary.selectDelivery')}
+              </p>
+            )}
 
-            <Link href={`/${locale}/boutique`} className="link-pirate block text-center text-sm">
+            <Link href={`/${locale}/boutique`} className="link-pirate block text-center text-base">
               {t('summary.continueShopping')}
             </Link>
           </div>
