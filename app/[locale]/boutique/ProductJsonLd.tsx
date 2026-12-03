@@ -1,11 +1,19 @@
 import { PRODUCTS } from '@/lib/products'
 import { computeShippingCents } from '@/lib/shipping'
 import type { ShippingMethod } from '@/lib/checkout/order'
+import { LEGACY_GAME_SHIPPING_CENTS, isCartShop } from '@/lib/shop-mode'
+import { SITE_URL } from '@/lib/seo'
 
-const SITE_URL = 'https://picaron.fr'
+// What one game costs to ship with the shop the site shows (lib/shop-mode.ts):
+// the cart's rates, or what the old shop's Stripe Payment Links charge.
+function shippingCents(method: ShippingMethod): number {
+  return isCartShop
+    ? computeShippingCents([{ productId: PRODUCTS.boucaniers.id, quantity: 1 }], method)
+    : LEGACY_GAME_SHIPPING_CENTS[method]
+}
 
 // Schema.org Product data for search engines. Price, barcode and image come
-// from lib/products.ts and the delivery fees from lib/shipping.ts; the
+// from lib/products.ts and the delivery fees from shippingCents(); the
 // description and availability mirror the visible shop page; the seller and
 // return policy mirror the CGV (sections 1 and 10).
 export default function ProductJsonLd({ locale, description }: { locale: string; description: string }) {
@@ -45,7 +53,7 @@ export default function ProductJsonLd({ locale, description }: { locale: string;
         '@type': 'OfferShippingDetails',
         shippingRate: {
           '@type': 'MonetaryAmount',
-          value: (computeShippingCents([{ productId: product.id, quantity: 1 }], method) / 100).toFixed(2),
+          value: (shippingCents(method) / 100).toFixed(2),
           currency: 'EUR',
         },
         shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'FR' },

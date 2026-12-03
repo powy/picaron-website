@@ -5,24 +5,24 @@
       "description": "Embark on a simultaneous treasure hunt! Sail through a changing archipelago filled with cannibals and voodoo mysteries."
     },
     "boutique": {
-      "title": "Shop",
-      "description": "Order Boucaniers - Strategic board game for 2 to 5 players"
+      "title": "Buy Boucaniers, the board game",
+      "description": "Order Boucaniers, a simultaneous strategy game for 2 to 5 players aged 10 and up, and Armand, the illustrated short story that goes with it. Delivery in France."
     },
     "faq": {
-      "title": "FAQ",
-      "description": "Frequently asked questions about Boucaniers"
+      "title": "Boucaniers rules FAQ",
+      "description": "Answers to rules questions about Boucaniers: searching, clue cards, the India Companies and ships coming back into play."
     },
     "equipe": {
-      "title": "Team",
-      "description": "Meet the team behind Boucaniers"
+      "title": "The Picaron team, creators of Boucaniers",
+      "description": "Meet Picaron, the team behind the Boucaniers board game."
     },
     "contact": {
-      "title": "Contact",
-      "description": "Contact us with any questions about Boucaniers"
+      "title": "Contact Picaron",
+      "description": "A question about Boucaniers, an order or delivery outside France? Write to the Picaron team."
     },
     "cgv": {
-      "title": "Terms of Sale",
-      "description": "Terms and conditions of sale for Boucaniers"
+      "title": "Terms of sale",
+      "description": "Terms of sale for the Boucaniers board game and the illustrated short story Armand on picaron.fr."
     },
     "mentionsLegales": {
       "title": "Legal Notice",
@@ -59,6 +59,19 @@
     "commandePaiement": {
       "title": "Payment",
       "description": "Pay for your order securely."
+    },
+    "shareImageAlt": "Box of the Boucaniers board game",
+    "presentation": {
+      "title": "Boucaniers, a simultaneous pirate board game",
+      "description": "A simultaneous strategy game for 2 to 5 players aged 10 and up: a treasure hunt through a shifting archipelago of cannibals and voodoo mysteries."
+    },
+    "commentJouer": {
+      "title": "How to play Boucaniers: rules and video tutorial",
+      "description": "The rules of Boucaniers in video and pictures: setup, sailing, boarding and the five phases of a turn played simultaneously."
+    },
+    "medias": {
+      "title": "Boucaniers media",
+      "description": "Pictures, videos and press articles about the Boucaniers board game."
     }
   },
   "nav": {

@@ -5,24 +5,24 @@
       "description": "Embarquez dans une chasse au trésor en simultané ! Voguez dans un archipel changeant truffé de cannibales et de mystères vaudous."
     },
     "boutique": {
-      "title": "Boutique",
-      "description": "Commandez le jeu Boucaniers - Jeu de société stratégique pour 2 à 5 joueurs"
+      "title": "Acheter Boucaniers, le jeu de société",
+      "description": "Commandez Boucaniers, jeu de stratégie en simultané pour 2 à 5 joueurs dès 10 ans, et Armand, la nouvelle illustrée qui l'accompagne. Livraison en France."
     },
     "faq": {
-      "title": "FAQ",
-      "description": "Questions fréquentes sur le jeu Boucaniers"
+      "title": "FAQ des règles de Boucaniers",
+      "description": "Réponses aux questions de règles de Boucaniers : fouille, cartes indices, Compagnies des Indes et réapparition des navires."
     },
     "equipe": {
-      "title": "Équipe",
-      "description": "Rencontrez l'équipe derrière Boucaniers"
+      "title": "L'équipe Picaron, créateurs de Boucaniers",
+      "description": "Rencontrez Picaron, l'équipe derrière le jeu de société Boucaniers."
     },
     "contact": {
-      "title": "Contact",
-      "description": "Contactez-nous pour toute question sur Boucaniers"
+      "title": "Contacter Picaron",
+      "description": "Une question sur Boucaniers, une commande ou une livraison hors de France ? Écrivez à l'équipe Picaron."
     },
     "cgv": {
-      "title": "Conditions Générales de Vente",
-      "description": "Conditions générales de vente du jeu Boucaniers"
+      "title": "Conditions générales de vente",
+      "description": "Conditions générales de vente du jeu Boucaniers et de la nouvelle illustrée Armand sur picaron.fr."
     },
     "mentionsLegales": {
       "title": "Mentions Légales",
@@ -59,6 +59,19 @@
     "commandePaiement": {
       "title": "Paiement",
       "description": "Réglez votre commande en toute sécurité."
+    },
+    "shareImageAlt": "Boîte du jeu de société Boucaniers",
+    "presentation": {
+      "title": "Boucaniers, jeu de société de pirates en simultané",
+      "description": "Jeu de stratégie en simultané pour 2 à 5 joueurs dès 10 ans : une chasse au trésor dans un archipel changeant, entre cannibales et mystères vaudous."
+    },
+    "commentJouer": {
+      "title": "Comment jouer à Boucaniers : règles en vidéo",
+      "description": "Les règles de Boucaniers en vidéo et en images : mise en place, navigation, abordages et les cinq phases d'un tour joué en simultané."
+    },
+    "medias": {
+      "title": "Médias Boucaniers",
+      "description": "Images, vidéos et articles de presse sur le jeu Boucaniers."
     }
   },
   "nav": {

@@ -1,6 +1,13 @@
+import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
 import NewsletterSection from '@/components/NewsletterSection'
 import SocialLinks from '@/components/SocialLinks'
 import Link from 'next/link'
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params
+  return pageMetadata(locale, 'commentJouer', '/boucaniers/comment-jouer')
+}
 
 export default function CommentJouerPage() {
   return (
