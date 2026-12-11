@@ -38,6 +38,8 @@ const COLUMNS: [header: string, value: (order: ExportedOrder) => string][] = [
 
 // BO-R21's =, +, - and @, and the tab and line breaks that can precede them (BO-D27).
 const FORMULA_START = /^[=+\-@\t\r\n]/;
+/** Tells Excel the file is UTF-8, so that accents survive. */
+const BYTE_ORDER_MARK = '﻿';
 const NEEDS_QUOTES = /[;"\r\n]/;
 
 /** Customers type their name and email: neither may run in a partner's spreadsheet. */
@@ -58,5 +60,5 @@ const toLine = (values: string[]) => `${values.map(toCell).join(';')}\r\n`;
 export function ordersToCsv(orders: ExportedOrder[]): string {
   const header = toLine(COLUMNS.map(([name]) => name));
   const lines = orders.map((order) => toLine(COLUMNS.map(([, value]) => value(order))));
-  return `﻿${header}${lines.join('')}`;
+  return `${BYTE_ORDER_MARK}${header}${lines.join('')}`;
 }

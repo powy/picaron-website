@@ -10,7 +10,8 @@ function saveCsvFile(csv: string, name: string) {
   link.href = url;
   link.download = name;
   link.click();
-  URL.revokeObjectURL(url);
+  // Not at once: some browsers would cancel the download.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 /** BO-R21. query: the list's filters and search, as in the page's address. */
@@ -23,7 +24,10 @@ export function ExportButton({ query }: { query: string }) {
     setProblem(null);
     try {
       const response = await fetch(`/api/orders/export?${query}`, { headers: { Accept: 'application/json' } });
-      if (!response.ok) return setProblem(exportProblem(response.status));
+      if (!response.ok) {
+        setProblem(exportProblem(response.status));
+        return;
+      }
       const { csv } = (await response.json()) as AdminOrderExport;
       saveCsvFile(csv, exportFileName(new Date()));
     } catch {
