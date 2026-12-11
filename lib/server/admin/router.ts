@@ -17,6 +17,7 @@
 
 import { ConfigError } from '../config';
 import type { ApiRequest, ApiResponse } from '../http/router';
+import { AccessKeysError } from './access-token';
 import { getAdminContext, type AdminContext } from './context';
 import { parseListQuery } from './list-query';
 import { parseOrderId } from './order-id';
@@ -55,9 +56,12 @@ function toErrorResponse(caught: unknown): ApiResponse {
     console.error(`[admin] ${caught.message}`);
     return error(500, 'server_misconfigured', 'Server misconfigured');
   }
-  const { name, code, stack } = caught as { name?: string; code?: string; stack?: string };
+  const { name, code, stack } = (caught ?? {}) as { name?: string; code?: string; stack?: string };
   const frames = stack?.split('\n').filter((line) => /^\s+at /.test(line)) ?? [];
-  console.error([`[admin] unexpected error: ${name ?? 'unknown'} ${code ?? ''}`, ...frames].join('\n'));
+  // This message is ours and quotes no data: without it, an outage that locks
+  // every partner out would not say why.
+  const reason = caught instanceof AccessKeysError ? caught.message : '';
+  console.error([`[admin] unexpected error: ${name ?? 'unknown'} ${code ?? ''} ${reason}`, ...frames].join('\n'));
   return error(500, 'internal_error', 'Internal error');
 }
 

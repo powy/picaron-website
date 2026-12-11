@@ -1,5 +1,5 @@
 // JSON shapes of the admin API (lib/server/admin/router.ts), shared with the
-// back-office screens. Type-only on purpose: safe to import from client code.
+// back-office screens. No server import on purpose: safe to use from client code.
 // Dates are ISO 8601 strings in UTC; amounts are in cents.
 
 import type { OrderStatus, ShippingMethod } from '../checkout/order';
