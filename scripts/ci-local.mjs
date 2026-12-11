@@ -57,6 +57,7 @@ const steps = [
   { job: 'checks', name: 'typecheck', command: 'npx tsc --noEmit' },
   { job: 'checks', name: 'unit tests', command: 'npm test' },
   { job: 'checks', name: 'function bundle', command: 'npm run build:functions' },
+  { job: 'checks', name: 'back-office build', command: 'npm run build:admin' },
   {
     job: 'checks',
     name: 'production build',

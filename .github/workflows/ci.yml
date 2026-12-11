@@ -37,6 +37,8 @@ jobs:
       - run: npm test
       - name: Build the Scaleway function bundle
         run: npm run build:functions
+      - name: Build the back-office screens
+        run: npm run build:admin
       # scripts/check-production-build.mjs fails it on test content.
       - name: Production build
         run: npm run build
