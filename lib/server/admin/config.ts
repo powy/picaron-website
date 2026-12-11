@@ -3,6 +3,7 @@
 // (BO-R2).
 
 import { APP_ENVS, ConfigError, type AppEnv } from '../config';
+import type { MailerConfig } from '../email/mailer';
 
 export type AdminAuth =
   | { mode: 'access'; teamDomain: string; audience: string }
@@ -18,6 +19,12 @@ export interface AdminConfig {
   auth: AdminAuth;
   /** The back-office's own address. A request from another origin is refused. Required outside local. */
   allowedOrigin: string | null;
+  /**
+   * How to email a customer (EMAIL_TRANSPORT, SMTP_*, EMAIL_FROM, as for the
+   * shop), or null when no customer can be reached: EMAIL_TRANSPORT=emailjs, which
+   * only writes to the team, or smtp without SMTP_HOST outside local.
+   */
+  customerMail: MailerConfig | null;
 }
 
 type Env = Record<string, string | undefined>;
@@ -67,5 +74,6 @@ export function loadAdminConfig(env: Env = process.env): AdminConfig {
     databasePoolMax: Number(env.DATABASE_POOL_MAX ?? 5),
     auth: parseAuth(env, appEnv),
     allowedOrigin: allowedOrigin?.replace(/\/$/, '') ?? null,
+    customerMail: null,
   };
 }

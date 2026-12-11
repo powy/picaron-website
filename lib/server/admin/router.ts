@@ -11,8 +11,20 @@
 //                           q: customer name, email, order number or tracking number
 //   GET /admin/orders/:id   detail -> AdminOrderDetail
 //
-// Errors: { error: { code, message, details? } } with 400 invalid_query,
-// 401 unauthorized, 403 forbidden_origin, 404 order_not_found | not_found,
+// Actions, each answering the order as it is afterwards (AdminOrderDetail) and
+// adding one history row (BO-R17). Content-Type must be application/json, and
+// when an allowed origin is configured the Origin header must be there.
+//
+//   POST /admin/orders/:id/ship            ShipOrderRequest: paid -> shipped, then the email
+//                                          (shippingEmailSentAt stays null if it did not go out)
+//   POST /admin/orders/:id/cancel          {}: paid -> cancelled
+//   POST /admin/orders/:id/tracking        CorrectTrackingRequest: shipped orders, no email
+//   POST /admin/orders/:id/shipping-email  {}: sends the email of a shipped order that never got it
+//
+// Errors: { error: { code, message, details? } } with 400 invalid_query |
+// invalid_body | tracking_unchanged, 401 unauthorized, 403 forbidden_origin,
+// 404 order_not_found | not_found, 409 order_changed (not what the partner saw:
+// reload), 415 unsupported_media_type, 502 email_not_sent,
 // 500 server_misconfigured | internal_error.
 
 import { ConfigError } from '../config';

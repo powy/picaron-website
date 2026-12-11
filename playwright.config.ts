@@ -63,6 +63,8 @@ export default defineConfig({
         APP_ENV: 'local',
         ADMIN_AUTH: 'mock',
         ADMIN_ALLOWED_ORIGIN: '',
+        // The shipped email goes where the shop's emails go.
+        EMAIL_TRANSPORT: useMailpit ? 'smtp' : 'console',
         DATABASE_URL,
       },
     },
