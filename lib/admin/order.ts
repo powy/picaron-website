@@ -35,7 +35,15 @@ export interface AdminOrderList {
   counts: Record<OrderStatus, number>;
 }
 
-/** The actions of BO-R17, as stored in the history (BO-D19). */
+/** What a partner can do to an order: POST /admin/orders/:id/<action>. */
+export const ORDER_ACTIONS = ['ship', 'cancel', 'tracking', 'shipping-email'] as const;
+export type OrderAction = (typeof ORDER_ACTIONS)[number];
+
+/**
+ * The actions of BO-R17, as stored in the history (BO-D19). Details: shipped
+ * { trackingNumber }; tracking_corrected { trackingNumber, previousTrackingNumber };
+ * the others {}.
+ */
 export type HistoryAction = 'shipped' | 'cancelled' | 'tracking_corrected' | 'label_created' | 'shipping_email_resent';
 
 /** Body of POST /admin/orders/:id/ship. */

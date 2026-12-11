@@ -2,13 +2,18 @@
 // /api/ does (admin/functions/api/[[path]].ts), kept here so that it runs and is
 // tested outside Cloudflare. Web standard Request and Response only.
 
+import { ORDER_ACTIONS } from './order';
+
 export interface RelayEnv {
   /** Address of the Scaleway function `admin` (terraform output admin_api_url). */
   ADMIN_API_URL?: string;
 }
 
-/** The only parts of the browser's request the API gets. */
+/** The only headers of the browser's request the API gets; an action adds its Content-Type. */
 const FORWARDED_HEADERS = ['cf-access-jwt-assertion', 'origin'];
+
+/** The only addresses that can be posted to. */
+const ACTION_PATH = new RegExp(`^/api/orders/[1-9]\\d*/(${ORDER_ACTIONS.join('|')})$`);
 
 const NEVER_CACHED = { 'Cache-Control': 'no-store' };
 
@@ -23,9 +28,10 @@ const unreachable = () => error(502, 'api_unreachable', 'The admin API did not a
 /**
  * Forwards GET /api/<rest>?<query> to <ADMIN_API_URL>/admin/<rest>?<query>, with
  * the Cloudflare Access token and the Origin header, and nothing else of the
- * browser's request (no cookie). Returns the API's status and JSON body, never
- * cacheable. Its own errors have the API's shape: 405 method_not_allowed (the
- * back-office only reads), 500 server_misconfigured (ADMIN_API_URL missing or
+ * browser's request (no cookie). The actions (POST /api/orders/<id>/<action>)
+ * are forwarded too, with their body and its Content-Type. Returns the API's
+ * status and JSON body, never cacheable. Its own errors have the API's shape:
+ * 405 method_not_allowed (anything else), 500 server_misconfigured (ADMIN_API_URL missing or
  * not https, plain http being accepted for this machine only),
  * 502 api_unreachable. A redirect from the API is not followed: it is a 502, as
  * is any answer that is not JSON (a gateway's error page).
@@ -37,25 +43,27 @@ export async function relayToAdminApi(
   env: RelayEnv,
   fetchApi: typeof fetch = fetch
 ): Promise<Response> {
-  if (request.method !== 'GET') return error(405, 'method_not_allowed', 'Method not allowed');
+  // URL has already resolved any "..", so the path cannot climb out of /admin/.
+  const { pathname, search } = new URL(request.url);
+  const isAction = request.method === 'POST' && ACTION_PATH.test(pathname);
+  if (request.method !== 'GET' && !isAction) return error(405, 'method_not_allowed', 'Method not allowed');
   const apiUrl = env.ADMIN_API_URL?.trim().replace(/\/+$/, '');
   if (!apiUrl || !SAFE_API_URL.test(apiUrl)) {
     console.error('[relay] ADMIN_API_URL is not set, or is not an https address');
     return error(500, 'server_misconfigured', 'Server misconfigured');
   }
 
-  // URL has already resolved any "..", so the path cannot climb out of /admin/.
-  const { pathname, search } = new URL(request.url);
   const target = `${apiUrl}/admin/${pathname.replace(/^\/api\/?/, '')}${search}`;
   const headers = new Headers();
-  for (const name of FORWARDED_HEADERS) {
+  for (const name of isAction ? [...FORWARDED_HEADERS, 'content-type'] : FORWARDED_HEADERS) {
     const value = request.headers.get(name);
     if (value !== null) headers.set(name, value);
   }
 
   try {
     // 'manual': following a redirect would send the token to another address.
-    const answer = await fetchApi(target, { headers, redirect: 'manual' });
+    const post = isAction ? { method: 'POST', body: await request.text() } : {};
+    const answer = await fetchApi(target, { ...post, headers, redirect: 'manual' });
     const contentType = answer.headers.get('content-type') ?? '';
     if (!contentType.startsWith('application/json')) {
       console.error(`[relay] the admin API answered ${answer.status} without JSON`);

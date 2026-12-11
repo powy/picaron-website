@@ -63,6 +63,39 @@ function parseAuth(env: Env, appEnv: AppEnv): AdminAuth {
   return { mode: 'access', teamDomain, audience: required(env, 'ACCESS_AUD') };
 }
 
+const EMAIL_TRANSPORTS = ['smtp', 'console', 'emailjs'] as const;
+
+/**
+ * No missing setting is an error here: without email the partners can still read
+ * and ship orders, and the screens say the email did not go out.
+ */
+function parseCustomerMail(env: Env, appEnv: AppEnv): MailerConfig | null {
+  const value = env.EMAIL_TRANSPORT?.trim() || 'smtp';
+  const transport = EMAIL_TRANSPORTS.find((known) => known === value);
+  if (!transport) {
+    throw new ConfigError(`EMAIL_TRANSPORT="${value}" n'est pas une valeur autorisée (${EMAIL_TRANSPORTS.join(' | ')})`);
+  }
+  if (transport === 'console' && appEnv === 'production') {
+    throw new ConfigError('EMAIL_TRANSPORT=console est interdit en production');
+  }
+  // FIXME(email): the temporary emailjs transport cannot reach a customer.
+  if (transport === 'emailjs') return null;
+  const host = env.SMTP_HOST?.trim() || (appEnv === 'local' ? 'localhost' : null);
+  if (transport === 'smtp' && !host) return null;
+  return {
+    emailTransport: transport,
+    smtp: {
+      host: host ?? 'localhost',
+      port: Number(env.SMTP_PORT ?? 1025),
+      secure: env.SMTP_SECURE === 'true',
+      user: env.SMTP_USER?.trim() || null,
+      pass: env.SMTP_PASS?.trim() || null,
+    },
+    emailjs: { serviceId: null, templateId: null, publicKey: null, privateKey: null },
+    emailFrom: env.EMAIL_FROM?.trim() || 'Picaron <commandes@picaron.fr>',
+  };
+}
+
 /** Throws ConfigError on a missing or unsafe setting. */
 export function loadAdminConfig(env: Env = process.env): AdminConfig {
   const appEnv = parseAppEnv(env);
@@ -74,6 +107,6 @@ export function loadAdminConfig(env: Env = process.env): AdminConfig {
     databasePoolMax: Number(env.DATABASE_POOL_MAX ?? 5),
     auth: parseAuth(env, appEnv),
     allowedOrigin: allowedOrigin?.replace(/\/$/, '') ?? null,
-    customerMail: null,
+    customerMail: parseCustomerMail(env, appEnv),
   };
 }

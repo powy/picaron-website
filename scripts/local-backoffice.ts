@@ -9,6 +9,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, resolve, sep } from 'node:path';
+import { text } from 'node:stream/consumers';
 import { onRequest } from '../admin/functions/api/[[path]]';
 
 const PORT = Number(process.env.BACKOFFICE_PORT ?? 3003);
@@ -38,7 +39,9 @@ createServer(async (incoming, outgoing) => {
       for (const [name, value] of Object.entries(incoming.headers)) {
         if (typeof value === 'string') headers.set(name, value);
       }
-      const response = await onRequest({ request: new Request(url, { method: incoming.method, headers }), env });
+      // A GET request cannot have a body.
+      const body = incoming.method === 'GET' || incoming.method === 'HEAD' ? undefined : await text(incoming);
+      const response = await onRequest({ request: new Request(url, { method: incoming.method, headers, body }), env });
       outgoing.writeHead(response.status, Object.fromEntries(response.headers));
       outgoing.end(await response.text());
       return;

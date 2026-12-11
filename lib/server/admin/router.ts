@@ -17,9 +17,10 @@
 //
 //   POST /admin/orders/:id/ship            ShipOrderRequest: paid -> shipped, then the email
 //                                          (shippingEmailSentAt stays null if it did not go out)
-//   POST /admin/orders/:id/cancel          {}: paid -> cancelled
+//   POST /admin/orders/:id/cancel          {} (body ignored): paid -> cancelled
 //   POST /admin/orders/:id/tracking        CorrectTrackingRequest: shipped orders, no email
-//   POST /admin/orders/:id/shipping-email  {}: sends the email of a shipped order that never got it
+//   POST /admin/orders/:id/shipping-email  {} (body ignored): sends the email of a shipped order
+//                                          that never got it
 //
 // Errors: { error: { code, message, details? } } with 400 invalid_query |
 // invalid_body | tracking_unchanged, 401 unauthorized, 403 forbidden_origin,
@@ -27,9 +28,12 @@
 // reload), 415 unsupported_media_type, 502 email_not_sent,
 // 500 server_misconfigured | internal_error.
 
+import { ORDER_ACTIONS, type OrderAction } from '../../admin/order';
 import { ConfigError } from '../config';
 import type { ApiRequest, ApiResponse } from '../http/router';
 import { AccessKeysError } from './access-token';
+import { parseAction } from './action-request';
+import { applyAction, type ActionResult } from './actions';
 import { getAdminContext, type AdminContext } from './context';
 import { parseListQuery } from './list-query';
 import { parseOrderId } from './order-id';
@@ -91,10 +95,16 @@ async function dispatch(ctx: AdminContext, request: ApiRequest): Promise<ApiResp
   // The host is a placeholder: request.path is a path, possibly with a query
   // string. Concatenated, so that "//x/..." stays a path and is not read as a host.
   const { pathname, searchParams } = new URL(`http://admin.invalid${request.path}`);
-  const [root, resource, id, ...rest] = pathname.split('/').filter(Boolean);
-  if (request.method.toUpperCase() !== 'GET' || root !== 'admin' || resource !== 'orders' || rest.length > 0) {
-    return error(404, 'not_found', 'Not found');
+  const [root, resource, id, action, ...rest] = pathname.split('/').filter(Boolean);
+  const method = request.method.toUpperCase();
+  const notFound = error(404, 'not_found', 'Not found');
+  if (root !== 'admin' || resource !== 'orders' || rest.length > 0) return notFound;
+
+  if (action !== undefined) {
+    const known = ORDER_ACTIONS.find((name) => name === action);
+    return method === 'POST' && known ? act(ctx, request, partner, id, known) : notFound;
   }
+  if (method !== 'GET') return notFound;
 
   if (id === undefined) {
     const parsed = parseListQuery(searchParams);
@@ -102,7 +112,50 @@ async function dispatch(ctx: AdminContext, request: ApiRequest): Promise<ApiResp
     return json(200, await listOrders(ctx.pool, parsed.query));
   }
 
-  const orderId = parseOrderId(id);
+  return orderDetail(ctx, parseOrderId(id));
+}
+
+const orderNotFound = () => error(404, 'order_not_found', 'Commande introuvable');
+
+async function orderDetail(ctx: AdminContext, orderId: number | null): Promise<ApiResponse> {
   const order = orderId ? await getOrderDetail(ctx.pool, orderId, ctx.config.appEnv) : null;
-  return order ? json(200, order) : error(404, 'order_not_found', 'Commande introuvable');
+  return order ? json(200, order) : orderNotFound();
+}
+
+const REFUSALS: Record<Exclude<ActionResult, 'done'>, () => ApiResponse> = {
+  order_not_found: orderNotFound,
+  order_changed: () => error(409, 'order_changed', 'The order changed: reload it'),
+  email_not_sent: () => error(502, 'email_not_sent', 'The email did not go out'),
+};
+
+async function act(
+  ctx: AdminContext,
+  request: ApiRequest,
+  partnerEmail: string,
+  id: string,
+  action: OrderAction
+): Promise<ApiResponse> {
+  // Stricter than for reading, against a page of another site acting with the
+  // partner's session: the Origin must be there, and the body declared as JSON,
+  // which a browser only lets another site send after asking (and we never agree).
+  const { allowedOrigin } = ctx.config;
+  if (allowedOrigin && header(request.headers, 'origin') !== allowedOrigin) {
+    return error(403, 'forbidden_origin', 'Forbidden origin');
+  }
+  const contentType = header(request.headers, 'content-type')?.split(';')[0].trim().toLowerCase();
+  if (contentType !== 'application/json') {
+    return error(415, 'unsupported_media_type', 'Content-Type must be application/json');
+  }
+
+  const orderId = parseOrderId(id);
+  if (!orderId) return orderNotFound();
+  const parsed = parseAction(action, request.body);
+  if (!parsed.ok) return error(400, parsed.code, parsed.message);
+
+  const result = await applyAction(
+    { pool: ctx.pool, sendEmail: ctx.sendEmail ?? null, partnerEmail },
+    orderId,
+    parsed.request
+  );
+  return result === 'done' ? orderDetail(ctx, orderId) : REFUSALS[result]();
 }

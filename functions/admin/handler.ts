@@ -10,6 +10,8 @@ interface ScalewayEvent {
   path: string;
   queryStringParameters?: Record<string, string> | null;
   headers?: Record<string, string | undefined>;
+  body?: string | null;
+  isBase64Encoded?: boolean;
 }
 
 export async function handle(event: ScalewayEvent): Promise<{
@@ -22,8 +24,7 @@ export async function handle(event: ScalewayEvent): Promise<{
     method: event.httpMethod,
     path: query ? `${event.path}?${query}` : event.path,
     headers: event.headers ?? {},
-    // Read-only API: no route takes a body.
-    body: '',
+    body: event.isBase64Encoded ? Buffer.from(event.body ?? '', 'base64').toString('utf8') : (event.body ?? ''),
   });
   return {
     statusCode: result.status,

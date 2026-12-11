@@ -3,6 +3,8 @@
 /** Size of the column commandes.numero_suivi. */
 export const MAX_TRACKING_NUMBER_LENGTH = 50;
 
+const TRACKING_NUMBER = /^[A-Za-z0-9][A-Za-z0-9 -]*$/;
+
 /**
  * The tracking number in `value`, without surrounding spaces, or null when it is
  * not one: letters, digits, spaces and hyphens, starting with a letter or a
@@ -10,6 +12,7 @@ export const MAX_TRACKING_NUMBER_LENGTH = 50;
  * carrier's address, hence nothing else.
  */
 export function parseTrackingNumber(value: unknown): string | null {
-  void value;
-  throw new Error('not implemented');
+  if (typeof value !== 'string') return null;
+  const number = value.trim();
+  return number.length <= MAX_TRACKING_NUMBER_LENGTH && TRACKING_NUMBER.test(number) ? number : null;
 }

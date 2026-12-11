@@ -1,7 +1,7 @@
 // Wires the admin function's dependencies from the environment once per process.
 
 import { getPool, type Db } from '../db';
-import type { SendEmail } from '../email/mailer';
+import { createMailer, type SendEmail } from '../email/mailer';
 import { createAccessKeys, verifyAccessToken } from './access-token';
 import { loadAdminConfig, type AdminConfig } from './config';
 
@@ -40,6 +40,7 @@ export function getAdminContext(): AdminContext {
     config,
     pool: getPool(config.databaseUrl, config.databasePoolMax),
     authenticate: createAuthenticate(config),
+    sendEmail: config.customerMail ? createMailer(config.customerMail) : null,
   };
   return cached;
 }
