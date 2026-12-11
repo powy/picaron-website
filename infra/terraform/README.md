@@ -115,6 +115,9 @@ admin_access_audience    = "<tag AUD de l'application Access>"
 admin_allowed_origin     = "https://admin-staging.picaron.fr" # prod : https://admin.picaron.fr
 ```
 
+Créer **une application Access par environnement** : l'équipe et ses clés étant
+communes, seul le tag AUD empêche un jeton de staging d'ouvrir la production.
+
 Tant qu'ils sont vides, la fonction répond 500 à tout. La seule valeur secrète
 est `TF_VAR_database_url`, la même que pour `api`.
 
