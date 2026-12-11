@@ -1,0 +1,225 @@
+# BO: Order back-office
+
+Scope: backoffice
+Status: spec approved
+
+The analysis behind this spec (options, trade-offs, the full list of questions) is
+[`docs/backoffice-besoins.md`](../backoffice-besoins.md), in French. Its question references (A1, U5, T1…)
+are quoted below.
+
+## Goal
+
+The Picaron partners see the orders of the v3 shop in a browser, find the ones to ship, mark them shipped
+with a tracking number or cancel them, and create the Mondial Relay label. Nothing is installed on their
+computers and no secret is stored there.
+
+## Non-goals
+
+- Labels for several orders at once (U4).
+- Editing an order: address, pickup point, phone, products (U6). A wrong order is cancelled and redone, or
+  fixed in the database by the owner.
+- Internal notes on orders (U7).
+- Refunds: they stay in the Stripe dashboard (U8). The back-office only links to the payment.
+- Orders of the v2 shop (U10).
+- Colissimo labels. Colissimo orders are listed and marked shipped with a tracking number typed by hand.
+- New order statuses (U3): the five existing ones stay.
+- Roles: every partner has the same rights (U2).
+- Statistics, dashboards, charts.
+
+## Requirements
+
+### Access
+
+- BO-R1: The back-office screens are a static site of their own, built and deployed apart from the public
+  site. The public site's build contains no back-office code.
+- BO-R2: The admin API is a Scaleway function of its own (`admin`), with its own entry point next to
+  `functions/api/handler.ts`. The public `api` function gets no admin route and no Mondial Relay secret.
+- BO-R3: Every admin API route refuses a request (401) unless it carries a valid Cloudflare Access token:
+  signature checked against the Access team's public keys, audience and issuer checked, not expired. The
+  partner's identity is the token's email.
+- BO-R4: The screens reach the admin API through a relay on the back-office's own domain (a Cloudflare
+  Pages Function under `/api/`), which forwards the request with the Access token. The browser never calls
+  the Scaleway address directly.
+- BO-R5: For local work and tests, a mock login (a fixed partner email) replaces the Access check. The
+  configuration refuses it outside the local environment, the same way mock payment is refused today.
+
+### Order list
+
+- BO-R6: The list shows, for each order: order number, date, customer name, products with quantities,
+  total, delivery method, status, tracking number.
+- BO-R7: The list opens on "to ship": paid orders not yet shipped, oldest first.
+- BO-R8: Filters: status, delivery method, period (from, to). Filters combine.
+- BO-R9: Search by customer name, email, order number or tracking number.
+- BO-R10: Each status shows its count. The list is paged by the server, 50 orders per page, newest first
+  outside "to ship".
+
+### Order detail
+
+- BO-R11: The detail shows everything the order holds: products, amounts, shipping fee, customer email and
+  phone, language, billing address, pickup point or delivery address, dates, and whether the confirmation
+  email went out.
+- BO-R12: The detail links to the payment in the Stripe dashboard (test or live, by environment).
+- BO-R13: The detail shows the order's history: each action with its date and the partner who did it.
+
+### Actions
+
+- BO-R14: A partner marks a paid order as shipped by giving its tracking number. The order stores the
+  number and the shipping date. Only a paid order can be marked shipped.
+- BO-R15: A partner cancels a paid order, after a confirmation. The screen says the refund is done in
+  Stripe and links to the payment.
+- BO-R16: A partner corrects the tracking number of a shipped order. No email is sent again.
+- BO-R17: Every action (shipped, cancelled, tracking corrected, label created, email sent again) adds one
+  history row: order, partner email, action, date, details. Rows are never changed or deleted.
+- BO-R18: A status change applies only if the order still has the status the partner saw. Otherwise the
+  API answers 409 and the screen reloads the order. Two clicks never apply an action twice.
+
+### Shipped email
+
+- BO-R19: Marking an order shipped sends the customer one email in the order's language (French or
+  English): the parcel has left, the tracking number, the carrier's tracking link, and for Mondial Relay
+  the pickup point. It goes through the existing mailer and its routing rules.
+- BO-R20: The email is sent at most once per order by BO-R14; the order stores when. If sending fails, the
+  order stays shipped, the detail says the email did not go out, and a button sends it again.
+
+### Export
+
+- BO-R21: A button exports the orders matching the current filters and search as a CSV file: order number,
+  date, status, customer name, email, products, total, shipping fee, delivery method, tracking number,
+  shipping date. The file opens correctly in Excel with French settings (UTF-8 with BOM, `;` separator),
+  and a cell starting with `=`, `+`, `-` or `@` is neutralised.
+
+### Mondial Relay label
+
+- BO-R22: On a paid Mondial Relay order, a partner creates the label after typing the parcel's weight. The
+  admin function calls Mondial Relay and stores on the order: shipment number, carrier, weight, label, and
+  the creation date. The shipment number becomes the order's tracking number.
+- BO-R23: An order gets at most one shipment, even with two clicks or two partners at once. Creating a
+  label for an order that has one returns the existing label.
+- BO-R24: The stored label can be opened and printed again at any time without calling Mondial Relay.
+- BO-R25: Creating a label does not mark the order shipped: the partner does that when the parcel is
+  dropped off (BO-R14, with the tracking number already filled in).
+- BO-R26: Label creation is behind the setting `ADMIN_LABELS`, off by default. When off, the screens show
+  no label button and the API refuses the route.
+
+## Constraints
+
+- Secrets (database, Mondial Relay, SMTP) live only on the Scaleway `admin` function, set through
+  Terraform. The screens and the relay hold none.
+- Schema changes are idempotent additions to `scripts/db/schema.sql` (`ADD COLUMN IF NOT EXISTS`), safe
+  on the existing staging table. Nothing is renamed or dropped.
+- No new major dependency. The Access token check uses Node's built-in `crypto`. Anything more is
+  proposed, not added.
+- The agent writes Terraform and documents the manual steps. It never applies Terraform, never touches
+  Cloudflare, Stripe or Scaleway, and uses no staging or production secret.
+- Shared code (database access, configuration, order reading, mailer) stays in `lib/server`; the admin
+  function is a second entry point.
+- The back-office screens are in French only: its users are the partners.
+- Personal data: the admin API returns customer data only to an authenticated partner, and never logs it.
+
+## Open questions
+
+None blocks S1 to S4. Q1 blocks the real Mondial Relay adapter only (end of S5).
+
+| ID | Question | Default assumption | If wrong | Answer | Why |
+|---|---|---|---|---|---|
+| BO-Q1 | T1: Mondial Relay contract: brand code, API credentials, SOAP (`WSI2_CreationEtiquette`) or REST Connect, offers | None: the real adapter waits | The adapter is rewritten | | |
+| BO-Q2 | T4: label format | A4 PDF | One setting to change | | |
+| BO-Q3 | T5: sender address on labels | One Picaron address, a setting of the admin function | A setting per partner to add | | |
+| BO-Q4 | T3: parcel weight | Typed by the partner for each label, no computed default | A default per product to add | | |
+| BO-Q5 | A8: how long orders are kept, and the mention of partner access in the privacy policy | No deletion for now; the policy text is the owner's to write | A purge job to add | | |
+| BO-Q6 | Which partner emails may log in | Set in Cloudflare Access by the owner, not in code | None | | |
+| BO-Q7 | The back-office address | `admin.picaron.fr`, and `admin-staging.picaron.fr` for staging | Settings to change | | |
+| BO-Q8 | Where the back-office screens live in the repo and how they are built | A second Next.js static export in `admin/`, sharing `package.json` and types | S2 is reorganised | | |
+
+## Decisions
+
+- BO-D1 (by: me, 2026-12-12): hosted back-office behind Cloudflare Access, talking to an admin API (A1,
+  A2: option 5.3 of the analysis). Why: nothing to install, no database key on any computer, one version
+  for everyone. ADR: none
+- BO-D2 (by: me, 2026-12-12): screens in a separate Cloudflare Pages project (A9), API in a separate
+  Scaleway function (A10). Why: the public shop holds no admin code and no Mondial Relay secret, and an
+  admin change never redeploys the function that takes payments. ADR: none
+- BO-D3 (by: me, 2026-12-12): login by a code sent by email, through Cloudflare Access (A3); the API checks
+  the Access token. Why: no password to manage, free for a few users. ADR: none
+- BO-D4 (by: me, 2026-12-12): the Access token reaches the API through a relay on the back-office domain
+  (A11). Why: the Scaleway address is on another domain, so the browser would not send the token there.
+  ADR: none
+- BO-D5 (by: me, 2026-12-12): the code stays in this repo; staging and production are two addresses, not
+  a switch in the screens (A6, A7). Why: shared types and CI; no risk of acting on real orders while
+  testing. ADR: none
+- BO-D6 (by: me, 2026-12-12): a history of who did what (A4), same rights for everyone (U2). Why: cheap,
+  and useful for the GDPR. ADR: none
+- BO-D7 (by: me, 2026-12-12): scope as listed in Requirements and Non-goals: shipped email yes (U5), CSV
+  export yes (U9), labels one by one. Why: only what is useful, nothing fancy. ADR: none
+- BO-D8 (by: me, 2026-12-12): marking shipped takes a tracking number typed by hand, and the label comes
+  last. Why: the back-office is useful before the Mondial Relay contract details (BO-Q1) are known: the
+  label is made on Mondial Relay's site and its number pasted. ADR: none
+- BO-D9 (by: agent): the tracking number is required to mark an order shipped. Why: the shipped email is
+  useless without it. Alternative: optional.
+- BO-D10 (by: agent): creating a label does not mark the order shipped (BO-R25). Why: labels are often
+  printed before the parcel is dropped off, and the email should say the parcel has left only when it has.
+- BO-D11 (by: agent): cancelling is allowed from `paid` only. Why: `pending` and `failed` orders are
+  abandoned carts and need no action; a shipped order is not cancelled, it is refunded in Stripe.
+
+## Rejected alternatives
+
+- Local tool with direct database access (5.1): rejected because it puts a key to all customer data on
+  each computer and depends on home IP addresses that change.
+- Local tool through the admin API (5.2): rejected because of installation and manual updates.
+- Admin pages inside the public site, admin routes inside the `api` function: rejected because one access
+  rule mistake exposes them, and the public function would hold the Mondial Relay secret.
+- Waiting for the Mondial Relay contract before building anything: rejected because BO-D8 makes the list
+  and the status actions useful without it.
+
+## Slices
+
+Feature flag: none for S1 to S4 (the back-office is a separate deployment: nothing is reachable until the
+owner applies Terraform and sets up Cloudflare Access). `ADMIN_LABELS` for S5 — cleanup after validation in
+production: pending.
+
+| Slice | Behavior | Requirements | Safe on main | PR | Report | Status |
+|---|---|---|---|---|---|---|
+| BO-S1 | Admin function: Access check, mock login, schema additions, read-only routes for list (filters, search, counts, paging) and detail; its Terraform | BO-R2, R3, R5, R6 to R13 (API side) | Usable alone: a new function, not deployed until Terraform is applied; schema changes are additions | | none | todo |
+| BO-S2 | Back-office screens: list and detail, read-only; the relay; the deployment runbook | BO-R1, R4, R6 to R13 (screens) | Usable alone: a separate build, absent from the public site | | none | todo |
+| BO-S3 | Mark shipped, cancel, correct tracking, history, shipped email and its resend | BO-R14 to R20 | Usable alone | | none | todo |
+| BO-S4 | CSV export | BO-R21 | Usable alone | | none | todo |
+| BO-S5 | Mondial Relay label: the carrier interface, a fake adapter, the screens, storage and reprint; the real adapter once BO-Q1 is answered | BO-R22 to R26 | Behind `ADMIN_LABELS`, off | | none | todo |
+
+### Slicing rationale
+
+S1 and S2 give a read-only back-office: already better than reading the database, and the part where the
+security lies (the Access check) is reviewed alone, before any route can change an order. S3 adds every
+change of an order and its trace together, so no action exists without its history row. S4 is small and
+independent. S5 comes last because it depends on an answer the owner does not have yet; its interface and
+screens are built against a fake so that only the adapter remains when the contract details arrive.
+
+Each slice builds on the previous one's branch until it is merged.
+
+## Contracts
+
+- `scripts/db/schema.sql` (S1), additions only:
+  - `commandes`: `numero_suivi VARCHAR(50)`, `date_expedition TIMESTAMPTZ`,
+    `email_expedition_envoye_le TIMESTAMPTZ`; indexes on `statut` and `date_creation`.
+  - `historique_commandes`: `id`, `commande_id` (references `commandes`), `associe_email`, `action`,
+    `details JSONB`, `date_creation`.
+  - S5 adds to `commandes`: `transporteur`, `numero_expedition` (unique), `poids_grammes`, the label, and
+    `etiquette_creee_le`. Whether the label is stored as bytes or as Mondial Relay's link is decided in
+    S5, with BO-Q1.
+- Admin API routes (S1, S3, S4, S5), all under `/admin/`: the exact paths and JSON shapes are written in
+  S1's report and kept in the router's header comment, as in `lib/server/http/router.ts`.
+- Settings of the admin function, listed in the `*.example` files: Access team domain and audience,
+  allowed origin, `ADMIN_AUTH` (mock, local only), `ADMIN_LABELS`, and the Mondial Relay values in S5.
+
+## Test plan
+
+| Requirement | Level(s) | Tests |
+|---|---|---|
+| BO-R3, R5 | unit | Token check: valid, wrong signature, wrong audience, expired, missing; mock refused outside local |
+| BO-R6 to R13 | integration (local Postgres), e2e | Filters, search, counts, paging against real rows; list and detail screens |
+| BO-R14 to R18 | unit, integration | Allowed and refused transitions, 409 on a stale status, one history row per action |
+| BO-R19, R20 | unit, integration | Email content in French and English, sent once, failure leaves the order shipped, resend |
+| BO-R21 | unit | CSV content, separator, BOM, neutralised cells |
+| BO-R22 to R26 | unit, integration | One shipment per order under concurrent calls (fake adapter), reprint without a carrier call, flag off |
+| BO-R1 | build check | The public build holds no back-office file |
+
+## Closing

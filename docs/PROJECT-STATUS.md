@@ -151,7 +151,10 @@ Terraform must run from one workstation only, otherwise the states diverge.
 
 ### 6.1 Order back-office
 
-**Status:** requirements analysis (merged in PR #32). Nothing is built yet.
+**Status:** spec approved on 2026-12-12: [`docs/specs/BO-backoffice.md`](specs/BO-backoffice.md) holds the
+requirements, the decisions and the slices. Nothing is built yet. The decisions below are taken there
+(hosted back-office behind Cloudflare Access, separate admin function); only T1 is still open, and it
+blocks the Mondial Relay label alone.
 
 An interface for the partners to list, filter and sort orders, update their status and create Mondial Relay shipping labels (Colissimo later). The full analysis, with options, trade-offs and the complete list of questions, is in [`docs/backoffice-besoins.md`](backoffice-besoins.md) (in French).
 
