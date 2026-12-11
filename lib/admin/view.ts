@@ -1,9 +1,10 @@
 // What the back-office screens compute: the filters kept in the page's address,
 // and how values are written in French. Pure, no React.
 
-import type { OrderStatus, ShippingMethod } from '../checkout/order';
+import { SHIPPING_METHODS, type OrderStatus, type ShippingMethod } from '../checkout/order';
 import type { ProductId } from '../products';
-import type { ListStatusFilter } from './order';
+import { LIST_STATUS_FILTERS, type ListStatusFilter } from './order';
+import { isDay, MAX_SEARCH_LENGTH, PAGE_NUMBER } from './query-values';
 
 export interface ListFilters {
   status: ListStatusFilter;
@@ -30,14 +31,30 @@ export const DEFAULT_FILTERS: ListFilters = {
  * delivery, from, to, q, page). A missing or unknown value is the default one.
  */
 export function readFilters(params: URLSearchParams): ListFilters {
-  void params;
-  throw new Error('not implemented');
+  const read = (name: string) => params.get(name)?.trim() ?? '';
+  const day = (name: string) => (isDay(read(name)) ? read(name) : '');
+  const page = read('page');
+  return {
+    status: LIST_STATUS_FILTERS.find((known) => known === read('status')) ?? DEFAULT_FILTERS.status,
+    delivery: SHIPPING_METHODS.find((known) => known === read('delivery')) ?? null,
+    from: day('from'),
+    to: day('to'),
+    search: read('q').slice(0, MAX_SEARCH_LENGTH),
+    page: PAGE_NUMBER.test(page) ? Number(page) : 1,
+  };
 }
 
 /** The query string of these filters, without "?", leaving out the default values. */
 export function filtersToQuery(filters: ListFilters): string {
-  void filters;
-  throw new Error('not implemented');
+  const values: [string, string][] = [
+    ['status', filters.status === DEFAULT_FILTERS.status ? '' : filters.status],
+    ['delivery', filters.delivery ?? ''],
+    ['from', filters.from],
+    ['to', filters.to],
+    ['q', filters.search],
+    ['page', filters.page === 1 ? '' : String(filters.page)],
+  ];
+  return new URLSearchParams(values.filter(([, value]) => value !== '')).toString();
 }
 
 /**
@@ -46,16 +63,15 @@ export function filtersToQuery(filters: ListFilters): string {
  * searches all orders, so that a shipped order can be found (BO-R9).
  */
 export function changeFilters(current: ListFilters, change: Partial<ListFilters>): ListFilters {
-  void current;
-  void change;
-  throw new Error('not implemented');
+  const next = { ...current, page: 1, ...change };
+  const newSearch = Boolean(change.search) && change.search !== current.search;
+  return newSearch && current.status === 'to_ship' ? { ...next, status: 'all' } : next;
 }
 
 /** BO-R10: how many orders choosing this status would show. */
 export function statusCount(status: ListStatusFilter, counts: Record<OrderStatus, number>): number {
-  void status;
-  void counts;
-  throw new Error('not implemented');
+  if (status === 'all') return Object.values(counts).reduce((sum, count) => sum + count, 0);
+  return counts[status === 'to_ship' ? 'paid' : status];
 }
 
 export const STATUS_FILTER_LABELS: Record<ListStatusFilter, string> = {
@@ -88,18 +104,37 @@ export const PRODUCT_LABELS: Record<ProductId, string> = {
 
 /** "1 × Boucaniers, 2 × Nouvelle illustrée". A product no longer sold keeps its id. */
 export function describeItems(items: { productId: ProductId; quantity: number }[]): string {
-  void items;
-  throw new Error('not implemented');
+  return items.map((item) => `${item.quantity} × ${PRODUCT_LABELS[item.productId] ?? item.productId}`).join(', ');
 }
+
+const FRENCH_DATE_TIME = new Intl.DateTimeFormat('fr-FR', {
+  timeZone: 'Europe/Paris',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+});
 
 /** An ISO instant as a French date and time, in French time: "01/12/2026 00:30". */
 export function formatDateTime(iso: string): string {
-  void iso;
-  throw new Error('not implemented');
+  const parts = Object.fromEntries(
+    FRENCH_DATE_TIME.formatToParts(new Date(iso)).map(({ type, value }) => [type, value])
+  );
+  // Assembled by hand: the separator between date and time varies between browsers.
+  return `${parts.day}/${parts.month}/${parts.year} ${parts.hour}:${parts.minute}`;
 }
+
+// The actions of BO-R17. BO-S3 writes them: these are the names it must use.
+const HISTORY_ACTION_LABELS: Record<string, string> = {
+  shipped: 'Marquée expédiée',
+  cancelled: 'Annulée',
+  tracking_corrected: 'Numéro de suivi corrigé',
+  label_created: 'Étiquette créée',
+  shipping_email_resent: "E-mail d'expédition renvoyé",
+};
 
 /** Name of a history action; an action unknown to this version is shown as stored. */
 export function historyActionLabel(action: string): string {
-  void action;
-  throw new Error('not implemented');
+  return HISTORY_ACTION_LABELS[action] ?? action;
 }

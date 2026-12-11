@@ -1,6 +1,7 @@
 // Query string of GET /admin/orders, parsed once at the edge.
 
 import { LIST_STATUS_FILTERS, type ListStatusFilter } from '../../admin/order';
+import { isDay, MAX_SEARCH_LENGTH, PAGE_NUMBER } from '../../admin/query-values';
 import { SHIPPING_METHODS, type ShippingMethod } from '../../checkout/order';
 
 export interface OrderListQuery {
@@ -14,16 +15,6 @@ export interface OrderListQuery {
 }
 
 export type ParsedListQuery = { ok: true; query: OrderListQuery } | { ok: false; errors: Record<string, 'invalid'> };
-
-const MAX_SEARCH_LENGTH = 255;
-const PAGE_NUMBER = /^[1-9]\d{0,5}$/;
-
-function isDay(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000')) return false;
-  const date = new Date(`${value}T00:00:00Z`);
-  // Date() rolls 30 February over into March: compare to catch it.
-  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
-}
 
 /**
  * Parameters: status (default to_ship), delivery, from, to, q, page (default 1).
