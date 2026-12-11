@@ -12,6 +12,9 @@ const FORWARDED_HEADERS = ['cf-access-jwt-assertion', 'origin'];
 
 const NEVER_CACHED = { 'Cache-Control': 'no-store' };
 
+// https, or this machine: over plain http the partner's token travels in clear.
+const SAFE_API_URL = /^(https:\/\/|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$))/;
+
 const error = (status: number, code: string, message: string) =>
   Response.json({ error: { code, message } }, { status, headers: NEVER_CACHED });
 
@@ -22,7 +25,8 @@ const unreachable = () => error(502, 'api_unreachable', 'The admin API did not a
  * the Cloudflare Access token and the Origin header, and nothing else of the
  * browser's request (no cookie). Returns the API's status and JSON body, never
  * cacheable. Its own errors have the API's shape: 405 method_not_allowed (the
- * back-office only reads), 500 server_misconfigured (no ADMIN_API_URL),
+ * back-office only reads), 500 server_misconfigured (ADMIN_API_URL missing or
+ * not https, plain http being accepted for this machine only),
  * 502 api_unreachable. A redirect from the API is not followed: it is a 502, as
  * is any answer that is not JSON (a gateway's error page).
  *
@@ -35,8 +39,8 @@ export async function relayToAdminApi(
 ): Promise<Response> {
   if (request.method !== 'GET') return error(405, 'method_not_allowed', 'Method not allowed');
   const apiUrl = env.ADMIN_API_URL?.trim().replace(/\/+$/, '');
-  if (!apiUrl) {
-    console.error('[relay] ADMIN_API_URL is not set');
+  if (!apiUrl || !SAFE_API_URL.test(apiUrl)) {
+    console.error('[relay] ADMIN_API_URL is not set, or is not an https address');
     return error(500, 'server_misconfigured', 'Server misconfigured');
   }
 
