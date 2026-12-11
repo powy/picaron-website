@@ -7,6 +7,16 @@ export interface RelayEnv {
   ADMIN_API_URL?: string;
 }
 
+/** The only parts of the browser's request the API gets. */
+const FORWARDED_HEADERS = ['cf-access-jwt-assertion', 'origin'];
+
+const NEVER_CACHED = { 'Cache-Control': 'no-store' };
+
+const error = (status: number, code: string, message: string) =>
+  Response.json({ error: { code, message } }, { status, headers: NEVER_CACHED });
+
+const unreachable = () => error(502, 'api_unreachable', 'The admin API did not answer');
+
 /**
  * Forwards GET /api/<rest>?<query> to <ADMIN_API_URL>/admin/<rest>?<query>, with
  * the Cloudflare Access token and the Origin header, and nothing else of the
@@ -23,8 +33,37 @@ export async function relayToAdminApi(
   env: RelayEnv,
   fetchApi: typeof fetch = fetch
 ): Promise<Response> {
-  void request;
-  void env;
-  void fetchApi;
-  throw new Error('not implemented');
+  if (request.method !== 'GET') return error(405, 'method_not_allowed', 'Method not allowed');
+  const apiUrl = env.ADMIN_API_URL?.trim().replace(/\/+$/, '');
+  if (!apiUrl) {
+    console.error('[relay] ADMIN_API_URL is not set');
+    return error(500, 'server_misconfigured', 'Server misconfigured');
+  }
+
+  // URL has already resolved any "..", so the path cannot climb out of /admin/.
+  const { pathname, search } = new URL(request.url);
+  const target = `${apiUrl}/admin/${pathname.replace(/^\/api\/?/, '')}${search}`;
+  const headers = new Headers();
+  for (const name of FORWARDED_HEADERS) {
+    const value = request.headers.get(name);
+    if (value !== null) headers.set(name, value);
+  }
+
+  try {
+    // 'manual': following a redirect would send the token to another address.
+    const answer = await fetchApi(target, { headers, redirect: 'manual' });
+    const contentType = answer.headers.get('content-type') ?? '';
+    if (!contentType.startsWith('application/json')) {
+      console.error(`[relay] the admin API answered ${answer.status} without JSON`);
+      return unreachable();
+    }
+    return new Response(await answer.text(), {
+      status: answer.status,
+      headers: { 'Content-Type': contentType, ...NEVER_CACHED },
+    });
+  } catch (caught) {
+    // The name only: a message could quote the address, and so the search typed.
+    console.error(`[relay] the admin API is unreachable: ${caught instanceof Error ? caught.name : 'unknown'}`);
+    return unreachable();
+  }
 }
