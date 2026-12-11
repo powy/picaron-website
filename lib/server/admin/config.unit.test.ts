@@ -1,0 +1,62 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { ConfigError } from '../config';
+import { loadAdminConfig, MOCK_PARTNER_EMAIL } from './config';
+
+const DATABASE_URL = 'postgres://picaron:picaron@localhost:5433/picaron_commandes';
+const deployed = {
+  APP_ENV: 'staging',
+  DATABASE_URL,
+  ACCESS_TEAM_DOMAIN: 'picaron.cloudflareaccess.com',
+  ACCESS_AUD: 'aud-of-the-back-office',
+  ADMIN_ALLOWED_ORIGIN: 'https://admin-staging.picaron.fr',
+};
+
+test('BO-R3: a deployed admin function checks Access tokens by default', () => {
+  const config = loadAdminConfig(deployed);
+  assert.deepEqual(config.auth, {
+    mode: 'access',
+    teamDomain: 'picaron.cloudflareaccess.com',
+    audience: 'aud-of-the-back-office',
+  });
+  assert.equal(config.allowedOrigin, 'https://admin-staging.picaron.fr');
+});
+
+test('BO-R3: the team domain may be given as a URL, and must be an Access team', () => {
+  const config = loadAdminConfig({ ...deployed, ACCESS_TEAM_DOMAIN: 'https://picaron.cloudflareaccess.com/' });
+  assert.equal(config.auth.mode === 'access' && config.auth.teamDomain, 'picaron.cloudflareaccess.com');
+  for (const domain of ['exemple.fr', 'picaron.cloudflareaccess.com.intrus.fr', 'intrus.fr/.cloudflareaccess.com']) {
+    assert.throws(() => loadAdminConfig({ ...deployed, ACCESS_TEAM_DOMAIN: domain }), /ACCESS_TEAM_DOMAIN/, domain);
+  }
+});
+
+test('BO-R3: without its Access settings or its origin, a deployed function refuses to start', () => {
+  for (const key of ['ACCESS_TEAM_DOMAIN', 'ACCESS_AUD', 'ADMIN_ALLOWED_ORIGIN', 'DATABASE_URL', 'APP_ENV']) {
+    assert.throws(() => loadAdminConfig({ ...deployed, [key]: '' }), new RegExp(key), key);
+  }
+});
+
+test('BO-R5: locally, ADMIN_AUTH=mock logs in a fixed partner', () => {
+  const config = loadAdminConfig({ APP_ENV: 'local', DATABASE_URL, ADMIN_AUTH: 'mock' });
+  assert.deepEqual(config.auth, { mode: 'mock', partnerEmail: MOCK_PARTNER_EMAIL });
+  assert.equal(config.allowedOrigin, null);
+});
+
+test('BO-R5: the mock login is refused outside the local environment', () => {
+  for (const appEnv of ['staging', 'production']) {
+    assert.throws(
+      () => loadAdminConfig({ ...deployed, APP_ENV: appEnv, ADMIN_AUTH: 'mock' }),
+      (error) => error instanceof ConfigError && /ADMIN_AUTH=mock/.test(error.message),
+      appEnv
+    );
+  }
+});
+
+test('BO-R5: the mock login is never the default, even locally', () => {
+  assert.throws(() => loadAdminConfig({ APP_ENV: 'local', DATABASE_URL }), /ACCESS_TEAM_DOMAIN|ACCESS_AUD/);
+  assert.throws(() => loadAdminConfig({ ...deployed, ADMIN_AUTH: 'none' }), /ADMIN_AUTH/);
+});
+
+test('BO-R2: the admin function needs no Stripe setting', () => {
+  assert.doesNotThrow(() => loadAdminConfig(deployed));
+});
