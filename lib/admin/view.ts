@@ -138,6 +138,7 @@ export function exportFileName(now: Date): string {
  * flag is off or the order cannot have one, the weight form for a paid Mondial
  * Relay order, the download for an order that has a label, whatever its status.
  */
+// FLAG-CLEANUP(admin-labels): remove the flag once labels are validated in production (BO-S5)
 export function labelPanel(
   order: Pick<AdminOrderDetail, 'labelsEnabled' | 'label' | 'status' | 'shippingMethod'>
 ): 'none' | 'create' | 'download' {

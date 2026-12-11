@@ -45,6 +45,7 @@ export function getAdminContext(): AdminContext {
     pool: getPool(config.databaseUrl, config.databasePoolMax),
     authenticate: createAuthenticate(config),
     sendEmail: config.customerMail ? createMailer(config.customerMail) : null,
+    // FLAG-CLEANUP(admin-labels): remove the flag once labels are validated in production (BO-S5)
     // The real adapter replaces the fake here once BO-Q1 is answered.
     labelCarrier: config.labelsEnabled ? createFakeLabelCarrier() : null,
   };

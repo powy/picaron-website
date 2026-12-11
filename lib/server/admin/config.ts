@@ -68,6 +68,7 @@ function parseAuth(env: Env, appEnv: AppEnv): AdminAuth {
   return { mode: 'access', teamDomain, audience: required(env, 'ACCESS_AUD') };
 }
 
+// FLAG-CLEANUP(admin-labels): remove the flag once labels are validated in production (BO-S5)
 function parseLabelsEnabled(env: Env, appEnv: AppEnv): boolean {
   const value = env.ADMIN_LABELS?.trim() || 'false';
   if (value !== 'true' && value !== 'false') {

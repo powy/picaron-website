@@ -111,7 +111,7 @@ export async function applyAction(deps: ActionDeps, orderId: number, request: Ac
         orderId,
         {
           sql: `UPDATE commandes SET statut = 'shipped', numero_suivi = $2, date_expedition = now(), date_mise_a_jour = now()
-                WHERE id = $1 AND statut = 'paid'`,
+                WHERE id = $1 AND statut = 'paid' AND (numero_expedition IS NULL OR numero_expedition = $2)`,
           values: [request.trackingNumber],
         },
         { action: 'shipped', details: { trackingNumber: request.trackingNumber } }
@@ -141,6 +141,7 @@ export async function applyAction(deps: ActionDeps, orderId: number, request: Ac
       );
     }
     case 'label': {
+      // FLAG-CLEANUP(admin-labels): remove the flag once labels are validated in production (BO-S5)
       // The router has refused the route when labels are off; this is the second lock.
       if (!deps.labelCarrier) return 'label_not_available';
       return createLabel({ pool: deps.pool, carrier: deps.labelCarrier, partnerEmail: deps.partnerEmail }, orderId, request.weightGrams);

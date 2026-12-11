@@ -7,10 +7,10 @@ import type { CreatedLabel, LabelCarrier, LabelRequest } from './label-carrier';
 
 /** A minimal one-page PDF showing `lines`; the offsets of its cross-reference table are computed. */
 function pdfWithText(lines: string[]): Buffer {
-  const escape = (text: string) => text.replace(/[\\()]/g, '\\$&').replace(/[^\x20-\x7e]/g, '?');
+  const escapePdfText = (text: string) => text.replace(/[\\()]/g, '\\$&').replace(/[^\x20-\x7e]/g, '?');
   const content = [
     'BT /F1 14 Tf 50 780 Td 18 TL',
-    ...lines.map((line, index) => `${index === 0 ? '' : 'T* '}(${escape(line)}) Tj`),
+    ...lines.map((line, index) => `${index === 0 ? '' : 'T* '}(${escapePdfText(line)}) Tj`),
     'ET',
   ].join('\n');
   const objects = [

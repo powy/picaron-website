@@ -2,13 +2,15 @@
 //
 // BO-R23: the order's row is locked while the carrier is called, so that two
 // simultaneous requests make one shipment: the second waits, then finds the
-// label and returns it. The lock is held for at most the carrier's timeout.
+// label and returns it. The lock is held for at most the carrier's timeout; a
+// request waiting for it gives up after 5 seconds.
 
+import type { PoolClient } from 'pg';
 import type { AdminLabelFile } from '../../admin/order';
 import { labelFileName } from '../../admin/view';
 import { formatOrderReference } from '../../checkout/order';
 import { withTransaction, type Db, type Queryable } from '../db';
-import type { LabelCarrier } from './label-carrier';
+import type { CreatedLabel, LabelCarrier } from './label-carrier';
 import { withTimeout } from './with-timeout';
 
 export type LabelResult = 'done' | 'order_not_found' | 'label_not_available' | 'label_failed';
@@ -22,6 +24,8 @@ export interface LabelDeps {
 // Under the function's own timeout (infra/terraform/admin.tf), and short enough
 // that a hanging carrier does not keep an order locked for long.
 const CARRIER_TIMEOUT_MS = 20_000;
+const LOCK_TIMEOUT_SQL = "SET LOCAL lock_timeout = '5s'";
+const LOCK_NOT_AVAILABLE = '55P03';
 
 interface LabelOrderRow {
   statut: string;
@@ -41,65 +45,88 @@ interface LabelOrderRow {
 /**
  * Creates the order's label, or finds the one it has (BO-R23: whatever its
  * status by then, and whatever the weight asked this time). 'done' means the
- * order has a label, new or not.
+ * order has a label, new or not. 'label_failed': the carrier made none, or
+ * another request for this order was still running; nothing was stored. Throws
+ * when storing fails after the carrier made a shipment (its number is logged).
  */
 export async function createLabel(deps: LabelDeps, orderId: number, weightGrams: number): Promise<LabelResult> {
-  return withTransaction(deps.pool, async (client) => {
-    const found = await client.query<LabelOrderRow>(
-      `SELECT statut, mode_livraison, langue, numero_expedition, adresse_nom, email_client, telephone_client,
-              point_relais_id, point_relais_nom, point_relais_adresse, point_relais_code_postal, point_relais_ville
-       FROM commandes WHERE id = $1 FOR UPDATE`,
-      [orderId]
-    );
-    const order = found.rows[0];
-    if (!order) return 'order_not_found';
-    if (order.numero_expedition) return 'done';
-    if (order.statut !== 'paid' || order.mode_livraison !== 'mondial_relay' || !order.point_relais_id) {
-      return 'label_not_available';
-    }
-
-    let created;
-    try {
-      created = await withTimeout(
-        deps.carrier.createLabel({
-          reference: formatOrderReference(orderId),
-          weightGrams,
-          language: order.langue,
-          recipient: { name: order.adresse_nom, email: order.email_client, phone: order.telephone_client },
-          relay: {
-            id: order.point_relais_id,
-            name: order.point_relais_nom ?? '',
-            address: order.point_relais_adresse ?? '',
-            postalCode: order.point_relais_code_postal ?? '',
-            city: order.point_relais_ville ?? '',
-          },
-        }),
-        CARRIER_TIMEOUT_MS,
-        'The carrier'
-      );
-    } catch (caught) {
-      // Never the message: a carrier's answer may quote the customer's address.
-      const { name, code } = (caught ?? {}) as { name?: string; code?: string };
-      console.error(`[admin] order ${orderId}: the carrier made no label: ${name ?? 'unknown'} ${code ?? ''}`);
+  // Set once the carrier has made a shipment, to say so if what follows fails (the commit included).
+  let shipmentNumber: string | null = null;
+  try {
+    return await withTransaction(deps.pool, async (client) => {
+      // Waiting for another request's carrier call must not outlast the function.
+      await client.query(LOCK_TIMEOUT_SQL);
+      return createLabelLocked(deps, client, orderId, weightGrams, (number) => (shipmentNumber = number));
+    });
+  } catch (caught) {
+    if ((caught as { code?: string } | null)?.code === LOCK_NOT_AVAILABLE) {
+      console.error(`[admin] order ${orderId}: another label request is still running`);
       return 'label_failed';
     }
-
-    try {
-      await store(client, orderId, weightGrams, created, deps.carrier.carrier, deps.partnerEmail);
-    } catch (caught) {
-      // The shipment exists at the carrier but not here: the number is what is needed to cancel it by hand.
-      console.error(`[admin] order ${orderId}: shipment ${created.shipmentNumber} was created but not stored`);
-      throw caught;
-    }
-    return 'done';
-  });
+    // The shipment exists at the carrier but not here: the number is what is needed to cancel it by hand.
+    if (shipmentNumber) console.error(`[admin] order ${orderId}: shipment ${shipmentNumber} was created but not stored`);
+    throw caught;
+  }
 }
 
-async function store(
+async function createLabelLocked(
+  deps: LabelDeps,
+  client: PoolClient,
+  orderId: number,
+  weightGrams: number,
+  onShipment: (shipmentNumber: string) => void
+): Promise<LabelResult> {
+  const found = await client.query<LabelOrderRow>(
+    `SELECT statut, mode_livraison, langue, numero_expedition, adresse_nom, email_client, telephone_client,
+            point_relais_id, point_relais_nom, point_relais_adresse, point_relais_code_postal, point_relais_ville
+     FROM commandes WHERE id = $1 FOR UPDATE`,
+    [orderId]
+  );
+  const order = found.rows[0];
+  if (!order) return 'order_not_found';
+  if (order.numero_expedition) return 'done';
+  if (order.statut !== 'paid' || order.mode_livraison !== 'mondial_relay' || !order.point_relais_id) {
+    return 'label_not_available';
+  }
+
+  const pending = deps.carrier.createLabel({
+    reference: formatOrderReference(orderId),
+    weightGrams,
+    language: order.langue,
+    recipient: { name: order.adresse_nom, email: order.email_client, phone: order.telephone_client },
+    relay: {
+      id: order.point_relais_id,
+      name: order.point_relais_nom ?? '',
+      address: order.point_relais_adresse ?? '',
+      postalCode: order.point_relais_code_postal ?? '',
+      city: order.point_relais_ville ?? '',
+    },
+  });
+  let created: CreatedLabel;
+  try {
+    created = await withTimeout(pending, CARRIER_TIMEOUT_MS, 'The carrier');
+  } catch (caught) {
+    // Giving up does not stop the carrier: a shipment may still be made, and a retry would make a second.
+    pending.then(
+      (late) => console.error(`[admin] order ${orderId}: shipment ${late.shipmentNumber} was created after the wait ended`),
+      () => {}
+    );
+    // Never the message: a carrier's answer may quote the customer's address.
+    const { name, code } = (caught ?? {}) as { name?: string; code?: string };
+    console.error(`[admin] order ${orderId}: the carrier made no label: ${name ?? 'unknown'} ${code ?? ''}`);
+    return 'label_failed';
+  }
+
+  onShipment(created.shipmentNumber);
+  await storeLabel(client, orderId, weightGrams, created, deps.carrier.carrier, deps.partnerEmail);
+  return 'done';
+}
+
+async function storeLabel(
   db: Queryable,
   orderId: number,
   weightGrams: number,
-  created: { shipmentNumber: string; pdf: Buffer },
+  created: CreatedLabel,
   carrier: string,
   partnerEmail: string
 ) {

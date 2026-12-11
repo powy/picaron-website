@@ -116,8 +116,11 @@ async function dispatch(ctx: AdminContext, request: ApiRequest): Promise<ApiResp
 
   if (action !== undefined) {
     // BO-R26: off, the label routes do not exist.
-    if (action === 'label' && !ctx.config.labelsEnabled) return notFound;
-    if (action === 'label' && method === 'GET') return labelFile(ctx, parseOrderId(id));
+    // FLAG-CLEANUP(admin-labels): remove the flag once labels are validated in production (BO-S5)
+    if (action === 'label') {
+      if (!ctx.config.labelsEnabled) return notFound;
+      if (method === 'GET') return labelFile(ctx, parseOrderId(id));
+    }
     const known = ORDER_ACTIONS.find((name) => name === action);
     return method === 'POST' && known ? act(ctx, request, partner, id, known) : notFound;
   }

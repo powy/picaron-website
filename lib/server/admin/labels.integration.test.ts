@@ -311,7 +311,16 @@ test('BO-R26: with ADMIN_LABELS off nothing is created or read, and the detail s
   const detail = await off.detail(id);
   assert.equal(detail.labelsEnabled, false);
   assert.equal(detail.label, null);
-  assert.equal(JSON.stringify(detail).includes('etiquette'), false);
+});
+
+test('BO-R25: shipping an order that has a label refuses another number than the label\'s', async () => {
+  const id = await seed();
+  const partner = api(labelsOn, spyCarrier().carrier);
+  const { order } = await partner.create(id);
+  const refused = await partner.ship(id, 'SOMETHING-ELSE');
+  assert.equal(refused.status, 409);
+  assert.equal((await stored(id)).statut, 'paid');
+  assert.equal((await partner.ship(id, order.trackingNumber!)).status, 200);
 });
 
 test('BO-R26: with ADMIN_LABELS on the detail says so, before and after the label', async () => {

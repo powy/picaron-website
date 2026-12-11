@@ -146,6 +146,12 @@ Then **redeploy** the project (Deployments → Retry deployment): variables appl
 
 The relay's logs are in the Pages project (deployment → Functions → real-time logs).
 
+## Mondial Relay labels
+
+Not available yet: they wait for the Mondial Relay contract (BO-Q1) and the real adapter. `ADMIN_LABELS`
+stays unset (off) on the function, and the function refuses `ADMIN_LABELS=true` outside local work. Locally,
+`npm run dev:admin` turns it on with a fake carrier whose PDF says it is a test.
+
 ## Removing a partner
 
 Remove their address from the Access policy, then revoke their session (Zero Trust → My team → Users →

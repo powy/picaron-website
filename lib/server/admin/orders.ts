@@ -218,6 +218,7 @@ function toDetail(
     shippedAt: row.date_expedition?.toISOString() ?? null,
     confirmationEmailSentAt: row.email_confirmation_envoye_le?.toISOString() ?? null,
     shippingEmailSentAt: row.email_expedition_envoye_le?.toISOString() ?? null,
+    // FLAG-CLEANUP(admin-labels): remove the flag once labels are validated in production (BO-S5)
     labelsEnabled,
     label: labelsEnabled ? toLabel(row) : null,
     payment: row.stripe_payment_intent_id

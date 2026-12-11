@@ -3,6 +3,7 @@
 
 import { expect, test } from '@playwright/test';
 import { randomBytes } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { Pool } from 'pg';
 
 const BACKOFFICE = 'http://127.0.0.1:3103';
@@ -116,7 +117,9 @@ test('BO-R22, BO-R24, BO-R25: create a label, ship with its number, download the
 
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: "Télécharger l'étiquette" }).click();
-  expect((await download).suggestedFilename()).toBe(`etiquette-PIC-${String(id).padStart(6, '0')}.pdf`);
+  const file = await download;
+  expect(file.suggestedFilename()).toBe(`etiquette-PIC-${String(id).padStart(6, '0')}.pdf`);
+  expect(readFileSync((await file.path())!).subarray(0, 5).toString()).toBe('%PDF-');
 
   await page.getByRole('button', { name: 'Marquer expédiée' }).click();
   await expect(page.getByTestId('history')).toContainText('Marquée expédiée');
