@@ -1,6 +1,6 @@
 // HTTP layer of the back-office API, behind the Scaleway function `admin`
-// (functions/admin/handler.ts) and the local server. Never part of the public
-// order API (BO-R2).
+// (functions/admin/handler.ts) and scripts/local-admin-server.ts. Never part of
+// the public order API (BO-R2).
 //
 // Every request needs a valid Cloudflare Access token in the
 // Cf-Access-Jwt-Assertion header, else 401 (BO-R3). Shapes: lib/admin/order.ts.
@@ -15,14 +15,78 @@
 // 401 unauthorized, 403 forbidden_origin, 404 order_not_found | not_found,
 // 500 server_misconfigured | internal_error.
 
+import { ConfigError } from '../config';
 import type { ApiRequest, ApiResponse } from '../http/router';
 import { getAdminContext, type AdminContext } from './context';
+import { parseListQuery } from './list-query';
+import { parseOrderId } from './order-id';
+import { getOrderDetail, listOrders } from './orders';
+
+const json = (status: number, body: unknown): ApiResponse => ({ status, headers: {}, body });
+const error = (status: number, code: string, message: string, details?: unknown) =>
+  json(status, { error: { code, message, ...(details ? { details } : {}) } });
+
+function header(headers: ApiRequest['headers'], name: string): string | undefined {
+  const key = Object.keys(headers).find((candidate) => candidate.toLowerCase() === name);
+  return key ? headers[key] : undefined;
+}
 
 export async function routeAdmin(
   request: ApiRequest,
   getContext: () => AdminContext = getAdminContext
 ): Promise<ApiResponse> {
-  void request;
-  void getContext;
-  throw new Error('not implemented');
+  let response: ApiResponse;
+  try {
+    response = await dispatch(getContext(), request);
+  } catch (caught) {
+    response = toErrorResponse(caught);
+  }
+  // Customer data: nothing between the function and the partner may keep it.
+  return { ...response, headers: { ...response.headers, 'Cache-Control': 'no-store' } };
+}
+
+/**
+ * Personal data is never logged: an error's message can quote the value that
+ * caused it (a searched email, a column content), so only its name, code and
+ * call stack are written.
+ */
+function toErrorResponse(caught: unknown): ApiResponse {
+  if (caught instanceof ConfigError) {
+    console.error(`[admin] ${caught.message}`);
+    return error(500, 'server_misconfigured', 'Server misconfigured');
+  }
+  const { name, code, stack } = caught as { name?: string; code?: string; stack?: string };
+  const frames = stack?.split('\n').filter((line) => /^\s+at /.test(line)) ?? [];
+  console.error([`[admin] unexpected error: ${name ?? 'unknown'} ${code ?? ''}`, ...frames].join('\n'));
+  return error(500, 'internal_error', 'Internal error');
+}
+
+async function dispatch(ctx: AdminContext, request: ApiRequest): Promise<ApiResponse> {
+  // Before anything else, so that an unauthenticated caller learns nothing, not
+  // even which routes exist.
+  const partner = await ctx.authenticate(header(request.headers, 'cf-access-jwt-assertion'));
+  if (!partner) return error(401, 'unauthorized', 'Unauthorized');
+
+  const origin = header(request.headers, 'origin');
+  if (origin && ctx.config.allowedOrigin && origin !== ctx.config.allowedOrigin) {
+    return error(403, 'forbidden_origin', 'Forbidden origin');
+  }
+
+  // The host is a placeholder: request.path is a path, possibly with a query
+  // string. Concatenated, so that "//x/..." stays a path and is not read as a host.
+  const { pathname, searchParams } = new URL(`http://admin.invalid${request.path}`);
+  const [root, resource, id, ...rest] = pathname.split('/').filter(Boolean);
+  if (request.method.toUpperCase() !== 'GET' || root !== 'admin' || resource !== 'orders' || rest.length > 0) {
+    return error(404, 'not_found', 'Not found');
+  }
+
+  if (id === undefined) {
+    const parsed = parseListQuery(searchParams);
+    if (!parsed.ok) return error(400, 'invalid_query', 'Invalid filters', parsed.errors);
+    return json(200, await listOrders(ctx.pool, parsed.query));
+  }
+
+  const orderId = parseOrderId(id);
+  const order = orderId ? await getOrderDetail(ctx.pool, orderId, ctx.config.appEnv) : null;
+  return order ? json(200, order) : error(404, 'order_not_found', 'Commande introuvable');
 }
