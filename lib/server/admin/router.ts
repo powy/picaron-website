@@ -10,6 +10,8 @@
 //                           delivery: mondial_relay | colissimo; from, to: YYYY-MM-DD (French time, included)
 //                           q: customer name, email, order number or tracking number
 //   GET /admin/orders/:id   detail -> AdminOrderDetail
+//   GET /admin/orders/export  every order the list's filters keep, as a CSV file in
+//                           AdminOrderExport; same parameters as the list, page ignored
 //
 // Actions, each answering the order as it is afterwards (AdminOrderDetail) and
 // adding one history row (BO-R17). Content-Type must be application/json, and
@@ -28,16 +30,17 @@
 // reload), 415 unsupported_media_type, 502 email_not_sent,
 // 500 server_misconfigured | internal_error.
 
-import { ORDER_ACTIONS, type OrderAction } from '../../admin/order';
+import { ORDER_ACTIONS, type AdminOrderExport, type OrderAction } from '../../admin/order';
 import { ConfigError } from '../config';
 import type { ApiRequest, ApiResponse } from '../http/router';
 import { AccessKeysError } from './access-token';
 import { parseAction } from './action-request';
 import { applyAction, type ActionResult } from './actions';
 import { getAdminContext, type AdminContext } from './context';
-import { parseListQuery } from './list-query';
+import { ordersToCsv } from './export-csv';
+import { parseListQuery, type OrderListQuery } from './list-query';
 import { parseOrderId } from './order-id';
-import { getOrderDetail, listOrders } from './orders';
+import { getOrderDetail, listOrders, listOrdersToExport } from './orders';
 
 const json = (status: number, body: unknown): ApiResponse => ({ status, headers: {}, body });
 const error = (status: number, code: string, message: string, details?: unknown) =>
@@ -106,13 +109,16 @@ async function dispatch(ctx: AdminContext, request: ApiRequest): Promise<ApiResp
   }
   if (method !== 'GET') return notFound;
 
-  if (id === undefined) {
-    const parsed = parseListQuery(searchParams);
-    if (!parsed.ok) return error(400, 'invalid_query', 'Invalid filters', parsed.errors);
-    return json(200, await listOrders(ctx.pool, parsed.query));
-  }
+  if (id !== undefined && id !== 'export') return orderDetail(ctx, parseOrderId(id));
 
-  return orderDetail(ctx, parseOrderId(id));
+  const parsed = parseListQuery(searchParams);
+  if (!parsed.ok) return error(400, 'invalid_query', 'Invalid filters', parsed.errors);
+  return id === 'export' ? exportOrders(ctx, parsed.query) : json(200, await listOrders(ctx.pool, parsed.query));
+}
+
+async function exportOrders(ctx: AdminContext, query: OrderListQuery): Promise<ApiResponse> {
+  const file: AdminOrderExport = { csv: ordersToCsv(await listOrdersToExport(ctx.pool, query)) };
+  return json(200, file);
 }
 
 const orderNotFound = () => error(404, 'order_not_found', 'Commande introuvable');

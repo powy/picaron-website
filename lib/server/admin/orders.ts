@@ -5,6 +5,7 @@ import { formatOrderReference, type OrderStatus } from '../../checkout/order';
 import type { AppEnv } from '../config';
 import type { Queryable } from '../db';
 import { shippingCents, totalCents, type OrderRow } from '../orders/get-order';
+import type { ExportedOrder } from './export-csv';
 import type { OrderListQuery } from './list-query';
 import { parseOrderId } from './order-id';
 
@@ -56,6 +57,27 @@ function filtersExceptStatus(query: OrderListQuery): { where: string; values: un
   return { where: conditions.join(' AND '), values };
 }
 
+/** The status a filter keeps, null for all of them. */
+function statusOf(filter: OrderListQuery['status']): OrderStatus | null {
+  if (filter === 'all') return null;
+  return filter === 'to_ship' ? 'paid' : filter;
+}
+
+/** Every order the filters keep, in the list's order. */
+function selectOrders(query: OrderListQuery): { sql: string; values: unknown[] } {
+  const { where, values } = filtersExceptStatus(query);
+  const status = statusOf(query.status);
+  const allValues = [...values, ...(status ? [status] : [])];
+  const statusCondition = status ? ` AND statut = $${allValues.length}` : '';
+  // BO-R7, BO-R10: "to ship" is a queue (oldest first), the rest a journal.
+  const direction = query.status === 'to_ship' ? 'ASC' : 'DESC';
+  return {
+    sql: `SELECT * FROM commandes WHERE ${where}${statusCondition}
+     ORDER BY date_creation ${direction}, id ${direction}`,
+    values: allValues,
+  };
+}
+
 function toListItem(row: AdminOrderRow): AdminOrderListItem {
   return {
     id: row.id,
@@ -79,21 +101,33 @@ export async function listOrders(db: Queryable, query: OrderListQuery): Promise<
   const counts: Record<OrderStatus, number> = { pending: 0, paid: 0, failed: 0, shipped: 0, cancelled: 0 };
   for (const row of grouped.rows) counts[row.statut] = row.count;
 
-  const status = query.status === 'all' ? null : query.status === 'to_ship' ? 'paid' : query.status;
+  const status = statusOf(query.status);
   const total = status ? counts[status] : Object.values(counts).reduce((sum, count) => sum + count, 0);
 
-  // BO-R7, BO-R10: "to ship" is a queue (oldest first), the rest a journal.
-  const direction = query.status === 'to_ship' ? 'ASC' : 'DESC';
-  const pageValues = [...values, ...(status ? [status] : [])];
-  const statusCondition = status ? ` AND statut = $${pageValues.length}` : '';
+  const selected = selectOrders(query);
   const page = await db.query<AdminOrderRow>(
-    `SELECT * FROM commandes WHERE ${where}${statusCondition}
-     ORDER BY date_creation ${direction}, id ${direction}
-     LIMIT ${PAGE_SIZE} OFFSET $${pageValues.length + 1}`,
-    [...pageValues, (query.page - 1) * PAGE_SIZE]
+    `${selected.sql}
+     LIMIT ${PAGE_SIZE} OFFSET $${selected.values.length + 1}`,
+    [...selected.values, (query.page - 1) * PAGE_SIZE]
   );
 
   return { orders: page.rows.map(toListItem), page: query.page, pageSize: PAGE_SIZE, total, counts };
+}
+
+function toExportedOrder(row: AdminOrderRow): ExportedOrder {
+  return {
+    ...toListItem(row),
+    customerEmail: row.email_client,
+    shippingCents: shippingCents(row),
+    shippedAt: row.date_expedition?.toISOString() ?? null,
+  };
+}
+
+/** BO-R21: every order the filters keep, in the list's order; query.page is ignored. */
+export async function listOrdersToExport(db: Queryable, query: OrderListQuery): Promise<ExportedOrder[]> {
+  const { sql, values } = selectOrders(query);
+  const result = await db.query<AdminOrderRow>(sql, values);
+  return result.rows.map(toExportedOrder);
 }
 
 /** BO-R12. A mock payment (mock_pi_...) does not exist in Stripe. */
