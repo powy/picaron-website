@@ -160,6 +160,16 @@ None blocks S1 to S4. Q1 blocks the real Mondial Relay adapter only (end of S5).
   printed before the parcel is dropped off, and the email should say the parcel has left only when it has.
 - BO-D11 (by: agent): cancelling is allowed from `paid` only. Why: `pending` and `failed` orders are
   abandoned carts and need no action; a shipped order is not cancelled, it is refunded in Stripe.
+- BO-D12 (by: agent, from S1): "to ship" is a filter of its own (the default: paid, oldest first), apart
+  from the status `paid` (newest first). Status counts follow the delivery, period and search filters, not
+  the status one. Why: they say what choosing a status would show. Alternative: counts over all orders.
+- BO-D13 (by: agent, from S1): the period filter counts days in French time, both ends included. Why: the
+  partners are in France. Alternative: UTC days.
+- BO-D14 (by: agent, from S1): besides the Access token, the admin API refuses (403) a request whose
+  `Origin` is not the allowed origin, which is required outside local; it sends no CORS header. A token
+  without an email is refused. Why: the browser only reaches the API through the relay (BO-R4), and the
+  email is the partner's identity (BO-R3). Alternative: CORS headers as on the public API.
+- BO-D15 (by: agent, from S1): deleting an order does not delete its history (no cascade). Why: BO-R17.
 
 ## Rejected alternatives
 
@@ -179,7 +189,7 @@ production: pending.
 
 | Slice | Behavior | Requirements | Safe on main | PR | Report | Status |
 |---|---|---|---|---|---|---|
-| BO-S1 | Admin function: Access check, mock login, schema additions, read-only routes for list (filters, search, counts, paging) and detail; its Terraform | BO-R2, R3, R5, R6 to R13 (API side) | Usable alone: a new function, not deployed until Terraform is applied; schema changes are additions | | none | todo |
+| BO-S1 | Admin function: Access check, mock login, schema additions, read-only routes for list (filters, search, counts, paging) and detail; its Terraform | BO-R2, R3, R5, R6 to R13 (API side) | Usable alone: a new function, not deployed until Terraform is applied; schema changes are additions | | [report](../reports/2026-12-11-1632Z_bo-s1-admin-api.md) | in review |
 | BO-S2 | Back-office screens: list and detail, read-only; the relay; the deployment runbook | BO-R1, R4, R6 to R13 (screens) | Usable alone: a separate build, absent from the public site | | none | todo |
 | BO-S3 | Mark shipped, cancel, correct tracking, history, shipped email and its resend | BO-R14 to R20 | Usable alone | | none | todo |
 | BO-S4 | CSV export | BO-R21 | Usable alone | | none | todo |
