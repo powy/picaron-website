@@ -35,6 +35,12 @@ export interface AdminOrderList {
   counts: Record<OrderStatus, number>;
 }
 
+/** Response of GET /admin/orders/export (BO-R21). */
+export interface AdminOrderExport {
+  /** The whole file, starting with the byte order mark: save it as UTF-8. */
+  csv: string;
+}
+
 /** What a partner can do to an order: POST /admin/orders/:id/<action>. */
 export const ORDER_ACTIONS = ['ship', 'cancel', 'tracking', 'shipping-email'] as const;
 export type OrderAction = (typeof ORDER_ACTIONS)[number];
