@@ -1,8 +1,9 @@
 // What the back-office changes: the only writes of the admin function.
 //
 // BO-R18: each change is one UPDATE conditioned on what the partner saw, so of
-// two simultaneous clicks only one finds the order as expected. BO-R17: its
-// history row is written in the same transaction.
+// two simultaneous clicks only one finds the order as expected. BO-R17: for
+// ship, cancel and tracking, the history row is written in the same transaction.
+// A resend cannot be: its row is written once the email has gone.
 
 import type { HistoryAction } from '../../admin/order';
 import { withTransaction, type Db, type Queryable } from '../db';
@@ -19,7 +20,9 @@ export interface ActionDeps {
 }
 
 // Well under the function's own timeout (infra/terraform/admin.tf): a mail server
-// that hangs must not leave the order saying the email went out.
+// that hangs must not leave the order saying the email went out. It stops the
+// waiting, not the sending: a server that answers later still delivers, and a
+// resend then makes a second email (BO-D25).
 const SEND_TIMEOUT_MS = 15_000;
 
 async function addHistory(db: Queryable, orderId: number, partnerEmail: string, action: HistoryAction, details: object) {
@@ -58,6 +61,16 @@ function withTimeout(sending: Promise<void>): Promise<void> {
   return Promise.race([sending, timeout]).finally(() => clearTimeout(timer));
 }
 
+/** Says what is now wrong in the database when this write fails, then fails. */
+async function orLog<T>(consequence: string, write: Promise<T>): Promise<T> {
+  try {
+    return await write;
+  } catch (caught) {
+    console.error(`[admin] ${consequence}`);
+    throw caught;
+  }
+}
+
 /**
  * BO-R20: claims the email (email_expedition_envoye_le) before sending, so that
  * it goes out at most once, and gives the claim back if sending fails.
@@ -77,14 +90,21 @@ async function sendShippingEmailOnce(deps: ActionDeps, orderId: number): Promise
     await withTimeout(deps.sendEmail(buildShippingEmail(order)));
     return 'sent';
   } catch (caught) {
-    await deps.pool.query('UPDATE commandes SET email_expedition_envoye_le = NULL WHERE id = $1', [orderId]);
     // Never the message: a mail server's answer quotes the customer's address.
     const { name, code } = (caught ?? {}) as { name?: string; code?: string };
     console.error(`[admin] order ${orderId}: shipping email not sent: ${name ?? 'unknown'} ${code ?? ''}`);
+    await orLog(
+      `order ${orderId}: shows the shipping email as sent although it was not (email_expedition_envoye_le to clear)`,
+      deps.pool.query('UPDATE commandes SET email_expedition_envoye_le = NULL WHERE id = $1', [orderId])
+    );
     return 'failed';
   }
 }
 
+/**
+ * Applies one action by this partner. 'done' for ship means the order is shipped,
+ * whether or not its email went out; 'email_not_sent' only answers a resend.
+ */
 export async function applyAction(deps: ActionDeps, orderId: number, request: ActionRequest): Promise<ActionResult> {
   switch (request.action) {
     case 'ship': {
@@ -126,7 +146,10 @@ export async function applyAction(deps: ActionDeps, orderId: number, request: Ac
       const sending = await sendShippingEmailOnce(deps, orderId);
       if (sending === 'nothing_to_send') return refusal(deps.pool, orderId);
       if (sending === 'failed') return 'email_not_sent';
-      await addHistory(deps.pool, orderId, deps.partnerEmail, 'shipping_email_resent', {});
+      await orLog(
+        `order ${orderId}: shipping email sent again, but its history row is missing`,
+        addHistory(deps.pool, orderId, deps.partnerEmail, 'shipping_email_resent', {})
+      );
       return 'done';
     }
   }

@@ -5,7 +5,7 @@ Gère, **par environnement** (`staging`, `prod`) :
 - le namespace + la fonction serverless `api` (tâches 5 à 7 : create-order,
   payment intent, webhook Stripe), dont le code est `functions/api/handler.ts`
   → `lib/server/` (le même code que les routes `/api` utilisées en local) ;
-- la fonction serverless `admin`, l'API en lecture seule du back-office
+- la fonction serverless `admin`, l'API du back-office
   (`functions/admin/handler.ts` → `lib/server/admin/`), voir « Back-office »
   plus bas.
 

@@ -184,16 +184,25 @@ function LoadedOrder({ id }: { id: string }) {
   const [version, setVersion] = useState(0);
   const [problem, setProblem] = useState<string | null>(null);
   const result = useApi<AdminOrderDetail>(`/api/orders/${id}`, version);
-  if (result.state === 'error') return <LoadError status={result.status} />;
+  const alert = problem && (
+    <p role="alert" className="mb-4 rounded border border-red-300 bg-red-50 p-3 text-red-900">
+      {problem}
+    </p>
+  );
+  // If the reload fails too, what happened to the action is still said.
+  if (result.state === 'error') {
+    return (
+      <>
+        {alert}
+        <LoadError status={result.status} />
+      </>
+    );
+  }
   const order = result.state === 'ok' ? result.data : result.previous;
   if (!order) return <p>Chargement…</p>;
   return (
     <>
-      {problem && (
-        <p role="alert" className="mb-4 rounded border border-red-300 bg-red-50 p-3 text-red-900">
-          {problem}
-        </p>
-      )}
+      {alert}
       <Order
         order={order}
         actions={

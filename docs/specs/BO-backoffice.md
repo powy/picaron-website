@@ -199,7 +199,9 @@ None blocks S1 to S4. Q1 blocks the real Mondial Relay adapter only (end of S5).
   most. Why: it goes into an email and an address. Alternative: any text.
 - BO-D25 (by: agent, from S3): the history records a resend only when the email went out. Sending is given
   up after 15 seconds and counts as not sent. Why: the history says what was done, and a hanging mail
-  server must not leave the order marked as emailed. Alternative: record every attempt.
+  server must not leave the order marked as emailed. Alternative: record every attempt. Known limits: a
+  mail server that answers after the 15 seconds still delivers, so a resend can make a second email; a
+  function killed in the middle of a send leaves the order marked as emailed.
 
 ## Rejected alternatives
 

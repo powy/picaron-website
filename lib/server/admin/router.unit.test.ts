@@ -76,7 +76,7 @@ test('BO-R3: a request from another origin is refused even with a valid token', 
   assert.equal((await from('https://admin-staging.picaron.fr')).status, 404);
 });
 
-test('BO-R2: the admin API is read-only and has nothing outside /admin/', async () => {
+test('BO-R2: the admin API has no other write and nothing outside /admin/', async () => {
   for (const request of [
     get('/orders', withToken),
     get('/api/health', withToken),
