@@ -9,7 +9,10 @@ function saveCsvFile(csv: string, name: string) {
   const link = document.createElement('a');
   link.href = url;
   link.download = name;
+  // In the page while clicked: Safari ignores a link that is not.
+  document.body.append(link);
   link.click();
+  link.remove();
   // Not at once: some browsers would cancel the download.
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
