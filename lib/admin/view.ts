@@ -3,7 +3,7 @@
 
 import { SHIPPING_METHODS, type OrderStatus, type ShippingMethod } from '../checkout/order';
 import type { ProductId } from '../products';
-import { LIST_STATUS_FILTERS, type ListStatusFilter } from './order';
+import { LIST_STATUS_FILTERS, type HistoryAction, type ListStatusFilter } from './order';
 import { isDay, MAX_SEARCH_LENGTH, PAGE_NUMBER } from './query-values';
 
 export interface ListFilters {
@@ -125,8 +125,18 @@ export function formatDateTime(iso: string): string {
   return `${parts.day}/${parts.month}/${parts.year} ${parts.hour}:${parts.minute}`;
 }
 
-// The actions of BO-R17. BO-S3 writes them: these are the names it must use.
-const HISTORY_ACTION_LABELS: Record<string, string> = {
+/** What to tell the partner when an action was not confirmed. status 0: no answer. */
+export function actionProblem(status: number, code?: string): string {
+  if (code === 'order_changed') {
+    return 'La commande a changé entre-temps : la voici à jour. Vérifiez avant de recommencer.';
+  }
+  if (code === 'email_not_sent') return "L'e-mail n'est pas parti. Réessayez plus tard, ou écrivez au client.";
+  if (status === 401 || status === 403) return 'Accès refusé. Rechargez la page pour vous reconnecter.';
+  return "L'action n'a peut-être pas été faite. Vérifiez la commande avant de recommencer.";
+}
+
+// The actions of BO-R17.
+const HISTORY_ACTION_LABELS: Record<HistoryAction, string> = {
   shipped: 'Marquée expédiée',
   cancelled: 'Annulée',
   tracking_corrected: 'Numéro de suivi corrigé',
@@ -136,5 +146,5 @@ const HISTORY_ACTION_LABELS: Record<string, string> = {
 
 /** Name of a history action; an action unknown to this version is shown as stored. */
 export function historyActionLabel(action: string): string {
-  return HISTORY_ACTION_LABELS[action] ?? action;
+  return HISTORY_ACTION_LABELS[action as HistoryAction] ?? action;
 }

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { AdminOrderDetail } from '@/lib/admin/order';
 import {
   DELIVERY_LABELS,
@@ -15,6 +15,7 @@ import {
 } from '@/lib/admin/view';
 import { formatPriceCents } from '@/lib/products';
 import { LoadError } from './LoadError';
+import { OrderActions } from './OrderActions';
 import { useApi } from './use-api';
 
 const LANGUAGES: Record<string, string> = { fr: 'Français', en: 'Anglais' };
@@ -108,11 +109,12 @@ function History({ history }: { history: AdminOrderDetail['history'] }) {
 }
 
 /** BO-R11 to BO-R13. */
-function Order({ order }: { order: AdminOrderDetail }) {
+function Order({ order, actions }: { order: AdminOrderDetail; actions: ReactNode }) {
   return (
     <>
       <h1 className="text-2xl font-semibold">{order.reference}</h1>
       <p className="mb-4">{STATUS_LABELS[order.status]}</p>
+      {actions}
       <div className="grid gap-4 md:grid-cols-2">
         <Section title="Produits">
           <ul>
@@ -161,7 +163,9 @@ function Order({ order }: { order: AdminOrderDetail }) {
             <Field label="E-mail de confirmation" testId="confirmation-email">
               {sentOn(order.confirmationEmailSentAt)}
             </Field>
-            <Field label="E-mail d'expédition">{sentOn(order.shippingEmailSentAt)}</Field>
+            <Field label="E-mail d'expédition" testId="shipping-email">
+              {sentOn(order.shippingEmailSentAt)}
+            </Field>
           </dl>
         </Section>
         <Section title="Paiement">
@@ -176,10 +180,37 @@ function Order({ order }: { order: AdminOrderDetail }) {
 }
 
 function LoadedOrder({ id }: { id: string }) {
-  const order = useApi<AdminOrderDetail>(`/api/orders/${id}`);
-  if (order.state === 'error') return <LoadError status={order.status} />;
-  if (order.state === 'loading') return <p>Chargement…</p>;
-  return <Order order={order.data} />;
+  // Each action bumps the version: the order shown is always the server's.
+  const [version, setVersion] = useState(0);
+  const [problem, setProblem] = useState<string | null>(null);
+  const result = useApi<AdminOrderDetail>(`/api/orders/${id}`, version);
+  if (result.state === 'error') return <LoadError status={result.status} />;
+  const order = result.state === 'ok' ? result.data : result.previous;
+  if (!order) return <p>Chargement…</p>;
+  return (
+    <>
+      {problem && (
+        <p role="alert" className="mb-4 rounded border border-red-300 bg-red-50 p-3 text-red-900">
+          {problem}
+        </p>
+      )}
+      <Order
+        order={order}
+        actions={
+          <OrderActions
+            // A new status starts the forms afresh.
+            key={order.status}
+            order={order}
+            reloading={result.state === 'loading'}
+            onDone={(next) => {
+              setProblem(next);
+              setVersion((current) => current + 1);
+            }}
+          />
+        }
+      />
+    </>
+  );
 }
 
 export function OrderDetail() {
