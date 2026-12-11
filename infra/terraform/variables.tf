@@ -96,6 +96,26 @@ variable "smtp_secure" {
   default     = false
 }
 
+# --- Back-office (admin.tf) --------------------------------------------------
+
+variable "admin_access_team_domain" {
+  description = "Cloudflare Access team domain, <team>.cloudflareaccess.com."
+  type        = string
+  default     = ""
+}
+
+variable "admin_access_audience" {
+  description = "Audience (AUD) tag of the back-office's Access application (not secret)."
+  type        = string
+  default     = ""
+}
+
+variable "admin_allowed_origin" {
+  description = "Address of the back-office screens, e.g. https://admin.picaron.fr, or https://admin-staging.picaron.fr for staging."
+  type        = string
+  default     = ""
+}
+
 # --- Secrets (TF_VAR_database_url, TF_VAR_stripe_secret_key, ...) -----------
 
 variable "database_url" {
