@@ -63,18 +63,21 @@ The screens need no other setting and hold no secret. Until the next steps are d
 Zero Trust → Access → Applications → Add → **Self-hosted**. One application per environment.
 
 1. Application domain: `admin-staging.picaron.fr`, the whole domain (no path).
-2. Add the project's `pages.dev` address to the same application (`picaron-admin-staging.pages.dev`), or it
-   stays a second, unprotected door to the screens. If Cloudflare does not accept it there, use the Pages
-   project's Settings → "Enable access policy", then remove the `*` from that policy's subdomain so that it
-   covers the main `pages.dev` address too.
+2. Put the `pages.dev` addresses behind a login too: both `picaron-admin-staging.pages.dev` and
+   `*.picaron-admin-staging.pages.dev` (every deployment gets an address of its own there). Add them to the
+   same application; if Cloudflare does not accept them there, use the Pages project's Settings → "Enable
+   access policy", which covers the `*` addresses, and add a second policy for the plain one (edit the
+   created application, remove the `*` from its subdomain, then enable the setting again).
+   What protects the orders is the function's own check of the token: this step only hides the screens.
 3. Login method: **One-time PIN**.
 4. Policy: Allow → Include → Emails → the partners' addresses, one by one (BO-Q6).
-5. Note two values:
+5. Session duration: **8 hours** (the default is 24). It is how long a removed partner can keep reading.
+6. Note two values:
    - the **team domain**, `<team>.cloudflareaccess.com` (Zero Trust → Settings);
    - the application's **AUD tag** (the application's overview).
 
 The AUD tag is what keeps a staging login out of production: never reuse an application for both.
-If step 2 created a second application, its tokens have another AUD tag and the API refuses them: the
+If step 2 created other applications, their tokens have another AUD tag and the API refuses them: the
 partners use the custom domain.
 
 ## 4. Scaleway function (Terraform)
@@ -98,7 +101,8 @@ npm run tf -- apply staging.tfplan
 npm run tf -- output -raw admin_api_url
 ```
 
-A new build of the bundle can also show `api` as changed; its code is the same in this change.
+If the plan also changes `api`, the shop's code has changed since its last deployment: check that this is
+meant before applying.
 
 ## 5. Connect the relay to the function
 
@@ -117,7 +121,7 @@ Then **redeploy** the project (Deployments → Retry deployment): variables appl
 | `curl -i "<admin_api_url>/admin/orders"` | `401`: the function refuses anyone without a token |
 | Open `https://admin-staging.picaron.fr` in a private window | The Cloudflare login page, not the screens |
 | `curl -i https://admin-staging.picaron.fr/api/orders` | A redirect to the login, no order |
-| Open `https://picaron-admin-staging.pages.dev` in a private window | The login page too |
+| Open `https://picaron-admin-staging.pages.dev`, then a deployment's own address, in a private window | The login page both times |
 | Log in with a partner's address | The list of orders to ship |
 | Open an order, follow "Voir le paiement dans Stripe" | The payment, in Stripe's test mode |
 | Ask for a code with an address that is not in the policy | No code arrives |
@@ -127,7 +131,7 @@ Then **redeploy** the project (Deployments → Retry deployment): variables appl
 | What the screen or the logs say | Where to look |
 |---|---|
 | "Accès refusé" after logging in | The function's `admin_access_team_domain`, `admin_access_audience` and `admin_allowed_origin` |
-| API answers `500 server_misconfigured` | The relay: `ADMIN_API_URL` is missing. The function: an `admin_*` value or the database address is missing (its logs name it) |
+| API answers `500 server_misconfigured` | The relay: `ADMIN_API_URL` is missing or not `https://`. The function: an `admin_*` value or the database address is missing (its logs name it) |
 | API answers `502 api_unreachable` | `ADMIN_API_URL` is wrong, or the function is down |
 | API answers `500 internal_error` | The function's logs in the Scaleway console; step 1 if a column or table is missing |
 
@@ -137,3 +141,7 @@ The relay's logs are in the Pages project (deployment → Functions → real-tim
 
 Remove their address from the Access policy, then revoke their session (Zero Trust → My team → Users →
 Revoke). Nothing to change in the code.
+
+This stops new logins. A token they already copied stays accepted by the function until its session ends
+(8 hours, step 3). To cut it at once, create a new Access application and apply its AUD tag with Terraform
+(steps 3 and 4).
