@@ -223,7 +223,7 @@ production: pending.
 |---|---|---|---|---|---|---|
 | BO-S1 | Admin function: Access check, mock login, schema additions, read-only routes for list (filters, search, counts, paging) and detail; its Terraform | BO-R2, R3, R5, R6 to R13 (API side) | Usable alone: a new function, not deployed until Terraform is applied; schema changes are additions | | [report](../reports/2026-12-11-1632Z_bo-s1-admin-api.md) | in review |
 | BO-S2 | Back-office screens: list and detail, read-only; the relay; the deployment runbook | BO-R1, R4, R6 to R13 (screens) | Usable alone: a separate build, absent from the public site | | [report](../reports/2026-12-11-1652Z_bo-s2-screens.md) | in review |
-| BO-S3 | Mark shipped, cancel, correct tracking, history, shipped email and its resend | BO-R14 to R20 | Usable alone | | none | todo |
+| BO-S3 | Mark shipped, cancel, correct tracking, history, shipped email and its resend | BO-R14 to R20 | Usable alone | | [report](../reports/2026-12-11-1712Z_bo-s3-actions.md) | in review |
 | BO-S4 | CSV export | BO-R21 | Usable alone | | none | todo |
 | BO-S5 | Mondial Relay label: the carrier interface, a fake adapter, the screens, storage and reprint; the real adapter once BO-Q1 is answered | BO-R22 to R26 | Behind `ADMIN_LABELS`, off | | none | todo |
 
