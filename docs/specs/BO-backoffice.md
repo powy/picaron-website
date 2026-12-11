@@ -170,6 +170,18 @@ None blocks S1 to S4. Q1 blocks the real Mondial Relay adapter only (end of S5).
   without an email is refused. Why: the browser only reaches the API through the relay (BO-R4), and the
   email is the partner's identity (BO-R3). Alternative: CORS headers as on the public API.
 - BO-D15 (by: agent, from S1): deleting an order does not delete its history (no cascade). Why: BO-R17.
+- BO-D16 (by: agent, from S2): a new search typed while on "to ship" looks in all orders; a status the
+  partner chose is kept. Why: otherwise a shipped order is never found by name or tracking number.
+  Alternative: search within the current status.
+- BO-D17 (by: agent, from S2): the relay forwards reads (GET) only, with the Access token and `Origin`
+  headers and nothing else, to an https address (plain http on the local machine). S3 opens the methods its
+  actions need. Why: the least that can leak or be misused. Alternative: forward everything.
+- BO-D18 (by: agent, from S2): the back-office's Cloudflare Pages project has `admin/` as its root
+  directory, and the relay lives in `admin/functions/`. Why: the public site's project never sees it
+  (BO-R1). Alternative: one `functions/` folder at the root of the repo, which holds Scaleway's code.
+- BO-D19 (by: agent, from S2): the history actions are stored as `shipped`, `cancelled`,
+  `tracking_corrected`, `label_created` and `shipping_email_resent`. Why: the screens name them in French,
+  and S3 and S5 write them. Alternative: French codes.
 
 ## Rejected alternatives
 
@@ -190,7 +202,7 @@ production: pending.
 | Slice | Behavior | Requirements | Safe on main | PR | Report | Status |
 |---|---|---|---|---|---|---|
 | BO-S1 | Admin function: Access check, mock login, schema additions, read-only routes for list (filters, search, counts, paging) and detail; its Terraform | BO-R2, R3, R5, R6 to R13 (API side) | Usable alone: a new function, not deployed until Terraform is applied; schema changes are additions | | [report](../reports/2026-12-11-1632Z_bo-s1-admin-api.md) | in review |
-| BO-S2 | Back-office screens: list and detail, read-only; the relay; the deployment runbook | BO-R1, R4, R6 to R13 (screens) | Usable alone: a separate build, absent from the public site | | none | todo |
+| BO-S2 | Back-office screens: list and detail, read-only; the relay; the deployment runbook | BO-R1, R4, R6 to R13 (screens) | Usable alone: a separate build, absent from the public site | | [report](../reports/2026-12-11-1652Z_bo-s2-screens.md) | in review |
 | BO-S3 | Mark shipped, cancel, correct tracking, history, shipped email and its resend | BO-R14 to R20 | Usable alone | | none | todo |
 | BO-S4 | CSV export | BO-R21 | Usable alone | | none | todo |
 | BO-S5 | Mondial Relay label: the carrier interface, a fake adapter, the screens, storage and reprint; the real adapter once BO-Q1 is answered | BO-R22 to R26 | Behind `ADMIN_LABELS`, off | | none | todo |
