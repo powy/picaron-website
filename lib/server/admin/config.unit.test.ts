@@ -60,3 +60,30 @@ test('BO-R5: the mock login is never the default, even locally', () => {
 test('BO-R2: the admin function needs no Stripe setting', () => {
   assert.doesNotThrow(() => loadAdminConfig(deployed));
 });
+
+test('BO-R26: labels are off by default, and on only when ADMIN_LABELS says so', () => {
+  assert.equal(loadAdminConfig(deployed).labelsEnabled, false);
+  assert.equal(loadAdminConfig({ ...deployed, ADMIN_LABELS: 'false' }).labelsEnabled, false);
+  const local = { APP_ENV: 'local', DATABASE_URL, ADMIN_AUTH: 'mock' };
+  assert.equal(loadAdminConfig(local).labelsEnabled, false);
+  assert.equal(loadAdminConfig({ ...local, ADMIN_LABELS: 'true' }).labelsEnabled, true);
+});
+
+test('BO-R26: any other value of ADMIN_LABELS is refused, not read as off', () => {
+  // Locally too, where only the value itself can be the reason.
+  const local = { APP_ENV: 'local', DATABASE_URL, ADMIN_AUTH: 'mock' };
+  for (const value of ['yes', '1', 'on', 'TRUE']) {
+    assert.throws(() => loadAdminConfig({ ...local, ADMIN_LABELS: value }), /ADMIN_LABELS/, `local ${value}`);
+    assert.throws(() => loadAdminConfig({ ...deployed, ADMIN_LABELS: value }), /ADMIN_LABELS/, value);
+  }
+});
+
+test('BO-Q1: outside local there is only the fake carrier, so labels cannot be turned on there', () => {
+  for (const appEnv of ['staging', 'production']) {
+    assert.throws(
+      () => loadAdminConfig({ ...deployed, APP_ENV: appEnv, ADMIN_LABELS: 'true' }),
+      (error) => error instanceof ConfigError && /ADMIN_LABELS/.test(error.message),
+      appEnv
+    );
+  }
+});

@@ -28,9 +28,9 @@ const post = (path: string, body = '{}') =>
     },
   });
 
-test('BO-R4, BO-R14: the four actions are forwarded with their body, still without cookies', async () => {
+test('BO-R4, BO-R14, BO-R22: the five actions are forwarded with their body, still without cookies', async () => {
   const api = fakeApi();
-  for (const action of ['ship', 'cancel', 'tracking', 'shipping-email']) {
+  for (const action of ['ship', 'cancel', 'tracking', 'shipping-email', 'label']) {
     const response = await relayToAdminApi(post(`/api/orders/12/${action}`, `{"a":"${action}"}`), ENV, api.fetchApi);
     assert.equal(response.status, 200, action);
     const { url, init } = api.calls.at(-1)!;

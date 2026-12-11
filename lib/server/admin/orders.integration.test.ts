@@ -223,6 +223,9 @@ test('BO-R11: the detail shows everything the order holds', async () => {
     shippedAt: '2026-11-12T08:00:00.000Z',
     confirmationEmailSentAt: '2026-11-10T10:01:00.000Z',
     shippingEmailSentAt: null,
+    // Labels are off for this call (BO-R26).
+    labelsEnabled: false,
+    label: null,
   });
 });
 

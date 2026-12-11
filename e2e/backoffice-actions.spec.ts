@@ -98,3 +98,37 @@ test('BO-R18: when the order changed meanwhile, the screen says so and reloads i
   await expect(page.getByRole('button', { name: 'Marquer expédiée' })).toHaveCount(0);
   await expect(page.getByRole('main')).toContainText('Annulée');
 });
+
+test('BO-R22, BO-R24, BO-R25: create a label, ship with its number, download the label again', async ({ page }) => {
+  const id = await seed('paid');
+  await page.goto(`${BACKOFFICE}/commande?id=${id}`);
+  await page.getByLabel('Poids du colis (en grammes)').fill('1250');
+  await page.getByRole('button', { name: "Créer l'étiquette" }).click();
+
+  const label = page.getByTestId('label');
+  await expect(label).toContainText(/1\s?250 g/);
+  await expect(label).toContainText(/FAKE\d{8}/);
+  await expect(page.getByTestId('history')).toContainText('Étiquette créée');
+  // The label does not ship the order; its number is ready in the shipping form.
+  await expect(page.getByRole('button', { name: "Créer l'étiquette" })).toHaveCount(0);
+  await expect(page.getByLabel('Numéro de suivi', { exact: true })).toHaveValue(/^FAKE\d{8}$/);
+  await expect(page.getByRole('main')).toContainText('Payée');
+
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: "Télécharger l'étiquette" }).click();
+  expect((await download).suggestedFilename()).toBe(`etiquette-PIC-${String(id).padStart(6, '0')}.pdf`);
+
+  await page.getByRole('button', { name: 'Marquer expédiée' }).click();
+  await expect(page.getByTestId('history')).toContainText('Marquée expédiée');
+  // Still there once shipped.
+  await expect(page.getByRole('button', { name: "Télécharger l'étiquette" })).toBeVisible();
+});
+
+test('BO-R22: a weight that is not whole grams cannot be sent', async ({ page }) => {
+  const id = await seed('paid');
+  await page.goto(`${BACKOFFICE}/commande?id=${id}`);
+  await page.getByLabel('Poids du colis (en grammes)').fill('1,5');
+  await expect(page.getByRole('button', { name: "Créer l'étiquette" })).toBeDisabled();
+  await page.getByLabel('Poids du colis (en grammes)').fill('1500');
+  await expect(page.getByRole('button', { name: "Créer l'étiquette" })).toBeEnabled();
+});
