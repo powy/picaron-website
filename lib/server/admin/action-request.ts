@@ -1,11 +1,13 @@
 // Reads the body of an action (lib/server/admin/router.ts). Pure.
 
-import type { CorrectTrackingRequest, OrderAction, ShipOrderRequest } from '../../admin/order';
+import { parseWeightGrams } from '../../admin/label-weight';
+import type { CorrectTrackingRequest, CreateLabelRequest, OrderAction, ShipOrderRequest } from '../../admin/order';
 import { parseTrackingNumber } from '../../admin/tracking-number';
 
 export type ActionRequest =
   | ({ action: 'ship' } & ShipOrderRequest)
   | ({ action: 'tracking' } & CorrectTrackingRequest)
+  | ({ action: 'label' } & CreateLabelRequest)
   | { action: 'cancel' }
   | { action: 'shipping-email' };
 
@@ -31,6 +33,10 @@ export function parseAction(action: OrderAction, body: string): ParsedAction {
   if (action === 'cancel' || action === 'shipping-email') return { ok: true, request: { action } };
 
   const values = readObject(body);
+  if (action === 'label') {
+    const weightGrams = parseWeightGrams(values?.weightGrams);
+    return weightGrams ? { ok: true, request: { action, weightGrams } } : invalid;
+  }
   const trackingNumber = parseTrackingNumber(values?.trackingNumber);
   if (!values || !trackingNumber) return invalid;
   if (action === 'ship') return { ok: true, request: { action, trackingNumber } };

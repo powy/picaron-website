@@ -1,11 +1,19 @@
 'use client';
 
 import { useState, type FormEvent, type ReactNode } from 'react';
-import type { AdminOrderDetail, CorrectTrackingRequest, OrderAction, ShipOrderRequest } from '@/lib/admin/order';
+import type {
+  AdminOrderDetail,
+  CorrectTrackingRequest,
+  CreateLabelRequest,
+  OrderAction,
+  ShipOrderRequest,
+} from '@/lib/admin/order';
 import { MAX_TRACKING_NUMBER_LENGTH, parseTrackingNumber } from '@/lib/admin/tracking-number';
+import { labelPanel } from '@/lib/admin/view';
+import { OrderLabel } from './OrderLabel';
 import { postAction } from './post-action';
 
-type Run = (action: OrderAction, body?: ShipOrderRequest | CorrectTrackingRequest) => void;
+type Run = (action: OrderAction, body?: ShipOrderRequest | CorrectTrackingRequest | CreateLabelRequest) => void;
 
 const BUTTON = 'rounded bg-stone-800 px-3 py-1 text-white disabled:opacity-50';
 const SECONDARY = 'rounded border border-stone-400 px-3 py-1 disabled:opacity-50';
@@ -98,6 +106,8 @@ function actionsFor(order: AdminOrderDetail, disabled: boolean, run: Run): React
       return (
         <>
           <TrackingForm
+            // A label's number, once made, fills the field afresh (BO-R25).
+            key={order.trackingNumber ?? ''}
             label="Numéro de suivi"
             button="Marquer expédiée"
             current={null}
@@ -164,10 +174,13 @@ export function OrderActions({
     onDone(problem);
   };
   const actions = actionsFor(order, disabled, run);
-  if (!actions) return null;
+  const label = <OrderLabel order={order} disabled={disabled} onCreate={(weightGrams) => run('label', { weightGrams })} />;
+  // Nothing to show: no section either. A label is shown whatever the status.
+  if (!actions && labelPanel(order) === 'none') return null;
   return (
     <section className="mb-4 space-y-3 rounded border border-stone-200 bg-white p-4">
       <h2 className="font-semibold">Actions</h2>
+      {label}
       {actions}
     </section>
   );

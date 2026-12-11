@@ -3,19 +3,9 @@
 import { useState } from 'react';
 import type { AdminOrderExport } from '@/lib/admin/order';
 import { exportFileName, exportProblem } from '@/lib/admin/view';
+import { saveFile } from './save-file';
 
-function saveCsvFile(csv: string, name: string) {
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  // In the page while clicked: Safari ignores a link that is not.
-  document.body.append(link);
-  link.click();
-  link.remove();
-  // Not at once: some browsers would cancel the download.
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
+const saveCsvFile = (csv: string, name: string) => saveFile(new Blob([csv], { type: 'text/csv;charset=utf-8' }), name);
 
 /** BO-R21. query: the list's filters and search, as in the page's address. */
 export function ExportButton({ query }: { query: string }) {

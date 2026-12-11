@@ -127,3 +127,15 @@ CREATE TABLE IF NOT EXISTS historique_commandes (
   details JSONB NOT NULL DEFAULT '{}',
   date_creation TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Mondial Relay label (BO-R22 to BO-R24, BO-S5). The label is the PDF itself, so
+-- that it can be printed again without calling the carrier. The admin queries
+-- name their columns: `SELECT *` would read the file for every order of a list.
+ALTER TABLE commandes ADD COLUMN IF NOT EXISTS transporteur VARCHAR(30);
+ALTER TABLE commandes ADD COLUMN IF NOT EXISTS numero_expedition VARCHAR(50);
+ALTER TABLE commandes ADD COLUMN IF NOT EXISTS poids_grammes INTEGER;
+ALTER TABLE commandes ADD COLUMN IF NOT EXISTS etiquette BYTEA;
+ALTER TABLE commandes ADD COLUMN IF NOT EXISTS etiquette_creee_le TIMESTAMPTZ;
+
+-- One shipment per number; an order has one number, so at most one shipment.
+CREATE UNIQUE INDEX IF NOT EXISTS commandes_numero_expedition_key ON commandes (numero_expedition);
