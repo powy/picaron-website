@@ -182,6 +182,24 @@ None blocks S1 to S4. Q1 blocks the real Mondial Relay adapter only (end of S5).
 - BO-D19 (by: agent, from S2): the history actions are stored as `shipped`, `cancelled`,
   `tracking_corrected`, `label_created` and `shipping_email_resent`. Why: the screens name them in French,
   and S3 and S5 write them. Alternative: French codes.
+- BO-D20 (by: agent, from S3): shipping and cancelling apply to a `paid` order only; a tracking correction
+  names the number it replaces and is refused (409) if the order has another one by then; the email can be
+  sent again only while it has not gone out. Why: BO-R18 without a new column. Alternative: a version number
+  on the order.
+- BO-D21 (by: agent, from S3): an action is refused unless it carries the allowed `Origin` (403) and a JSON
+  content type (415), and the relay forwards a POST to the four action addresses only. Why: another site
+  must not act with a partner's session. Alternative: a CSRF token.
+- BO-D22 (by: agent, from S3): while the email transport is `emailjs`, or no SMTP server is set, no shipped
+  email is sent and the order shows it as not sent, to be sent again later. Why: the routing rules send
+  customers nothing through EmailJS (BO-R19). Alternative: send the team a copy to forward by hand.
+- BO-D23 (by: agent, from S3): the tracking links are Mondial Relay's tracking page with the number and the
+  customer's postal code, and La Poste's with the number. Not tried with a real parcel. Alternative: the
+  carriers' home pages, the customer typing the number.
+- BO-D24 (by: agent, from S3): a tracking number is letters, digits, spaces and hyphens, 50 characters at
+  most. Why: it goes into an email and an address. Alternative: any text.
+- BO-D25 (by: agent, from S3): the history records a resend only when the email went out. Sending is given
+  up after 15 seconds and counts as not sent. Why: the history says what was done, and a hanging mail
+  server must not leave the order marked as emailed. Alternative: record every attempt.
 
 ## Rejected alternatives
 

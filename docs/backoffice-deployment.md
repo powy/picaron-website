@@ -90,8 +90,15 @@ admin_access_audience    = "<AUD tag of the staging application>"
 admin_allowed_origin     = "https://admin-staging.picaron.fr"
 ```
 
-`TF_VAR_database_url` in `staging.secrets.env` is already the one the `api` function uses. Then, from the
-repository root:
+`TF_VAR_database_url` in `staging.secrets.env` is already the one the `api` function uses.
+
+The "your parcel has left" email uses the shop's email settings, with nothing more to fill in: the
+function gets `email_transport`, `smtp_host`, `smtp_port`, `smtp_secure`, `email_from`, `TF_VAR_smtp_user`
+and `TF_VAR_smtp_pass`. **While `email_transport` is `"emailjs"`, customers get no such email**: orders can
+be marked shipped, the screens say the email did not go out, and its button sends it once SMTP is set up
+and applied.
+
+Then, from the repository root:
 
 ```bash
 npm run build:functions
@@ -125,6 +132,8 @@ Then **redeploy** the project (Deployments → Retry deployment): variables appl
 | Log in with a partner's address | The list of orders to ship |
 | Open an order, follow "Voir le paiement dans Stripe" | The payment, in Stripe's test mode |
 | Ask for a code with an address that is not in the policy | No code arrives |
+| Mark a test order (with your own email address) shipped | It shows as shipped with your name in its history; with SMTP, the email arrives |
+| Follow the tracking link in that email, with a real parcel's number, for each carrier | The carrier's page shows that parcel. The link formats have not been tried: they are in `lib/server/email/shipping-notification.ts` |
 
 ## When something fails
 
@@ -142,6 +151,6 @@ The relay's logs are in the Pages project (deployment → Functions → real-tim
 Remove their address from the Access policy, then revoke their session (Zero Trust → My team → Users →
 Revoke). Nothing to change in the code.
 
-This stops new logins. A token they already copied stays accepted by the function until its session ends
-(8 hours, step 3). To cut it at once, create a new Access application and apply its AUD tag with Terraform
+This stops new logins. A token they already copied stays accepted by the function, to read and to act on
+orders, until its session ends (8 hours, step 3). To cut it at once, create a new Access application and apply its AUD tag with Terraform
 (steps 3 and 4).
