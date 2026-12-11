@@ -105,3 +105,25 @@ CREATE TABLE IF NOT EXISTS evenements_paiement (
   commande_id INTEGER REFERENCES commandes (id) ON DELETE CASCADE,
   recu_le TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- ---------------------------------------------------------------------------
+-- Back-office (docs/specs/BO-backoffice.md). Additions only.
+-- ---------------------------------------------------------------------------
+
+ALTER TABLE commandes ADD COLUMN IF NOT EXISTS numero_suivi VARCHAR(50);
+ALTER TABLE commandes ADD COLUMN IF NOT EXISTS date_expedition TIMESTAMPTZ;
+ALTER TABLE commandes ADD COLUMN IF NOT EXISTS email_expedition_envoye_le TIMESTAMPTZ;
+
+CREATE INDEX IF NOT EXISTS commandes_statut_idx ON commandes (statut);
+CREATE INDEX IF NOT EXISTS commandes_date_creation_idx ON commandes (date_creation);
+
+-- Who did what on an order (BO-R17). Rows are never changed or deleted, hence
+-- no ON DELETE CASCADE: an order with a history cannot be deleted by accident.
+CREATE TABLE IF NOT EXISTS historique_commandes (
+  id SERIAL PRIMARY KEY,
+  commande_id INTEGER NOT NULL REFERENCES commandes (id),
+  associe_email VARCHAR(255) NOT NULL,
+  action VARCHAR(50) NOT NULL,
+  details JSONB NOT NULL DEFAULT '{}',
+  date_creation TIMESTAMPTZ NOT NULL DEFAULT now()
+);
