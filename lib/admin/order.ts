@@ -1,0 +1,89 @@
+// JSON shapes of the admin API (lib/server/admin/router.ts), shared with the
+// back-office screens. No server import on purpose: safe to use from client code.
+// Dates are ISO 8601 strings in UTC; amounts are in cents.
+
+import type { OrderStatus, ShippingMethod } from '../checkout/order';
+import type { ProductId } from '../products';
+
+/** 'to_ship' = paid and not yet shipped, oldest first. The others are newest first. */
+export const LIST_STATUS_FILTERS = ['to_ship', 'all', 'pending', 'paid', 'failed', 'shipped', 'cancelled'] as const;
+export type ListStatusFilter = (typeof LIST_STATUS_FILTERS)[number];
+
+export interface AdminOrderListItem {
+  id: number;
+  /** Order number shown to people: PIC-000123. */
+  reference: string;
+  createdAt: string;
+  customerName: string;
+  items: { productId: ProductId; quantity: number }[];
+  /** Products + shipping. */
+  totalCents: number;
+  shippingMethod: ShippingMethod;
+  status: OrderStatus;
+  trackingNumber: string | null;
+}
+
+/** Response of GET /admin/orders. */
+export interface AdminOrderList {
+  orders: AdminOrderListItem[];
+  /** 1-based. */
+  page: number;
+  pageSize: number;
+  /** Orders matching every filter, over all pages. */
+  total: number;
+  /** Orders per status matching the other filters (delivery, period, search). "To ship" is `paid`. */
+  counts: Record<OrderStatus, number>;
+}
+
+export interface AdminHistoryEntry {
+  action: string;
+  partnerEmail: string;
+  at: string;
+  details: Record<string, unknown>;
+}
+
+/** Response of GET /admin/orders/:id. */
+export interface AdminOrderDetail {
+  id: number;
+  publicId: string;
+  reference: string;
+  status: OrderStatus;
+  language: string;
+  createdAt: string;
+  updatedAt: string;
+  items: { productId: ProductId; quantity: number; unitPriceCents: number }[];
+  totalCents: number;
+  shippingCents: number;
+  customer: { name: string; email: string; phone: string | null };
+  billingAddress: {
+    name: string;
+    line1: string;
+    line2: string | null;
+    postalCode: string;
+    city: string;
+    country: string;
+  };
+  shippingMethod: ShippingMethod;
+  /** Mondial Relay only. */
+  relay: { id: string; name: string; address: string; postalCode: string; city: string } | null;
+  /** Colissimo only. */
+  delivery: {
+    name: string;
+    line1: string;
+    line2: string | null;
+    postalCode: string;
+    city: string;
+    country: string;
+    email: string | null;
+    phone: string | null;
+  } | null;
+  trackingNumber: string | null;
+  shippedAt: string | null;
+  /** null: the confirmation email did not go out. */
+  confirmationEmailSentAt: string | null;
+  shippingEmailSentAt: string | null;
+  /** null when no payment was started. dashboardUrl is null for a mock payment. */
+  payment: { paymentIntentId: string; dashboardUrl: string | null } | null;
+  /** Oldest first. */
+  history: AdminHistoryEntry[];
+}

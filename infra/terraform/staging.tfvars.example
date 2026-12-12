@@ -20,3 +20,11 @@ emailjs_public_key  = "xxxxxxxxxxxxxxx"
 # Shipping methods accepted by the API. Also set NEXT_PUBLIC_SHIPPING_METHODS
 # on Cloudflare. Staging can keep both (Mondial Relay uses the BDTEST sandbox brand).
 shipping_methods = ["mondial_relay", "colissimo"]
+
+# Back-office API (admin function): fill in once Cloudflare Access protects the
+# back-office. Until then it answers 500 to everything. Use an Access
+# application of its own for each environment: its AUD tag is what keeps a
+# staging login out of production.
+# admin_access_team_domain = "<team>.cloudflareaccess.com"
+# admin_access_audience    = "<AUD tag of the staging Access application>"
+# admin_allowed_origin     = "https://admin-staging.picaron.fr"

@@ -152,7 +152,8 @@ Terraform must run from one workstation only, otherwise the states diverge.
 ### 6.1 Order back-office
 
 **Status:** spec approved on 2026-12-12: [`docs/specs/BO-backoffice.md`](specs/BO-backoffice.md) holds the
-requirements, the decisions and the slices. Nothing is built yet. The decisions below are taken there
+requirements, the decisions and the slices. The first slice (the read-only admin API) is built, not yet
+deployed. The decisions below are taken there
 (hosted back-office behind Cloudflare Access, separate admin function); only T1 is still open, and it
 blocks the Mondial Relay label alone.
 

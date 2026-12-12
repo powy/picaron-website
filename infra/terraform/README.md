@@ -4,7 +4,10 @@ Gère, **par environnement** (`staging`, `prod`) :
 - l'instance Scaleway Serverless SQL Database (`picaron-commandes-<env>`) ;
 - le namespace + la fonction serverless `api` (tâches 5 à 7 : create-order,
   payment intent, webhook Stripe), dont le code est `functions/api/handler.ts`
-  → `lib/server/` (le même code que les routes `/api` utilisées en local).
+  → `lib/server/` (le même code que les routes `/api` utilisées en local) ;
+- la fonction serverless `admin`, l'API en lecture seule du back-office
+  (`functions/admin/handler.ts` → `lib/server/admin/`), voir « Back-office »
+  plus bas.
 
 Contexte : `shop update plan/02bis-scaleway-terraform-local-test.md` et
 `shop update plan/12-environnements-et-mode-test.md`.
@@ -101,6 +104,30 @@ Garde-fous :
 7. Vérifier : `curl $(terraform output -raw api_url)/health` →
    `{"appEnv":"staging","paymentProvider":"stripe"}`.
 
+## Back-office (fonction `admin`)
+
+Chaque requête doit porter un jeton Cloudflare Access valide. Réglages, dans
+`<workspace>.tfvars` (aucun n'est secret) :
+
+```hcl
+admin_access_team_domain = "<equipe>.cloudflareaccess.com"
+admin_access_audience    = "<tag AUD de l'application Access>"
+admin_allowed_origin     = "https://admin-staging.picaron.fr" # prod : https://admin.picaron.fr
+```
+
+Créer **une application Access par environnement** : l'équipe et ses clés étant
+communes, seul le tag AUD empêche un jeton de staging d'ouvrir la production.
+
+Tant qu'ils sont vides, la fonction répond 500 à tout. La seule valeur secrète
+est `TF_VAR_database_url`, la même que pour `api`.
+
+Avant le premier appel, appliquer le schéma à la base (`npm run db:setup`) :
+le back-office lit de nouvelles colonnes et la table `historique_commandes`.
+
+En local, sans Cloudflare : ajouter `ADMIN_AUTH=mock` à `.env.local` (refusé
+hors `APP_ENV=local`), puis `npm run admin:api` →
+http://127.0.0.1:3002/admin/orders.
+
 ## Fichiers
 
 - `versions.tf` — versions de Terraform et des providers (`scaleway`, `archive`)
@@ -108,5 +135,7 @@ Garde-fous :
 - `variables.tf` — environnement, URLs, SMTP, secrets (`TF_VAR_...`)
 - `database.tf` — `scaleway_sdb_sql_database` par environnement
 - `functions.tf` — namespace + fonction `api` (bundle `functions/dist/api/handler.js`)
-- `outputs.tf` — endpoint de la base, URL de l'API, URL du webhook Stripe
+- `admin.tf` — fonction `admin` (bundle `functions/dist/admin/handler.js`)
+- `outputs.tf` — endpoint de la base, URL de l'API et de l'API admin, URL du
+  webhook Stripe
 - `staging.tfvars.example`, `prod.tfvars.example` — valeurs non secrètes

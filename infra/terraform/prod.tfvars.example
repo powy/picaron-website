@@ -20,3 +20,10 @@ emailjs_public_key  = "xxxxxxxxxxxxxxx"
 # sandbox brand must never reach customers). Also set
 # NEXT_PUBLIC_SHIPPING_METHODS=colissimo on the picaron-prod Cloudflare project.
 shipping_methods = ["colissimo"]
+
+# Back-office API (admin function): fill in once Cloudflare Access protects the
+# back-office. Until then it answers 500 to everything. The AUD tag must be the
+# production application's, never staging's: see staging.tfvars.example.
+# admin_access_team_domain = "<team>.cloudflareaccess.com"
+# admin_access_audience    = "<AUD tag of the production Access application>"
+# admin_allowed_origin     = "https://admin.picaron.fr"
