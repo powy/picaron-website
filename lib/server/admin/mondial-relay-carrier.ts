@@ -2,30 +2,28 @@
 // WSI2_CreationEtiquette, for deliveries to a pickup point (BO-Q1, answered in part).
 //
 // One call makes the shipment and answers its number and the address of the
-// label; a second call, a GET, fetches the PDF. The request carries a security
-// hash: MD5 of every field in the order of the service's description, then the
-// private key, in capitals. The private key never leaves this file's callers
-// (it is a secret of the admin function) and is never logged.
+// label; a second one, a GET, fetches the PDF, and may be made again (BO-D39).
+// The request carries a security hash: MD5 of every field in the order of the
+// service's description, then the private key, in capitals. The private key
+// never leaves this file's callers (it is a secret of the admin function) and is
+// never logged.
 //
-// BO-R23 and a call that times out: this service has no idempotency key and no
-// lookup, so a call that timed out is not retried here. It throws a TimeoutError,
-// the caller stores nothing and the partner may try again; if Mondial Relay had
-// made the shipment, it exists without an order, and it is found on Mondial
-// Relay's site by the order number sent as the file number (NDossier). See
-// BO-D36 in the spec. A failure after the shipment was made (the label's
-// download) carries the shipment's number, `shipmentNumber`, so the caller can say
-// that the shipment exists and must be checked before another is made.
+// BO-R23 and a creation call that times out: this service has no idempotency key
+// and no lookup, so it is not retried here. It throws a TimeoutError, the caller
+// stores nothing and the partner may try again; if Mondial Relay had made the
+// shipment, it exists without an order, and it is found on Mondial Relay's site
+// by the order number sent as the file number (NDossier). See BO-D36 in the spec.
 
 import { createHash } from 'node:crypto';
 import { parseTrackingNumber } from '../../admin/tracking-number';
 import type { MondialRelayConfig } from './config';
-import type { CreatedLabel, LabelCarrier, LabelRequest } from './label-carrier';
+import type { CreatedShipment, LabelCarrier, LabelRequest } from './label-carrier';
 
 export const MONDIAL_RELAY_ENDPOINT = 'https://api.mondialrelay.com/Web_Services.asmx';
 const SOAP_ACTION = 'http://www.mondialrelay.fr/webservice/WSI2_CreationEtiquette';
 const LABEL_HOSTS = ['www.mondialrelay.fr', 'www.mondialrelay.com'];
 const DEFAULT_LABEL_HOST = 'https://www.mondialrelay.fr';
-// Both calls together stay under the 20 seconds the caller waits (labels.ts).
+// All the calls of one request together stay under the 20 seconds the caller waits (labels.ts).
 const DEADLINE_MS = 15_000;
 const MAX_PDF_BYTES = 2_000_000;
 
@@ -173,6 +171,7 @@ function element(xml: string, name: string): string | null {
 
 export interface ParsedAnswer {
   shipmentNumber: string;
+  /** '' when the answer has none. */
   labelUrl: string;
 }
 
@@ -184,12 +183,15 @@ export function parseAnswer(xml: string): ParsedAnswer {
   const number = element(xml, 'ExpeditionNum');
   const url = element(xml, 'URL_Etiquette');
   const shipmentNumber = number && parseTrackingNumber(number);
-  if (!shipmentNumber || !url) throw new MondialRelayError('malformed', '');
-  return { shipmentNumber, labelUrl: url };
+  if (!shipmentNumber) throw new MondialRelayError('malformed', '');
+  // Accepted: the shipment exists, so an answer without the label's address is not refused (BO-D39).
+  return { shipmentNumber, labelUrl: url ?? '' };
 }
 
 /** The label's address, as an https address of Mondial Relay's own hosts (a relative one is theirs too). */
 export function resolveLabelUrl(url: string): string {
+  // An empty one would resolve to the host's home page.
+  if (!url) throw new MondialRelayError('malformed', '');
   let resolved: URL;
   try {
     resolved = new URL(url, DEFAULT_LABEL_HOST);
@@ -215,7 +217,7 @@ async function readPdf(response: Response): Promise<Buffer> {
 export interface MondialRelayDeps {
   fetch?: typeof fetch;
   endpoint?: string;
-  /** Milliseconds for the two calls together. */
+  /** Milliseconds for all the calls of one label request. */
   deadlineMs?: number;
 }
 
@@ -224,11 +226,10 @@ export function createMondialRelayCarrier(config: MondialRelayConfig, deps: Mond
   const endpoint = deps.endpoint ?? MONDIAL_RELAY_ENDPOINT;
   return {
     carrier: 'mondial_relay',
-    async createLabel(request: LabelRequest): Promise<CreatedLabel> {
+    deadlineMs: deps.deadlineMs ?? DEADLINE_MS,
+    async createShipment(request: LabelRequest, signal: AbortSignal): Promise<CreatedShipment> {
       const fields = buildFields(config, request);
       const body = buildEnvelope(fields, securityHash(fields, config.privateKey));
-      // Stops both calls, a timeout included: the error is a TimeoutError, which the caller logs by name.
-      const signal = AbortSignal.timeout(deps.deadlineMs ?? DEADLINE_MS);
       const answer = await call(() =>
         doFetch(endpoint, {
           method: 'POST',
@@ -239,15 +240,12 @@ export function createMondialRelayCarrier(config: MondialRelayConfig, deps: Mond
         })
       );
       const { shipmentNumber, labelUrl } = parseAnswer(await answer.text());
-      // The shipment exists from here on: whatever fails next tells which one.
-      try {
-        const labelAddress = resolveLabelUrl(labelUrl);
-        const file = await call(() => doFetch(labelAddress, { signal, redirect: 'error' }));
-        return { shipmentNumber, pdf: await readPdf(file) };
-      } catch (caught) {
-        if (caught !== null && typeof caught === 'object') (caught as { shipmentNumber?: string }).shipmentNumber = shipmentNumber;
-        throw caught;
-      }
+      // The address is checked when it is fetched: a shipment is never lost over it.
+      return { shipmentNumber, labelReference: labelUrl };
+    },
+    async fetchLabel(labelReference: string, signal: AbortSignal): Promise<Buffer> {
+      const address = resolveLabelUrl(labelReference);
+      return readPdf(await call(() => doFetch(address, { signal, redirect: 'error' })));
     },
   };
 }

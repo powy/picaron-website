@@ -174,7 +174,7 @@ export function OrderActions({
     onDone(problem);
   };
   const actions = actionsFor(order, disabled, run);
-  const label = <OrderLabel order={order} disabled={disabled} onCreate={(weightGrams) => run('label', { weightGrams })} />;
+  const label = <OrderLabel order={order} disabled={disabled} onRequest={(weightGrams) => run('label', { weightGrams })} />;
   // Nothing to show: no section either. A label is shown whatever the status.
   if (!actions && labelPanel(order) === 'none') return null;
   return (

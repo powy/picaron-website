@@ -76,16 +76,18 @@ function DownloadLabel({ order }: { order: AdminOrderDetail }) {
 
 /**
  * BO-R22, BO-R24, BO-R26. Nothing when labels are off. Creating a label does not
- * ship the order (BO-R25): its number only fills the shipping form.
+ * ship the order (BO-R25): its number only fills the shipping form. When the
+ * shipment has no file yet, asking again fetches it (BO-D39).
  */
 export function OrderLabel({
   order,
   disabled,
-  onCreate,
+  onRequest,
 }: {
   order: AdminOrderDetail;
   disabled: boolean;
-  onCreate: (weightGrams: number) => void;
+  /** Asks for the label: creates the shipment, or fetches the file of the one the order has. */
+  onRequest: (weightGrams: number) => void;
 }) {
   const { label } = order;
   const panel = labelPanel(order);
@@ -94,16 +96,25 @@ export function OrderLabel({
   return (
     <div data-testid="label" className="space-y-2">
       <h3 className="font-medium">Étiquette Mondial Relay</h3>
-      {panel === 'download' && label ? (
+      {label ? (
         <>
           <p>
             Numéro d'expédition {label.shipmentNumber} · {label.weightGrams} g · créée le {formatDateTime(label.createdAt)}
           </p>
-          <DownloadLabel order={order} />
+          {panel === 'download' ? (
+            <DownloadLabel order={order} />
+          ) : (
+            <>
+              <p>L'envoi existe, mais son étiquette n'a pas encore été récupérée.</p>
+              <button type="button" onClick={() => onRequest(label.weightGrams)} disabled={disabled} className={BUTTON}>
+                Récupérer l'étiquette
+              </button>
+            </>
+          )}
         </>
       ) : (
         <>
-          <WeightForm disabled={disabled} onSubmit={onCreate} />
+          <WeightForm disabled={disabled} onSubmit={onRequest} />
           <p className="text-stone-500">L'étiquette ne marque pas la commande expédiée : faites-le quand le colis est déposé.</p>
         </>
       )}

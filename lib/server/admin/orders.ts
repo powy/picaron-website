@@ -35,6 +35,8 @@ interface AdminOrderRow extends OrderRow {
   numero_expedition: string | null;
   poids_grammes: number | null;
   etiquette_creee_le: Date | null;
+  /** Read by the detail only. */
+  file_stored?: boolean;
   date_creation: Date;
   date_mise_a_jour: Date;
 }
@@ -157,6 +159,7 @@ function toLabel(row: AdminOrderRow): AdminOrderLabel | null {
     shipmentNumber: row.numero_expedition,
     weightGrams: row.poids_grammes,
     createdAt: row.etiquette_creee_le.toISOString(),
+    fileStored: row.file_stored === true,
   };
 }
 
@@ -240,7 +243,11 @@ export async function getOrderDetail(
   appEnv: AppEnv,
   labelsEnabled = false
 ): Promise<AdminOrderDetail | null> {
-  const order = await db.query<AdminOrderRow>(`SELECT ${ADMIN_ORDER_COLUMN_LIST} FROM commandes WHERE id = $1`, [id]);
+  // Whether the file is there, without reading it.
+  const order = await db.query<AdminOrderRow>(
+    `SELECT ${ADMIN_ORDER_COLUMN_LIST}, etiquette IS NOT NULL AS file_stored FROM commandes WHERE id = $1`,
+    [id]
+  );
   if (!order.rows[0]) return null;
   const history = await db.query<{
     action: string;

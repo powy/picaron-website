@@ -3,7 +3,7 @@
 // (lib/server/admin/config.ts refuses ADMIN_LABELS elsewhere).
 
 import { randomInt } from 'node:crypto';
-import type { CreatedLabel, LabelCarrier, LabelRequest } from './label-carrier';
+import type { CreatedShipment, LabelCarrier, LabelRequest } from './label-carrier';
 
 /** A minimal one-page PDF showing `lines`; the offsets of its cross-reference table are computed. */
 function pdfWithText(lines: string[]): Buffer {
@@ -33,20 +33,41 @@ function pdfWithText(lines: string[]): Buffer {
   return Buffer.from(file, 'latin1');
 }
 
+/** What the file is made of: it is the reference, so that any instance can make it again. */
+interface FakeLabel {
+  reference: string;
+  shipmentNumber: string;
+  weightGrams: number;
+  relayId: string;
+}
+
+function fakeLabelFile({ reference, shipmentNumber, weightGrams, relayId }: FakeLabel): Buffer {
+  return pdfWithText([
+    'ETIQUETTE DE TEST - NE PAS COLLER SUR UN COLIS',
+    `Commande ${reference}`,
+    `Expedition ${shipmentNumber}`,
+    `Poids ${weightGrams} g`,
+    `Point relais ${relayId}`,
+  ]);
+}
+
 export function createFakeLabelCarrier(): LabelCarrier {
   return {
     carrier: 'mondial_relay',
-    async createLabel(request: LabelRequest): Promise<CreatedLabel> {
+    deadlineMs: 15_000,
+    async createShipment(request: LabelRequest): Promise<CreatedShipment> {
       // Letters and digits only, like a tracking number a partner may type.
       const shipmentNumber = `FAKE${String(randomInt(0, 100_000_000)).padStart(8, '0')}`;
-      const pdf = pdfWithText([
-        'ETIQUETTE DE TEST - NE PAS COLLER SUR UN COLIS',
-        `Commande ${request.reference}`,
-        `Expedition ${shipmentNumber}`,
-        `Poids ${request.weightGrams} g`,
-        `Point relais ${request.relay.id}`,
-      ]);
-      return { shipmentNumber, pdf };
+      const label: FakeLabel = {
+        reference: request.reference,
+        shipmentNumber,
+        weightGrams: request.weightGrams,
+        relayId: request.relay.id,
+      };
+      return { shipmentNumber, labelReference: JSON.stringify(label) };
+    },
+    async fetchLabel(labelReference: string): Promise<Buffer> {
+      return fakeLabelFile(JSON.parse(labelReference) as FakeLabel);
     },
   };
 }

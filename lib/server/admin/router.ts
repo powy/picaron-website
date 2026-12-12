@@ -28,7 +28,8 @@
 //
 //   POST /admin/orders/:id/label           CreateLabelRequest: makes the label of a paid Mondial Relay
 //                                          order, or returns the one it has (BO-R23). The order stays
-//                                          paid; its number becomes the tracking number
+//                                          paid; its number becomes the tracking number. For an order
+//                                          holding a shipment without its file, fetches the file only
 //   GET  /admin/orders/:id/label           AdminLabelFile: the stored PDF, base64 in JSON, read without
 //                                          the carrier (BO-R24); 404 label_not_found
 //
@@ -37,8 +38,8 @@
 // 404 order_not_found | label_not_found | not_found, 409 order_changed (not what
 // the partner saw: reload) | label_not_available (not a paid Mondial Relay order),
 // 415 unsupported_media_type, 502 email_not_sent | label_failed (the carrier made
-// no label: nothing was stored) | label_not_fetched (it made the shipment but the
-// file could not be fetched: nothing was stored, do not try again),
+// no label: nothing was stored) | label_not_fetched (the order holds the shipment
+// but not its file: asking again fetches it),
 // 500 server_misconfigured | internal_error.
 
 import { ORDER_ACTIONS, type AdminOrderExport, type OrderAction } from '../../admin/order';

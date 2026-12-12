@@ -78,7 +78,8 @@ test('BO-R26: no carrier when labels are off, the fake one locally without setti
   const local = { APP_ENV: 'local', DATABASE_URL: 'postgres://u@localhost/d', ADMIN_AUTH: 'mock' };
   assert.equal(createLabelCarrier(loadAdminConfig(local)), null);
   const fake = createLabelCarrier(loadAdminConfig({ ...local, ADMIN_LABELS: 'true' }));
-  assert.ok((await fake?.createLabel(labelRequest))?.shipmentNumber.startsWith('FAKE'));
+  const signal = new AbortController().signal;
+  assert.ok((await fake?.createShipment(labelRequest, signal))?.shipmentNumber.startsWith('FAKE'));
   const settings = {
     ...local,
     ADMIN_LABELS: 'true',
@@ -108,5 +109,5 @@ test('BO-R26: no carrier when labels are off, the fake one locally without setti
   const real = createLabelCarrier(loadAdminConfig(settings));
   assert.equal(real?.carrier, 'mondial_relay');
   // The real one asks Mondial Relay (not called here: the relay number is refused before any call).
-  await assert.rejects(real!.createLabel({ ...labelRequest, relay: { ...labelRequest.relay, id: 'x' } }), /malformed/);
+  await assert.rejects(real!.createShipment({ ...labelRequest, relay: { ...labelRequest.relay, id: 'x' } }, signal), /malformed/);
 });
