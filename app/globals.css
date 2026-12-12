@@ -374,12 +374,20 @@ html, body {
     @apply w-full bg-forest text-bone py-3 px-6 rounded-lg font-oldstyle text-lg hover:bg-forest-hover transition-colors;
   }
 
+  /* Presentation-page call-to-action buttons: raised pill with a light inner
+     edge, lifts on hover, presses on click, visible keyboard focus. */
   .btn-primary-rounded {
-    @apply inline-block bg-forest hover:bg-forest-hover text-bone font-oldstyle text-lg md:text-2xl px-6 py-3 md:px-8 md:py-4 rounded-full transition-colors duration-200 shadow-lg;
+    @apply inline-flex items-center justify-center gap-2 bg-forest hover:bg-forest-hover text-bone font-oldstyle text-xl md:text-2xl
+           px-8 py-3 md:px-10 md:py-4 rounded-full border-2 border-bone/25 shadow-lg
+           transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0 active:shadow-md
+           focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-forest/40 focus-visible:ring-offset-2;
   }
 
   .btn-primary-blue-rounded {
-    @apply inline-block bg-ocean-blue hover:bg-ocean-blue-hover text-bone font-oldstyle text-[1.5rem] md:text-[1.75rem] lg:text-2xl px-6 py-3 md:px-6 md:py-3 lg:px-8 lg:py-4 rounded-full transition-colors duration-200 shadow-lg;
+    @apply inline-flex items-center justify-center gap-2 bg-ocean-blue hover:bg-ocean-blue-hover text-bone font-oldstyle text-xl md:text-2xl
+           px-8 py-3 md:px-10 md:py-4 rounded-full border-2 border-bone/25 shadow-lg
+           transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0 active:shadow-md
+           focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ocean-blue/40 focus-visible:ring-offset-2;
   }
 
   .btn-secondary {
