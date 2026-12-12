@@ -39,6 +39,19 @@ export function toEmailJsParams(message: EmailMessage) {
 /** The settings the mailer reads: the admin function has these and no other of the shop's. */
 export type MailerConfig = Pick<ServerConfig, 'emailTransport' | 'smtp' | 'emailjs' | 'emailFrom'>;
 
+/** Bounds in milliseconds: a mail server answering late fails the send instead of hanging it. */
+export const SMTP_TIMEOUTS = { connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 20_000, dnsTimeout: 5_000 };
+
+export function smtpTransportOptions(smtp: MailerConfig['smtp']) {
+  return {
+    host: smtp.host,
+    port: smtp.port,
+    secure: smtp.secure,
+    auth: smtp.user ? { user: smtp.user, pass: smtp.pass ?? '' } : undefined,
+    ...SMTP_TIMEOUTS,
+  };
+}
+
 export function createMailer(config: MailerConfig): SendEmail {
   if (config.emailTransport === 'emailjs') {
     const { serviceId, templateId, publicKey, privateKey } = config.emailjs;
@@ -67,12 +80,7 @@ export function createMailer(config: MailerConfig): SendEmail {
     };
   }
 
-  const transport = nodemailer.createTransport({
-    host: config.smtp.host,
-    port: config.smtp.port,
-    secure: config.smtp.secure,
-    auth: config.smtp.user ? { user: config.smtp.user, pass: config.smtp.pass ?? '' } : undefined,
-  });
+  const transport = nodemailer.createTransport(smtpTransportOptions(config.smtp));
 
   return async (message) => {
     await transport.sendMail({ from: config.emailFrom, ...message });

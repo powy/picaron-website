@@ -96,7 +96,6 @@ export interface AdminHistoryEntry {
 /** Response of GET /admin/orders/:id. */
 export interface AdminOrderDetail {
   id: number;
-  publicId: string;
   reference: string;
   status: OrderStatus;
   language: string;

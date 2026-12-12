@@ -193,8 +193,8 @@ test('BO-R11: the detail shows everything the order holds', async () => {
     [ids.shipped]
   );
   const order = await detail(ids.shipped);
-  const { publicId, payment, history, ...rest } = order;
-  assert.match(publicId, /^[0-9a-f-]{36}$/);
+  const { payment, history, ...rest } = order;
+  assert.equal('publicId' in order, false, 'the public id is not part of the admin detail');
   assert.equal(payment, null);
   assert.deepEqual(history, []);
   assert.deepEqual(rest, {

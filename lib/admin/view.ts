@@ -99,10 +99,10 @@ export const DELIVERY_LABELS: Record<ShippingMethod, string> = {
 
 export const PRODUCT_LABELS: Record<ProductId, string> = {
   boucaniers: 'Boucaniers',
-  armand: 'Nouvelle illustrée',
+  armand: 'Armand ou Les Rêveurs du Nouveau Monde',
 };
 
-/** "1 × Boucaniers, 2 × Nouvelle illustrée". A product no longer sold keeps its id. */
+/** "1 × Boucaniers, 2 × Armand ou Les Rêveurs du Nouveau Monde". A product no longer sold keeps its id. */
 export function describeItems(items: { productId: ProductId; quantity: number }[]): string {
   return items.map((item) => `${item.quantity} × ${PRODUCT_LABELS[item.productId] ?? item.productId}`).join(', ');
 }

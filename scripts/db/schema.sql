@@ -127,6 +127,8 @@ CREATE TABLE IF NOT EXISTS historique_commandes (
   details JSONB NOT NULL DEFAULT '{}',
   date_creation TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+-- The detail reads the history of one order; the foreign key alone is not indexed.
+CREATE INDEX IF NOT EXISTS historique_commandes_commande_id_idx ON historique_commandes (commande_id);
 
 -- Mondial Relay label (BO-R22 to BO-R24, BO-S5). The label is the PDF itself, so
 -- that it can be printed again without calling the carrier. The admin queries
