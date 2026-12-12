@@ -202,6 +202,22 @@ None blocks S1 to S4. Q1 blocks the real Mondial Relay adapter only (end of S5).
   server must not leave the order marked as emailed. Alternative: record every attempt. Known limits: a
   mail server that answers after the 15 seconds still delivers, so a resend can make a second email; a
   function killed in the middle of a send leaves the order marked as emailed.
+- BO-D26 (by: agent, from S4): `GET /admin/orders/export` answers `{ "csv": "<the file>" }` as JSON and the
+  screen saves the string as `commandes-<day>.csv`. Why: the relay, both entry points and the router's
+  response type carry JSON only, and the relay is the security path: it stays unchanged. Alternative: a
+  `text/csv` response, which changes the relay, both handlers and the local servers.
+- BO-D27 (by: agent, from S4): besides `=`, `+`, `-` and `@`, a cell starting with a tab or a line break is
+  neutralised too, with a leading apostrophe; a cell holding `;`, `"` or a line break is quoted. Why: those
+  characters can precede a formula in some spreadsheets; same protection. Alternative: the four characters
+  only.
+- BO-D28 (by: agent, from S4): the file holds every order the filters keep, with no cap and the page
+  ignored, in the list's order; the filters are those in the page's address, not text typed in the search box
+  and not yet submitted. Why: BO-R21 says the current filters, and the shop sells a few orders a day.
+  Alternative: a cap, or a streamed file. Known limit: a function's response has a size limit (to check with
+  Scaleway) that tens of thousands of orders would reach.
+- BO-D29 (by: agent, from S4): the file's values are plain text. Excel may drop the leading zeros of a
+  tracking number made only of digits. Why: the usual workaround (`="0123"`) is a formula, which BO-R21
+  refuses. Alternative: none that keeps BO-R21; the partner sets the column to text.
 
 ## Rejected alternatives
 
@@ -224,7 +240,7 @@ production: pending.
 | BO-S1 | Admin function: Access check, mock login, schema additions, read-only routes for list (filters, search, counts, paging) and detail; its Terraform | BO-R2, R3, R5, R6 to R13 (API side) | Usable alone: a new function, not deployed until Terraform is applied; schema changes are additions | | [report](../reports/2026-12-11-1632Z_bo-s1-admin-api.md) | in review |
 | BO-S2 | Back-office screens: list and detail, read-only; the relay; the deployment runbook | BO-R1, R4, R6 to R13 (screens) | Usable alone: a separate build, absent from the public site | | [report](../reports/2026-12-11-1652Z_bo-s2-screens.md) | in review |
 | BO-S3 | Mark shipped, cancel, correct tracking, history, shipped email and its resend | BO-R14 to R20 | Usable alone | | [report](../reports/2026-12-11-1712Z_bo-s3-actions.md) | in review |
-| BO-S4 | CSV export | BO-R21 | Usable alone | | none | todo |
+| BO-S4 | CSV export | BO-R21 | Usable alone | | [report](../reports/2026-12-11-1721Z_bo-s4-csv-export.md) | in review |
 | BO-S5 | Mondial Relay label: the carrier interface, a fake adapter, the screens, storage and reprint; the real adapter once BO-Q1 is answered | BO-R22 to R26 | Behind `ADMIN_LABELS`, off | | none | todo |
 
 ### Slicing rationale

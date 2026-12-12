@@ -116,13 +116,27 @@ const FRENCH_DATE_TIME = new Intl.DateTimeFormat('fr-FR', {
   minute: '2-digit',
 });
 
+function frenchDateParts(date: Date) {
+  return Object.fromEntries(FRENCH_DATE_TIME.formatToParts(date).map(({ type, value }) => [type, value]));
+}
+
 /** An ISO instant as a French date and time, in French time: "01/12/2026 00:30". */
 export function formatDateTime(iso: string): string {
-  const parts = Object.fromEntries(
-    FRENCH_DATE_TIME.formatToParts(new Date(iso)).map(({ type, value }) => [type, value])
-  );
+  const parts = frenchDateParts(new Date(iso));
   // Assembled by hand: the separator between date and time varies between browsers.
   return `${parts.day}/${parts.month}/${parts.year} ${parts.hour}:${parts.minute}`;
+}
+
+/** Name of the exported file, with the day in French time: "commandes-2026-12-01.csv". */
+export function exportFileName(now: Date): string {
+  const parts = frenchDateParts(now);
+  return `commandes-${parts.year}-${parts.month}-${parts.day}.csv`;
+}
+
+/** What to tell the partner when the export did not come. status 0: no answer. */
+export function exportProblem(status: number): string {
+  if (status === 401 || status === 403) return 'Accès refusé. Rechargez la page pour vous reconnecter.';
+  return "L'export a échoué. Réessayez, ou rechargez la page pour vous reconnecter.";
 }
 
 /** What to tell the partner when an action was not confirmed. status 0: no answer. */

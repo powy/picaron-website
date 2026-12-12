@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import type { AdminOrderList } from '@/lib/admin/order';
 import { changeFilters, filtersToQuery, readFilters, type ListFilters } from '@/lib/admin/view';
+import { ExportButton } from './ExportButton';
 import { LoadError } from './LoadError';
 import { OrderFilters } from './OrderFilters';
 import { OrderTable } from './OrderTable';
@@ -26,7 +27,11 @@ export function OrderList() {
 
   return (
     <>
-      <h1 className="mb-4 text-2xl font-semibold">Commandes</h1>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold">Commandes</h1>
+        {/* The key drops the message of a failed export when the filters change. */}
+        <ExportButton key={query} query={query} />
+      </div>
       <OrderFilters filters={filters} counts={data?.counts ?? null} onChange={change} />
       {list.state === 'error' && <LoadError status={list.status} />}
       {list.state === 'loading' && !data && <p>Chargement…</p>}
