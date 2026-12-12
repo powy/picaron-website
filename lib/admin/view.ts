@@ -144,7 +144,8 @@ export function labelPanel(
   order: Pick<AdminOrderDetail, 'labelsEnabled' | 'label' | 'status' | 'shippingMethod'>
 ): 'none' | 'create' | 'fetch' | 'download' {
   if (!order.labelsEnabled) return 'none';
-  if (order.label) return order.label.fileStored ? 'download' : 'fetch';
+  // Only an explicit false: an `admin` function not yet updated sends none, and all its labels have their file.
+  if (order.label) return order.label.fileStored === false ? 'fetch' : 'download';
   return order.status === 'paid' && order.shippingMethod === 'mondial_relay' ? 'create' : 'none';
 }
 
@@ -167,7 +168,7 @@ export function actionProblem(status: number, code?: string): string {
     return "Cette commande ne peut pas avoir d'étiquette : elle n'est plus à expédier, ou n'est pas livrée en point relais.";
   }
   if (code === 'label_not_fetched') {
-    return "Mondial Relay a créé l'envoi, mais l'étiquette n'a pas pu être récupérée. L'envoi est enregistré : « Récupérer l'étiquette » ne crée pas de second envoi. Si cela échoue encore, imprimez-la depuis le site de Mondial Relay.";
+    return "Mondial Relay a créé l'envoi, mais l'étiquette n'a pas pu être récupérée. L'envoi est enregistré : cliquez sur « Récupérer l'étiquette » pour réessayer, cela ne crée pas de second envoi. Si cela échoue encore, imprimez-la depuis le site de Mondial Relay.";
   }
   if (code === 'label_failed') return "Mondial Relay n'a pas créé l'étiquette. Aucune étiquette n'a été enregistrée : réessayez dans un moment.";
   if (status === 401 || status === 403) return 'Accès refusé. Rechargez la page pour vous reconnecter.';

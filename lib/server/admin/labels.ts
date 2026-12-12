@@ -24,8 +24,9 @@ export interface LabelDeps {
   partnerEmail: string;
 }
 
-// Under the function's own timeout (infra/terraform/admin.tf). The backstop for a
-// carrier that does not heed its signal (deadlineMs, shorter).
+// The backstop for a carrier that does not heed its signal (deadlineMs, shorter),
+// applied to the creation and again to the download. A carrier that does heed it
+// stays under the function's own timeout (infra/terraform/admin.tf).
 const CARRIER_TIMEOUT_MS = 20_000;
 const LOCK_TIMEOUT_SQL = "SET LOCAL lock_timeout = '5s'";
 const LOCK_NOT_AVAILABLE = '55P03';
@@ -68,7 +69,7 @@ interface PendingShipment extends CreatedShipment {
  */
 export async function createLabel(deps: LabelDeps, orderId: number, weightGrams: number): Promise<LabelResult> {
   const held = await holdShipment(deps, orderId, weightGrams);
-  return typeof held === 'string' ? held : storeLabelFile(deps, orderId, held);
+  return typeof held === 'string' ? held : completeLabel(deps, orderId, held);
 }
 
 /** The committed shipment of the order, made now if it has none; or why there is nothing left to do. */
@@ -204,7 +205,8 @@ async function fetchWithOneRetry(carrier: LabelCarrier, orderId: number, shipmen
   }
 }
 
-async function storeLabelFile(deps: LabelDeps, orderId: number, shipment: PendingShipment): Promise<LabelResult> {
+/** Fetches the file of the order's shipment and stores it: 'done', or 'label_not_fetched' and nothing changes. */
+async function completeLabel(deps: LabelDeps, orderId: number, shipment: PendingShipment): Promise<LabelResult> {
   let pdf: Buffer;
   try {
     pdf = await withTimeout(fetchWithOneRetry(deps.carrier, orderId, shipment), CARRIER_TIMEOUT_MS, 'The carrier');

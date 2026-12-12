@@ -159,8 +159,8 @@ local work unless the seven required Mondial Relay values are all there, and ref
 - **Staging** may use the public sandbox account (`BDTEST13`, brand `11`, key `PrivateK`), but the sandbox
   account answered STAT 95 ("account not activated") to a label request on 2026-12-12: ask Mondial Relay to
   activate label creation on it, or use the contract's own staging values.
-- **A label request that timed out** is not retried by the function: nothing is stored and the partner is told
-  to try again. Before trying again, look for the order number (PIC-000123, sent as the file number) in the
+- **A shipment creation that timed out** (the log says `the carrier made no label: TimeoutError`) is not retried
+  by the function: nothing is stored and the partner is told to try again. Before trying again, look for the order number (PIC-000123, sent as the file number) in the
   Mondial Relay account: a shipment may exist there without an order, and is cancelled there by hand.
 - **A label that could not be fetched** (the shipment exists): the order keeps the shipment number, the log
   says `shipment N is stored but its label could not be fetched`, and the order's screen offers **Récupérer
@@ -172,6 +172,10 @@ local work unless the seven required Mondial Relay values are all there, and ref
 - Locally, without these values, `ADMIN_LABELS=true` still uses the fake carrier. With them in `.env.local` it
   calls Mondial Relay: use the sandbox values only.
 - The sandbox test (one call, off by default, never in CI): `npm run test:sandbox`.
+
+When updating a deployed back-office: the schema first (step 1), then the function, then the screens. If the
+function is rolled back to a version before the stored shipment (BO-D39), it cannot fetch a missing file:
+print those labels from the Mondial Relay account.
 
 ## Removing a partner
 

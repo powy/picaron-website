@@ -239,6 +239,7 @@ None blocks S1 to S4. Q1 blocks the real Mondial Relay adapter only (end of S5).
   retry then makes a second shipment. A request waiting for the lock gives up after 5 seconds (502
   `label_failed`). Shipping an order that has a label refuses a tracking number other than the label's (409).
   Before the real adapter: ask the carrier for an idempotency key or a lookup by order reference (BO-Q1).
+  (Partly replaced by BO-D39: the lock and "nothing is stored" now concern the creation call only.)
 - BO-D32 (by: agent, from S5; confirmed by: me, 2026-12-12): `ADMIN_LABELS` is `true` or `false` (any other value is refused), and `true`
   is refused outside `APP_ENV=local` until the real adapter exists (BO-Q1): only a fake carrier, which
   prints a test page, can be used. Off, both label routes answer 404 `not_found`, the detail says
@@ -274,6 +275,8 @@ None blocks S1 to S4. Q1 blocks the real Mondial Relay adapter only (end of S5).
   values: collection mode CCC, delivery mode 24R, one parcel, relay in France, language FR unless the order's
   is ES, NL, PT or DE. Texts are sent in capitals without accents. A phone the service would refuse is left out.
   The order number is sent as the file number (NDossier). Why: the service's description; BO-R22.
+  (Partly replaced by BO-D39: a failed download is `label_not_fetched`, and an accepted answer without a
+  label address is kept.)
 - BO-D36 (by: agent, from S6): a creation call that **times out is never retried** and nothing is stored
   (BO-D31). The service has no idempotency key and no lookup, so a retry could make a second shipment; the
   shipment of the timed-out call, if any, exists at Mondial Relay under the order number (NDossier) and is
@@ -293,7 +296,7 @@ None blocks S1 to S4. Q1 blocks the real Mondial Relay adapter only (end of S5).
   success path is therefore tested against an answer written after the service's description, not recorded,
   and the sandbox test is red until Mondial Relay activates the account (see the report).
 
-- BO-D39 (by: agent; the schema change approved by: me, 2026-12-13): the shipment is stored and committed
+- BO-D39 (by: agent; the schema change approved by: me, 2026-12-13, goal 12 of the director's goals): the shipment is stored and committed
   before its label is fetched. The carrier interface has two calls, `createShipment` and `fetchLabel`; the
   order keeps the label's address in `commandes.etiquette_url` until the file is stored, then drops it. A
   failed download is tried once more within the 15 seconds that cover the request's calls; if it fails
