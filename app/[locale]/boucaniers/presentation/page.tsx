@@ -560,6 +560,7 @@ export default function HomePage({ params }: { params: Promise<{ locale: string 
                           height={340}
                           className="justify-self-center w-2/3 md:w-full h-auto"
                         />
+                      {/* Empty second row: keeps the desktop spacing below the block */}
                       <div className="hidden md:block" />
                     </div>
 					<div className="flex justify-center">
