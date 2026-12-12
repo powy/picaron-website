@@ -5,6 +5,7 @@ import { expect, test } from '@playwright/test';
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { Pool } from 'pg';
+import { createFakeLabelCarrier } from '../lib/server/admin/fake-label-carrier';
 
 const BACKOFFICE = 'http://127.0.0.1:3103';
 const DATABASE_URL = process.env.DATABASE_URL ?? 'postgres://picaron:picaron@localhost:5433/picaron_commandes';
@@ -125,6 +126,37 @@ test('BO-R22, BO-R24, BO-R25: create a label, ship with its number, download the
   await expect(page.getByTestId('history')).toContainText('Marquée expédiée');
   // Still there once shipped.
   await expect(page.getByRole('button', { name: "Télécharger l'étiquette" })).toBeVisible();
+});
+
+test('BO-R23, BO-R24: an order holding a shipment without its file offers to fetch the label again', async ({ page }) => {
+  const id = await seed('paid');
+  // What a download that failed leaves behind: the fake carrier's shipment, without its file.
+  const { shipmentNumber, labelReference } = await createFakeLabelCarrier().createShipment(
+    {
+      reference: `PIC-${String(id).padStart(6, '0')}`,
+      weightGrams: 900,
+      language: 'fr',
+      recipient: {
+        name: `Client ${marker}`,
+        email: 'actions.e2e@exemple.fr',
+        phone: null,
+        address: { line: '10 rue de la Paix', postalCode: '75002', city: 'Paris', country: 'FR' },
+      },
+      relay: { id: 'FR-012345', name: 'Tabac des Pirates', address: '3 quai des Brumes', postalCode: '69001', city: 'Lyon' },
+    },
+    new AbortController().signal
+  );
+  await pool.query(
+    `UPDATE commandes SET transporteur = 'mondial_relay', numero_expedition = $2, numero_suivi = $2,
+       poids_grammes = 900, etiquette_creee_le = now(), etiquette_url = $3 WHERE id = $1`,
+    [id, shipmentNumber, labelReference]
+  );
+  await page.goto(`${BACKOFFICE}/commande?id=${id}`);
+  await expect(page.getByRole('button', { name: "Créer l'étiquette" })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: "Télécharger l'étiquette" })).toHaveCount(0);
+  await page.getByRole('button', { name: "Récupérer l'étiquette" }).click();
+  await expect(page.getByRole('button', { name: "Télécharger l'étiquette" })).toBeVisible();
+  await expect(page.getByTestId('label')).toContainText(shipmentNumber);
 });
 
 test('BO-R22: a weight that is not whole grams cannot be sent', async ({ page }) => {

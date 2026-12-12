@@ -141,7 +141,7 @@ export function exportFileName(now: Date): string {
 // FLAG-CLEANUP(admin-labels): remove the flag once labels are validated in production (BO-S5)
 export function labelPanel(
   order: Pick<AdminOrderDetail, 'labelsEnabled' | 'label' | 'status' | 'shippingMethod'>
-): 'none' | 'create' | 'download' {
+): 'none' | 'create' | 'fetch' | 'download' {
   if (!order.labelsEnabled) return 'none';
   if (order.label) return 'download';
   return order.status === 'paid' && order.shippingMethod === 'mondial_relay' ? 'create' : 'none';

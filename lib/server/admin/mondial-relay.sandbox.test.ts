@@ -41,7 +41,10 @@ const request: LabelRequest = {
 test('sandbox: Mondial Relay makes a shipment and a PDF label', { skip: !enabled && 'set MONDIAL_RELAY_SANDBOX=1' }, async () => {
   const config = loadAdminConfig(SANDBOX).mondialRelay;
   assert.ok(config);
-  const { shipmentNumber, pdf } = await createMondialRelayCarrier(config).createLabel(request);
+  const carrier = createMondialRelayCarrier(config);
+  const signal = AbortSignal.timeout(carrier.deadlineMs);
+  const { shipmentNumber, labelReference } = await carrier.createShipment(request, signal);
+  const pdf = await carrier.fetchLabel(labelReference, signal);
   console.log(`sandbox shipment ${shipmentNumber}, label ${pdf.length} bytes`);
   assert.match(shipmentNumber, /^[0-9A-Za-z]{1,50}$/);
   assert.equal(pdf.subarray(0, 5).toString('latin1'), '%PDF-');

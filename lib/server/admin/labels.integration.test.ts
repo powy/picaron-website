@@ -65,24 +65,51 @@ async function seedColissimo(): Promise<number> {
   return id;
 }
 
-/** A carrier that records its calls, takes a moment (so that two calls overlap), and can fail. */
+/**
+ * A carrier that records its calls, takes a moment (so that two calls overlap),
+ * and can fail: `failing` for the shipment, `failingDownloads` for that many
+ * downloads to come.
+ */
 function spyCarrier() {
   const calls: LabelRequest[] = [];
-  const state = { failing: false };
+  const downloads: { reference: string; signal: AbortSignal }[] = [];
+  const state = { failing: false, failingDownloads: 0 };
+  const shipmentSignals: AbortSignal[] = [];
   const pdfs = new Map<string, Buffer>();
   const carrier: LabelCarrier = {
     carrier: 'mondial_relay',
-    async createLabel(request) {
+    deadlineMs: 2000,
+    async createShipment(request, signal) {
       calls.push(request);
+      shipmentSignals.push(signal);
       await new Promise((resolve) => setTimeout(resolve, 50));
       if (state.failing) throw new Error(`Mondial Relay refused ${request.recipient.email}`);
       const shipmentNumber = `${marker}-${++shipments}`;
-      const pdf = Buffer.from(`%PDF-1.4 ${shipmentNumber} %%EOF`);
-      pdfs.set(shipmentNumber, pdf);
-      return { shipmentNumber, pdf };
+      pdfs.set(shipmentNumber, Buffer.from(`%PDF-1.4 ${shipmentNumber} %%EOF`));
+      return { shipmentNumber, labelReference: `/label/${shipmentNumber}?crc=SECRET` };
+    },
+    async fetchLabel(reference, signal) {
+      downloads.push({ reference, signal });
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      if (state.failingDownloads > 0) {
+        state.failingDownloads--;
+        throw Object.assign(new Error('boom exemple.fr'), { name: 'MondialRelayError', kind: 'unreachable', code: '404' });
+      }
+      return pdfs.get(reference.slice('/label/'.length, reference.indexOf('?')))!;
     },
   };
-  return { calls, state, pdfs, carrier };
+  return { calls, downloads, shipmentSignals, state, pdfs, carrier };
+}
+
+/** Runs `work` with console.error captured, and returns what it logged. */
+async function logging<T>(work: () => Promise<T>): Promise<{ result: T; log: string }> {
+  const logged: string[] = [];
+  const consoleError = mock.method(console, 'error', (...args: unknown[]) => logged.push(args.map(String).join(' ')));
+  try {
+    return { result: await work(), log: logged.join('\n') };
+  } finally {
+    consoleError.mock.restore();
+  }
 }
 
 function api(config: AdminContext['config'], labelCarrier: LabelCarrier | null) {
@@ -116,7 +143,7 @@ function api(config: AdminContext['config'], labelCarrier: LabelCarrier | null) 
 async function stored(id: number) {
   const { rows } = await pool.query(
     `SELECT statut, numero_suivi, date_expedition, transporteur, numero_expedition, poids_grammes, etiquette,
-            etiquette_creee_le FROM commandes WHERE id = $1`,
+            etiquette_creee_le, etiquette_url FROM commandes WHERE id = $1`,
     [id]
   );
   return rows[0];
@@ -330,27 +357,176 @@ test('BO-R23: a Mondial Relay call that times out stores nothing, is logged with
   assert.doesNotMatch(logged.join('\n'), /exemple\.fr/);
 });
 
-test('BO-R23: a shipment made but its label not fetched is its own answer, nothing is stored, and the number is logged', async () => {
+test('BO-R23: the shipment is stored, for good, before its label is asked for', async () => {
   const id = await seed();
-  const failing: LabelCarrier = {
-    carrier: 'mondial_relay',
-    async createLabel() {
-      throw Object.assign(new Error('boom exemple.fr'), { name: 'MondialRelayError', kind: 'unreachable', code: '404', shipmentNumber: '31000042' });
+  const spy = spyCarrier();
+  let during: { row: Awaited<ReturnType<typeof stored>>; actions: string[] } | undefined;
+  const carrier: LabelCarrier = {
+    ...spy.carrier,
+    async fetchLabel(reference, signal) {
+      // Read through another connection: only what is committed is seen.
+      during = { row: await stored(id), actions: (await history(id)).map((entry) => entry.action) };
+      return spy.carrier.fetchLabel(reference, signal);
     },
   };
-  const logged: string[] = [];
-  const consoleError = mock.method(console, 'error', (...args: unknown[]) => logged.push(args.map(String).join(' ')));
-  let failed;
-  try {
-    failed = await api(labelsOn, failing).create(id);
-  } finally {
-    consoleError.mock.restore();
-  }
+  assert.equal((await api(labelsOn, carrier).create(id, 700)).status, 200);
+  assert.ok(during);
+  const number = during.row.numero_expedition as string;
+  assert.match(number, new RegExp(`^${marker}-\\d+$`));
+  assert.equal(during.row.numero_suivi, number);
+  assert.equal(during.row.transporteur, 'mondial_relay');
+  assert.equal(during.row.poids_grammes, 700);
+  assert.ok(during.row.etiquette_creee_le);
+  assert.equal(during.row.etiquette, null);
+  assert.equal(during.row.etiquette_url, `/label/${number}?crc=SECRET`);
+  assert.deepEqual(during.actions, ['label_created']);
+  // Once the file is stored, the address it came from is not kept.
+  assert.equal((await stored(id)).etiquette_url, null);
+});
+
+test('BO-R23: a download that fails once is tried again in the same request, within the same time limit', async () => {
+  const id = await seed();
+  const spy = spyCarrier();
+  spy.state.failingDownloads = 1;
+  const { result } = await logging(() => api(labelsOn, spy.carrier).create(id));
+  assert.equal(result.status, 200);
+  assert.equal(result.order.label?.fileStored, true);
+  assert.equal(spy.calls.length, 1);
+  assert.equal(spy.downloads.length, 2);
+  assert.equal(spy.downloads[0].signal, spy.shipmentSignals[0], 'one time limit for the shipment and its download');
+  assert.equal(spy.downloads[1].signal, spy.downloads[0].signal, 'and for the retry');
+  assert.deepEqual((await stored(id)).etiquette, spy.pdfs.get(result.order.label!.shipmentNumber));
+});
+
+test('BO-R23: a failed download followed by a second request ends with one shipment and its label', async () => {
+  const id = await seed();
+  const spy = spyCarrier();
+  const partner = api(labelsOn, spy.carrier);
+  spy.state.failingDownloads = 2;
+  const { result: failed, log } = await logging(() => partner.create(id, 800));
   assert.equal(failed.status, 502);
   assert.equal(failed.code, 'label_not_fetched');
-  assert.equal((await stored(id)).numero_expedition, null);
-  assert.match(logged.join('\n'), /shipment 31000042 was created but its label could not be fetched/);
-  assert.doesNotMatch(logged.join('\n'), /exemple\.fr|the carrier made no label/);
+  assert.equal(spy.downloads.length, 2, 'one retry, no more');
+  const kept = await stored(id);
+  const number = kept.numero_expedition as string;
+  assert.ok(number);
+  assert.equal(kept.numero_suivi, number);
+  assert.equal(kept.etiquette, null);
+  // The number is logged; neither the label's address nor the carrier's message is.
+  assert.match(log, new RegExp(`shipment ${number}`));
+  assert.doesNotMatch(log, /SECRET|exemple\.fr/);
+
+  // The screen learns that the shipment is there and its file is not; nothing to print yet.
+  const detail = await partner.detail(id);
+  assert.equal(detail.label?.shipmentNumber, number);
+  assert.equal(detail.label?.fileStored, false);
+  assert.doesNotMatch(JSON.stringify(detail), /SECRET/, 'the label address stays in the database');
+  assert.equal(detail.trackingNumber, number);
+  assert.equal((await partner.file(id)).code, 'label_not_found');
+
+  const again = await partner.create(id, 2000);
+  assert.equal(again.status, 200);
+  assert.equal(again.order.label?.fileStored, true);
+  assert.equal(again.order.label?.shipmentNumber, number);
+  assert.equal(again.order.label?.weightGrams, 800, 'the weight of the shipment');
+  assert.equal(spy.calls.length, 1, 'one shipment');
+  assert.deepEqual((await stored(id)).etiquette, spy.pdfs.get(number));
+  assert.deepEqual((await history(id)).map((entry) => entry.action), ['label_created']);
+});
+
+test('BO-R23: while the label cannot be fetched, asking again never makes a shipment, even once the order is shipped', async () => {
+  const id = await seed();
+  const spy = spyCarrier();
+  const partner = api(labelsOn, spy.carrier);
+  spy.state.failingDownloads = 100;
+  await logging(async () => {
+    assert.equal((await partner.create(id)).code, 'label_not_fetched');
+    assert.equal((await partner.create(id)).code, 'label_not_fetched');
+  });
+  const number = (await stored(id)).numero_expedition;
+  assert.equal((await partner.ship(id, number)).status, 200);
+  spy.state.failingDownloads = 0;
+  const fetched = await partner.create(id);
+  assert.equal(fetched.status, 200);
+  assert.equal(fetched.order.status, 'shipped');
+  assert.equal(fetched.order.label?.fileStored, true);
+  assert.equal(spy.calls.length, 1);
+});
+
+test('BO-R23: two simultaneous requests whose downloads fail at first still make one shipment', async () => {
+  const id = await seed();
+  const spy = spyCarrier();
+  const partner = api(labelsOn, spy.carrier);
+  spy.state.failingDownloads = 2;
+  await logging(() => Promise.all([partner.create(id), partner.create(id)]));
+  assert.equal(spy.calls.length, 1);
+  assert.equal((await partner.create(id)).status, 200);
+  assert.equal(spy.calls.length, 1);
+  assert.equal((await history(id)).length, 1);
+});
+
+test('BO-R23: two simultaneous requests for a missing file make no shipment and both get the label', async () => {
+  const id = await seed();
+  const spy = spyCarrier();
+  const partner = api(labelsOn, spy.carrier);
+  spy.state.failingDownloads = 2;
+  await logging(() => partner.create(id));
+  const answers = await Promise.all([partner.create(id), partner.create(id)]);
+  assert.deepEqual(answers.map((answer) => answer.status), [200, 200]);
+  assert.equal(spy.calls.length, 1);
+  assert.deepEqual((await stored(id)).etiquette, spy.pdfs.get((await stored(id)).numero_expedition));
+});
+
+const mondialRelayConfig: MondialRelayConfig = {
+  enseigne: 'BDTEST13', marque: '11', privateKey: 'PrivateK',
+  sender: { name: 'Picaron', address: '1 rue du Jeu', postalCode: '75001', city: 'Paris', country: 'FR', phone: null },
+};
+const soapAnswer = (number: string, labelUrl = '/ww2/PDF/x.aspx?crc=ABC') =>
+  `<STAT>0</STAT><ExpeditionNum>${number}</ExpeditionNum>${labelUrl ? `<URL_Etiquette>${labelUrl}</URL_Etiquette>` : ''}`;
+// Digits only, as Mondial Relay's numbers, and unique across runs.
+const mondialRelayNumber = () => String(Math.floor(Math.random() * 1e8)).padStart(8, '0');
+
+test('BO-R23: with the real adapter, a download that outlasts the time limit keeps the shipment, and the next request only fetches', { timeout: 5000 }, async () => {
+  const id = await seed();
+  const number = mondialRelayNumber();
+  const methods: string[] = [];
+  let hanging = true;
+  const network = (async (_url: string, init: RequestInit) => {
+    methods.push(init.method ?? 'GET');
+    if (init.method === 'POST') return new Response(soapAnswer(number));
+    if (!hanging) return new Response('%PDF-1.4 %%EOF');
+    await new Promise((_, reject) => init.signal?.addEventListener('abort', () => reject(init.signal?.reason)));
+  }) as unknown as typeof fetch;
+  const partner = api(labelsOn, createMondialRelayCarrier(mondialRelayConfig, { fetch: network, deadlineMs: 100 }));
+
+  const { result: failed, log } = await logging(() => partner.create(id));
+  assert.equal(failed.code, 'label_not_fetched');
+  assert.match(log, /TimeoutError/);
+  assert.deepEqual(methods, ['POST', 'GET'], 'no retry once the time is up');
+  assert.equal((await stored(id)).numero_expedition, number);
+
+  hanging = false;
+  const again = await partner.create(id);
+  assert.equal(again.status, 200);
+  assert.equal(again.order.label?.fileStored, true);
+  assert.deepEqual(methods, ['POST', 'GET', 'GET'], 'one shipment');
+});
+
+test('BO-R23: a shipment answered without a label address is kept, and never made again', async () => {
+  const id = await seed();
+  const number = mondialRelayNumber();
+  let posts = 0;
+  const network = (async () => {
+    posts++;
+    return new Response(soapAnswer(number, ''));
+  }) as unknown as typeof fetch;
+  const partner = api(labelsOn, createMondialRelayCarrier(mondialRelayConfig, { fetch: network }));
+  await logging(async () => {
+    assert.equal((await partner.create(id)).code, 'label_not_fetched');
+    assert.equal((await partner.create(id)).code, 'label_not_fetched');
+  });
+  assert.equal((await stored(id)).numero_expedition, number);
+  assert.equal(posts, 1);
 });
 
 test('BO-R26: with ADMIN_LABELS off nothing is created or read, and the detail shows no label', async () => {

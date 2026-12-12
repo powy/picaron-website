@@ -76,6 +76,8 @@ export interface AdminOrderLabel {
   shipmentNumber: string;
   weightGrams: number;
   createdAt: string;
+  /** false: the shipment exists but its file is not stored yet; asking for the label again fetches it (BO-R24). */
+  fileStored: boolean;
 }
 
 /** Response of GET /admin/orders/:id/label (BO-R24): the stored file, read without calling the carrier. */
