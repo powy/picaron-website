@@ -3,7 +3,7 @@
 
 import { SHIPPING_METHODS, type OrderStatus, type ShippingMethod } from '../checkout/order';
 import type { ProductId } from '../products';
-import { LIST_STATUS_FILTERS, type HistoryAction, type ListStatusFilter } from './order';
+import { LIST_STATUS_FILTERS, type AdminOrderDetail, type HistoryAction, type ListStatusFilter } from './order';
 import { isDay, MAX_SEARCH_LENGTH, PAGE_NUMBER } from './query-values';
 
 export interface ListFilters {
@@ -133,6 +133,23 @@ export function exportFileName(now: Date): string {
   return `commandes-${parts.year}-${parts.month}-${parts.day}.csv`;
 }
 
+/**
+ * What the detail shows about labels (BO-R22, BO-R24, BO-R26): nothing when the
+ * flag is off or the order cannot have one, the weight form for a paid Mondial
+ * Relay order, the download for an order that has a label, whatever its status.
+ */
+// FLAG-CLEANUP(admin-labels): remove the flag once labels are validated in production (BO-S5)
+export function labelPanel(
+  order: Pick<AdminOrderDetail, 'labelsEnabled' | 'label' | 'status' | 'shippingMethod'>
+): 'none' | 'create' | 'download' {
+  if (!order.labelsEnabled) return 'none';
+  if (order.label) return 'download';
+  return order.status === 'paid' && order.shippingMethod === 'mondial_relay' ? 'create' : 'none';
+}
+
+/** Name of a label's file: "etiquette-PIC-000042.pdf". */
+export const labelFileName = (reference: string) => `etiquette-${reference}.pdf`;
+
 /** What to tell the partner when the export did not come. status 0: no answer. */
 export function exportProblem(status: number): string {
   if (status === 401 || status === 403) return 'Accès refusé. Rechargez la page pour vous reconnecter.';
@@ -145,6 +162,10 @@ export function actionProblem(status: number, code?: string): string {
     return 'La commande a changé entre-temps : la voici à jour. Vérifiez avant de recommencer.';
   }
   if (code === 'email_not_sent') return "L'e-mail n'est pas parti. Réessayez plus tard, ou écrivez au client.";
+  if (code === 'label_not_available') {
+    return "Cette commande ne peut pas avoir d'étiquette : elle n'est plus à expédier, ou n'est pas livrée en point relais.";
+  }
+  if (code === 'label_failed') return "Mondial Relay n'a pas créé l'étiquette. Aucune étiquette n'a été enregistrée : réessayez dans un moment.";
   if (status === 401 || status === 403) return 'Accès refusé. Rechargez la page pour vous reconnecter.';
   return "L'action n'a peut-être pas été faite. Vérifiez la commande avant de recommencer.";
 }

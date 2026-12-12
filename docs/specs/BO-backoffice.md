@@ -218,6 +218,35 @@ None blocks S1 to S4. Q1 blocks the real Mondial Relay adapter only (end of S5).
 - BO-D29 (by: agent, from S4): the file's values are plain text. Excel may drop the leading zeros of a
   tracking number made only of digits. Why: the usual workaround (`="0123"`) is a formula, which BO-R21
   refuses. Alternative: none that keeps BO-R21; the partner sets the column to text.
+- BO-D30 (by: agent, from S5): the label is stored as the PDF itself, in `commandes.etiquette` (BYTEA),
+  with `transporteur`, `numero_expedition` (unique), `poids_grammes` and `etiquette_creee_le`. The admin
+  queries name their columns (`lib/server/admin/columns.ts`, compared with the table by a test) instead of
+  `SELECT *`, so that no list, export or detail reads a PDF. Why: BO-R24 (reprint without the carrier; a
+  carrier's link may expire). Alternatives: the carrier's link; a table of its own (a schema addition
+  beyond the contract). Known limit: the shop's own `SELECT *` of an order (payment path, untouched) reads
+  the file of an order that has one.
+- BO-D31 (by: agent, from S5): one shipment per order (BO-R23) by locking the order's row (`FOR UPDATE`)
+  while the carrier is called, 20 seconds at most. A second request waits, then returns the existing label
+  whatever the weight it asked or the order's status by then. If the carrier fails or times out, nothing is
+  stored and the partner tries again (502 `label_failed`). Why: simple and correct for a few orders a day.
+  Alternative: a claim column and a pending state. Known limit: if the carrier made the shipment but
+  storing it (or the commit) fails, the function is killed, or the carrier answers after the 20 seconds, a
+  shipment exists at the carrier with no order; its number is logged in the first and third cases, and a
+  retry then makes a second shipment. A request waiting for the lock gives up after 5 seconds (502
+  `label_failed`). Shipping an order that has a label refuses a tracking number other than the label's (409).
+  Before the real adapter: ask the carrier for an idempotency key or a lookup by order reference (BO-Q1).
+- BO-D32 (by: agent, from S5): `ADMIN_LABELS` is `true` or `false` (any other value is refused), and `true`
+  is refused outside `APP_ENV=local` until the real adapter exists (BO-Q1): only a fake carrier, which
+  prints a test page, can be used. Off, both label routes answer 404 `not_found`, the detail says
+  `labelsEnabled: false` with no label, and the screens show nothing; the stored labels stay in the
+  database. Terraform does not set the variable yet. Why: BO-R26, and a fake label must never reach a real
+  parcel. Alternative: allow the fake on staging.
+- BO-D33 (by: agent, from S5): the weight is a whole number of grams from 1 to 30000, typed for each label
+  (BO-Q4); the label is an A4 PDF (BO-Q2); the sender address is not modelled yet (BO-Q3), it is for the
+  real adapter. The reprint is `GET /admin/orders/:id/label`, answering the PDF as base64 in JSON (as BO-D26)
+  that the screen saves as `etiquette-PIC-<number>.pdf`; the relay is unchanged for it (it forwards every
+  GET) and its POST list gains `label`. Why: the relay and entry points carry JSON only. Alternative: an
+  `application/pdf` response.
 
 ## Rejected alternatives
 
@@ -241,7 +270,7 @@ production: pending.
 | BO-S2 | Back-office screens: list and detail, read-only; the relay; the deployment runbook | BO-R1, R4, R6 to R13 (screens) | Usable alone: a separate build, absent from the public site | | [report](../reports/2026-12-11-1652Z_bo-s2-screens.md) | in review |
 | BO-S3 | Mark shipped, cancel, correct tracking, history, shipped email and its resend | BO-R14 to R20 | Usable alone | | [report](../reports/2026-12-11-1712Z_bo-s3-actions.md) | in review |
 | BO-S4 | CSV export | BO-R21 | Usable alone | | [report](../reports/2026-12-11-1721Z_bo-s4-csv-export.md) | in review |
-| BO-S5 | Mondial Relay label: the carrier interface, a fake adapter, the screens, storage and reprint; the real adapter once BO-Q1 is answered | BO-R22 to R26 | Behind `ADMIN_LABELS`, off | | none | todo |
+| BO-S5 | Mondial Relay label: the carrier interface, a fake adapter, the screens, storage and reprint; the real adapter once BO-Q1 is answered | BO-R22 to R26 | Behind `ADMIN_LABELS`, off | | [report](../reports/2026-12-11-1737Z_bo-s5-labels.md) | in review (fake adapter only; real adapter blocked on BO-Q1) |
 
 ### Slicing rationale
 

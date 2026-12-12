@@ -25,6 +25,11 @@ export interface AdminConfig {
    * only writes to the team, or smtp without SMTP_HOST outside local.
    */
   customerMail: MailerConfig | null;
+  /**
+   * BO-R26: ADMIN_LABELS. Off by default. Until the Mondial Relay contract is
+   * known (BO-Q1) only a fake carrier exists, so it can be on locally only.
+   */
+  labelsEnabled: boolean;
 }
 
 type Env = Record<string, string | undefined>;
@@ -61,6 +66,18 @@ function parseAuth(env: Env, appEnv: AppEnv): AdminAuth {
     throw new ConfigError('ACCESS_TEAM_DOMAIN doit être de la forme <equipe>.cloudflareaccess.com');
   }
   return { mode: 'access', teamDomain, audience: required(env, 'ACCESS_AUD') };
+}
+
+// FLAG-CLEANUP(admin-labels): remove the flag once labels are validated in production (BO-S5)
+function parseLabelsEnabled(env: Env, appEnv: AppEnv): boolean {
+  const value = env.ADMIN_LABELS?.trim() || 'false';
+  if (value !== 'true' && value !== 'false') {
+    throw new ConfigError(`ADMIN_LABELS="${value}" n'est pas une valeur autorisée (true | false)`);
+  }
+  if (value === 'true' && appEnv !== 'local') {
+    throw new ConfigError(`ADMIN_LABELS=true est interdit hors local (APP_ENV=${appEnv}) : pas encore d'adaptateur Mondial Relay`);
+  }
+  return value === 'true';
 }
 
 const EMAIL_TRANSPORTS = ['smtp', 'console', 'emailjs'] as const;
@@ -108,5 +125,6 @@ export function loadAdminConfig(env: Env = process.env): AdminConfig {
     auth: parseAuth(env, appEnv),
     allowedOrigin: allowedOrigin?.replace(/\/$/, '') ?? null,
     customerMail: parseCustomerMail(env, appEnv),
+    labelsEnabled: parseLabelsEnabled(env, appEnv),
   };
 }

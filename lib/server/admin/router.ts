@@ -24,10 +24,20 @@
 //   POST /admin/orders/:id/shipping-email  {} (body ignored): sends the email of a shipped order
 //                                          that never got it
 //
+// Labels (BO-R22 to BO-R26), only when ADMIN_LABELS is on, else both are 404 not_found:
+//
+//   POST /admin/orders/:id/label           CreateLabelRequest: makes the label of a paid Mondial Relay
+//                                          order, or returns the one it has (BO-R23). The order stays
+//                                          paid; its number becomes the tracking number
+//   GET  /admin/orders/:id/label           AdminLabelFile: the stored PDF, base64 in JSON, read without
+//                                          the carrier (BO-R24); 404 label_not_found
+//
 // Errors: { error: { code, message, details? } } with 400 invalid_query |
 // invalid_body | tracking_unchanged, 401 unauthorized, 403 forbidden_origin,
-// 404 order_not_found | not_found, 409 order_changed (not what the partner saw:
-// reload), 415 unsupported_media_type, 502 email_not_sent,
+// 404 order_not_found | label_not_found | not_found, 409 order_changed (not what
+// the partner saw: reload) | label_not_available (not a paid Mondial Relay order),
+// 415 unsupported_media_type, 502 email_not_sent | label_failed (the carrier made
+// no label: nothing was stored),
 // 500 server_misconfigured | internal_error.
 
 import { ORDER_ACTIONS, type AdminOrderExport, type OrderAction } from '../../admin/order';
@@ -40,6 +50,7 @@ import { getAdminContext, type AdminContext } from './context';
 import { ordersToCsv } from './export-csv';
 import { parseListQuery, type OrderListQuery } from './list-query';
 import { parseOrderId } from './order-id';
+import { getLabelFile } from './labels';
 import { getOrderDetail, listOrders, listOrdersToExport } from './orders';
 
 const json = (status: number, body: unknown): ApiResponse => ({ status, headers: {}, body });
@@ -104,6 +115,12 @@ async function dispatch(ctx: AdminContext, request: ApiRequest): Promise<ApiResp
   if (root !== 'admin' || resource !== 'orders' || rest.length > 0) return notFound;
 
   if (action !== undefined) {
+    // BO-R26: off, the label routes do not exist.
+    // FLAG-CLEANUP(admin-labels): remove the flag once labels are validated in production (BO-S5)
+    if (action === 'label') {
+      if (!ctx.config.labelsEnabled) return notFound;
+      if (method === 'GET') return labelFile(ctx, parseOrderId(id));
+    }
     const known = ORDER_ACTIONS.find((name) => name === action);
     return method === 'POST' && known ? act(ctx, request, partner, id, known) : notFound;
   }
@@ -124,14 +141,21 @@ async function exportOrders(ctx: AdminContext, query: OrderListQuery): Promise<A
 const orderNotFound = () => error(404, 'order_not_found', 'Commande introuvable');
 
 async function orderDetail(ctx: AdminContext, orderId: number | null): Promise<ApiResponse> {
-  const order = orderId ? await getOrderDetail(ctx.pool, orderId, ctx.config.appEnv) : null;
+  const order = orderId ? await getOrderDetail(ctx.pool, orderId, ctx.config.appEnv, ctx.config.labelsEnabled) : null;
   return order ? json(200, order) : orderNotFound();
+}
+
+async function labelFile(ctx: AdminContext, orderId: number | null): Promise<ApiResponse> {
+  const file = orderId ? await getLabelFile(ctx.pool, orderId) : null;
+  return file ? json(200, file) : error(404, 'label_not_found', 'Aucune étiquette pour cette commande');
 }
 
 const REFUSALS: Record<Exclude<ActionResult, 'done'>, () => ApiResponse> = {
   order_not_found: orderNotFound,
   order_changed: () => error(409, 'order_changed', 'The order changed: reload it'),
   email_not_sent: () => error(502, 'email_not_sent', 'The email did not go out'),
+  label_not_available: () => error(409, 'label_not_available', 'This order cannot get a label'),
+  label_failed: () => error(502, 'label_failed', 'The carrier made no label'),
 };
 
 async function act(
@@ -159,7 +183,7 @@ async function act(
   if (!parsed.ok) return error(400, parsed.code, parsed.message);
 
   const result = await applyAction(
-    { pool: ctx.pool, sendEmail: ctx.sendEmail ?? null, partnerEmail },
+    { pool: ctx.pool, sendEmail: ctx.sendEmail ?? null, labelCarrier: ctx.labelCarrier ?? null, partnerEmail },
     orderId,
     parsed.request
   );

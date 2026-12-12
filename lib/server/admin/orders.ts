@@ -1,10 +1,17 @@
 // What the back-office reads from the database.
 
-import type { AdminHistoryEntry, AdminOrderDetail, AdminOrderList, AdminOrderListItem } from '../../admin/order';
+import type {
+  AdminHistoryEntry,
+  AdminOrderDetail,
+  AdminOrderLabel,
+  AdminOrderList,
+  AdminOrderListItem,
+} from '../../admin/order';
 import { formatOrderReference, type OrderStatus } from '../../checkout/order';
 import type { AppEnv } from '../config';
 import type { Queryable } from '../db';
 import { shippingCents, totalCents, type OrderRow } from '../orders/get-order';
+import { ADMIN_ORDER_COLUMN_LIST } from './columns';
 import type { ExportedOrder } from './export-csv';
 import type { OrderListQuery } from './list-query';
 import { parseOrderId } from './order-id';
@@ -24,6 +31,10 @@ interface AdminOrderRow extends OrderRow {
   numero_suivi: string | null;
   date_expedition: Date | null;
   email_expedition_envoye_le: Date | null;
+  transporteur: string | null;
+  numero_expedition: string | null;
+  poids_grammes: number | null;
+  etiquette_creee_le: Date | null;
   date_creation: Date;
   date_mise_a_jour: Date;
 }
@@ -72,7 +83,7 @@ function selectOrders(query: OrderListQuery): { sql: string; values: unknown[] }
   // BO-R7, BO-R10: "to ship" is a queue (oldest first), the rest a journal.
   const direction = query.status === 'to_ship' ? 'ASC' : 'DESC';
   return {
-    sql: `SELECT * FROM commandes WHERE ${where}${statusCondition}
+    sql: `SELECT ${ADMIN_ORDER_COLUMN_LIST} FROM commandes WHERE ${where}${statusCondition}
      ORDER BY date_creation ${direction}, id ${direction}`,
     values: allValues,
   };
@@ -137,7 +148,24 @@ function dashboardUrl(paymentIntentId: string, appEnv: AppEnv): string | null {
   return `https://dashboard.stripe.com/${mode}payments/${encodeURIComponent(paymentIntentId)}`;
 }
 
-function toDetail(row: AdminOrderRow, history: AdminHistoryEntry[], appEnv: AppEnv): AdminOrderDetail {
+function toLabel(row: AdminOrderRow): AdminOrderLabel | null {
+  if (row.transporteur !== 'mondial_relay' || !row.numero_expedition || !row.poids_grammes || !row.etiquette_creee_le) {
+    return null;
+  }
+  return {
+    carrier: row.transporteur,
+    shipmentNumber: row.numero_expedition,
+    weightGrams: row.poids_grammes,
+    createdAt: row.etiquette_creee_le.toISOString(),
+  };
+}
+
+function toDetail(
+  row: AdminOrderRow,
+  history: AdminHistoryEntry[],
+  appEnv: AppEnv,
+  labelsEnabled: boolean
+): AdminOrderDetail {
   return {
     id: row.id,
     publicId: row.public_id,
@@ -190,6 +218,9 @@ function toDetail(row: AdminOrderRow, history: AdminHistoryEntry[], appEnv: AppE
     shippedAt: row.date_expedition?.toISOString() ?? null,
     confirmationEmailSentAt: row.email_confirmation_envoye_le?.toISOString() ?? null,
     shippingEmailSentAt: row.email_expedition_envoye_le?.toISOString() ?? null,
+    // FLAG-CLEANUP(admin-labels): remove the flag once labels are validated in production (BO-S5)
+    labelsEnabled,
+    label: labelsEnabled ? toLabel(row) : null,
     payment: row.stripe_payment_intent_id
       ? {
           paymentIntentId: row.stripe_payment_intent_id,
@@ -200,9 +231,17 @@ function toDetail(row: AdminOrderRow, history: AdminHistoryEntry[], appEnv: AppE
   };
 }
 
-/** null when there is no order with this id. appEnv picks the Stripe dashboard (test or live). */
-export async function getOrderDetail(db: Queryable, id: number, appEnv: AppEnv): Promise<AdminOrderDetail | null> {
-  const order = await db.query<AdminOrderRow>('SELECT * FROM commandes WHERE id = $1', [id]);
+/**
+ * null when there is no order with this id. appEnv picks the Stripe dashboard (test or live);
+ * labelsEnabled is ADMIN_LABELS: off, the detail says so and shows no label (BO-R26).
+ */
+export async function getOrderDetail(
+  db: Queryable,
+  id: number,
+  appEnv: AppEnv,
+  labelsEnabled = false
+): Promise<AdminOrderDetail | null> {
+  const order = await db.query<AdminOrderRow>(`SELECT ${ADMIN_ORDER_COLUMN_LIST} FROM commandes WHERE id = $1`, [id]);
   if (!order.rows[0]) return null;
   const history = await db.query<{
     action: string;
@@ -222,6 +261,7 @@ export async function getOrderDetail(db: Queryable, id: number, appEnv: AppEnv):
       at: row.date_creation.toISOString(),
       details: row.details,
     })),
-    appEnv
+    appEnv,
+    labelsEnabled
   );
 }

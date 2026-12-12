@@ -10,12 +10,18 @@ import { withTransaction, type Db, type Queryable } from '../db';
 import type { SendEmail } from '../email/mailer';
 import { buildShippingEmail, type ShippedOrder } from '../email/shipping-notification';
 import type { ActionRequest } from './action-request';
+import { ADMIN_ORDER_COLUMN_LIST } from './columns';
+import type { LabelCarrier } from './label-carrier';
+import { createLabel, type LabelResult } from './labels';
+import { withTimeout } from './with-timeout';
 
-export type ActionResult = 'done' | 'order_not_found' | 'order_changed' | 'email_not_sent';
+export type ActionResult = 'done' | 'order_not_found' | 'order_changed' | 'email_not_sent' | Exclude<LabelResult, 'done'>;
 
 export interface ActionDeps {
   pool: Db;
   sendEmail: SendEmail | null;
+  /** null: labels are off (BO-R26). */
+  labelCarrier?: LabelCarrier | null;
   partnerEmail: string;
 }
 
@@ -53,14 +59,6 @@ function change(
   });
 }
 
-function withTimeout(sending: Promise<void>): Promise<void> {
-  let timer: NodeJS.Timeout | undefined;
-  const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(Object.assign(new Error('Email timed out'), { name: 'TimeoutError' })), SEND_TIMEOUT_MS);
-  });
-  return Promise.race([sending, timeout]).finally(() => clearTimeout(timer));
-}
-
 /** Says what is now wrong in the database when this write fails, then fails. */
 async function orLog<T>(consequence: string, write: Promise<T>): Promise<T> {
   try {
@@ -79,7 +77,7 @@ async function sendShippingEmailOnce(deps: ActionDeps, orderId: number): Promise
   const claimed = await deps.pool.query<ShippedOrder>(
     `UPDATE commandes SET email_expedition_envoye_le = now()
      WHERE id = $1 AND statut = 'shipped' AND numero_suivi IS NOT NULL AND email_expedition_envoye_le IS NULL
-     RETURNING *`,
+     RETURNING ${ADMIN_ORDER_COLUMN_LIST}`,
     [orderId]
   );
   const order = claimed.rows[0];
@@ -87,7 +85,7 @@ async function sendShippingEmailOnce(deps: ActionDeps, orderId: number): Promise
 
   try {
     if (!deps.sendEmail) throw Object.assign(new Error('No customer email'), { name: 'NoCustomerEmailConfigured' });
-    await withTimeout(deps.sendEmail(buildShippingEmail(order)));
+    await withTimeout(deps.sendEmail(buildShippingEmail(order)), SEND_TIMEOUT_MS, 'Email');
     return 'sent';
   } catch (caught) {
     // Never the message: a mail server's answer quotes the customer's address.
@@ -113,7 +111,7 @@ export async function applyAction(deps: ActionDeps, orderId: number, request: Ac
         orderId,
         {
           sql: `UPDATE commandes SET statut = 'shipped', numero_suivi = $2, date_expedition = now(), date_mise_a_jour = now()
-                WHERE id = $1 AND statut = 'paid'`,
+                WHERE id = $1 AND statut = 'paid' AND (numero_expedition IS NULL OR numero_expedition = $2)`,
           values: [request.trackingNumber],
         },
         { action: 'shipped', details: { trackingNumber: request.trackingNumber } }
@@ -141,6 +139,12 @@ export async function applyAction(deps: ActionDeps, orderId: number, request: Ac
         },
         { action: 'tracking_corrected', details: { trackingNumber, previousTrackingNumber } }
       );
+    }
+    case 'label': {
+      // FLAG-CLEANUP(admin-labels): remove the flag once labels are validated in production (BO-S5)
+      // The router has refused the route when labels are off; this is the second lock.
+      if (!deps.labelCarrier) return 'label_not_available';
+      return createLabel({ pool: deps.pool, carrier: deps.labelCarrier, partnerEmail: deps.partnerEmail }, orderId, request.weightGrams);
     }
     case 'shipping-email': {
       const sending = await sendShippingEmailOnce(deps, orderId);

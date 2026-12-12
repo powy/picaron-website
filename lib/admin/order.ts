@@ -42,13 +42,13 @@ export interface AdminOrderExport {
 }
 
 /** What a partner can do to an order: POST /admin/orders/:id/<action>. */
-export const ORDER_ACTIONS = ['ship', 'cancel', 'tracking', 'shipping-email'] as const;
+export const ORDER_ACTIONS = ['ship', 'cancel', 'tracking', 'shipping-email', 'label'] as const;
 export type OrderAction = (typeof ORDER_ACTIONS)[number];
 
 /**
  * The actions of BO-R17, as stored in the history (BO-D19). Details: shipped
  * { trackingNumber }; tracking_corrected { trackingNumber, previousTrackingNumber };
- * the others {}.
+ * label_created { shipmentNumber, weightGrams }; the others {}.
  */
 export type HistoryAction = 'shipped' | 'cancelled' | 'tracking_corrected' | 'label_created' | 'shipping_email_resent';
 
@@ -62,6 +62,28 @@ export interface CorrectTrackingRequest {
   trackingNumber: string;
   /** The number the partner saw: if the order has another one by now, 409. */
   previousTrackingNumber: string | null;
+}
+
+/** Body of POST /admin/orders/:id/label (BO-R22). */
+export interface CreateLabelRequest {
+  /** Whole grams, typed by the partner (BO-Q4). See lib/admin/label-weight.ts. */
+  weightGrams: number;
+}
+
+/** The label of an order, without the file (BO-R22). */
+export interface AdminOrderLabel {
+  carrier: 'mondial_relay';
+  shipmentNumber: string;
+  weightGrams: number;
+  createdAt: string;
+}
+
+/** Response of GET /admin/orders/:id/label (BO-R24): the stored file, read without calling the carrier. */
+export interface AdminLabelFile {
+  fileName: string;
+  contentType: 'application/pdf';
+  /** The PDF, base64-encoded. */
+  base64: string;
 }
 
 export interface AdminHistoryEntry {
@@ -111,6 +133,9 @@ export interface AdminOrderDetail {
   /** null: the confirmation email did not go out. */
   confirmationEmailSentAt: string | null;
   shippingEmailSentAt: string | null;
+  /** BO-R26: false when ADMIN_LABELS is off; then the screens show nothing about labels and `label` is null. */
+  labelsEnabled: boolean;
+  label: AdminOrderLabel | null;
   /** null when no payment was started. dashboardUrl is null for a mock payment. */
   payment: { paymentIntentId: string; dashboardUrl: string | null } | null;
   /** Oldest first. */

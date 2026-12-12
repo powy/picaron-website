@@ -4,6 +4,8 @@ import { getPool, type Db } from '../db';
 import { createMailer, type SendEmail } from '../email/mailer';
 import { createAccessKeys, verifyAccessToken } from './access-token';
 import { loadAdminConfig, type AdminConfig } from './config';
+import { createFakeLabelCarrier } from './fake-label-carrier';
+import type { LabelCarrier } from './label-carrier';
 
 /** The partner's email, or null when the request carries no valid proof of identity. */
 export type Authenticate = (accessToken: string | undefined) => Promise<string | null>;
@@ -14,6 +16,8 @@ export interface AdminContext {
   authenticate: Authenticate;
   /** Emails a customer. Absent or null: no customer can be reached (config.customerMail). */
   sendEmail?: SendEmail | null;
+  /** Makes the labels. Absent or null: none (ADMIN_LABELS is off). */
+  labelCarrier?: LabelCarrier | null;
 }
 
 /** The Access token check, or the mock login when the configuration says so (local only). */
@@ -41,6 +45,9 @@ export function getAdminContext(): AdminContext {
     pool: getPool(config.databaseUrl, config.databasePoolMax),
     authenticate: createAuthenticate(config),
     sendEmail: config.customerMail ? createMailer(config.customerMail) : null,
+    // FLAG-CLEANUP(admin-labels): remove the flag once labels are validated in production (BO-S5)
+    // The real adapter replaces the fake here once BO-Q1 is answered.
+    labelCarrier: config.labelsEnabled ? createFakeLabelCarrier() : null,
   };
   return cached;
 }

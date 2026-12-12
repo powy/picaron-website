@@ -1,0 +1,344 @@
+// The Mondial Relay label (BO-R22 to BO-R26) against a real Postgres
+// (DATABASE_URL, e.g. `npm run db:local:up`), through the router, with a fake
+// carrier that counts its calls. Never the real Mondial Relay.
+
+import { test, before, after, mock } from 'node:test';
+import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import type { AdminLabelFile, AdminOrderDetail } from '../../admin/order';
+import { getPool } from '../db';
+import { createOrder } from '../orders/create-order';
+import { ADDRESS, RELAY } from '../test-fixtures';
+import { ADMIN_ORDER_COLUMNS } from './columns';
+import { loadAdminConfig } from './config';
+import type { AdminContext } from './context';
+import type { LabelCarrier, LabelRequest } from './label-carrier';
+import { routeAdmin } from './router';
+
+const databaseUrl = process.env.DATABASE_URL;
+if (!databaseUrl) throw new Error('DATABASE_URL is not set — see scripts/db/README.md');
+
+const pool = getPool(databaseUrl);
+const local = { APP_ENV: 'local', DATABASE_URL: databaseUrl, ADMIN_AUTH: 'mock' };
+const labelsOn = loadAdminConfig({ ...local, ADMIN_LABELS: 'true' });
+const labelsOff = loadAdminConfig(local);
+const marker = `Zz${randomBytes(6).toString('hex')}`;
+const createdIds: number[] = [];
+// Shipment numbers are unique in the table, so across the tests too.
+let shipments = 0;
+const PARTNER = 'marie@picaron.fr';
+
+before(async () => {
+  await pool.query(readFileSync(path.join(process.cwd(), 'scripts/db/schema.sql'), 'utf8'));
+});
+
+after(async () => {
+  await pool.query('DELETE FROM historique_commandes WHERE commande_id = ANY($1::int[])', [createdIds]);
+  await pool.query('DELETE FROM commandes WHERE id = ANY($1::int[])', [createdIds]);
+  await pool.end();
+});
+
+async function seed(status = 'paid'): Promise<number> {
+  const { id } = await createOrder(pool, {
+    locale: 'fr',
+    items: [{ productId: 'boucaniers', quantity: 1 }],
+    shippingMethod: 'mondial_relay',
+    billingAddress: { ...ADDRESS, lastName: marker },
+    relay: RELAY,
+  });
+  createdIds.push(id);
+  await pool.query('UPDATE commandes SET statut = $2 WHERE id = $1', [id, status]);
+  return id;
+}
+
+async function seedColissimo(): Promise<number> {
+  const id = await seed();
+  await pool.query(
+    `UPDATE commandes SET mode_livraison = 'colissimo', livraison_nom = 'X', livraison_ligne1 = '1 rue X',
+       livraison_code_postal = '75001', livraison_ville = 'Paris', livraison_pays = 'FR' WHERE id = $1`,
+    [id]
+  );
+  return id;
+}
+
+/** A carrier that records its calls, takes a moment (so that two calls overlap), and can fail. */
+function spyCarrier() {
+  const calls: LabelRequest[] = [];
+  const state = { failing: false };
+  const pdfs = new Map<string, Buffer>();
+  const carrier: LabelCarrier = {
+    carrier: 'mondial_relay',
+    async createLabel(request) {
+      calls.push(request);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      if (state.failing) throw new Error(`Mondial Relay refused ${request.recipient.email}`);
+      const shipmentNumber = `${marker}-${++shipments}`;
+      const pdf = Buffer.from(`%PDF-1.4 ${shipmentNumber} %%EOF`);
+      pdfs.set(shipmentNumber, pdf);
+      return { shipmentNumber, pdf };
+    },
+  };
+  return { calls, state, pdfs, carrier };
+}
+
+function api(config: AdminContext['config'], labelCarrier: LabelCarrier | null) {
+  const ctx: AdminContext = { config, pool, authenticate: async () => PARTNER, labelCarrier };
+  const call = async (method: string, id: number, suffix = '', body: unknown = {}) => {
+    const response = await routeAdmin(
+      {
+        method,
+        path: `/admin/orders/${id}${suffix}`,
+        headers: { 'Content-Type': 'application/json' },
+        body: method === 'POST' ? JSON.stringify(body) : '',
+      },
+      () => ctx
+    );
+    return { status: response.status, body: response.body, code: (response.body as { error?: { code: string } }).error?.code };
+  };
+  return {
+    create: async (id: number, weightGrams = 1250) => {
+      const answer = await call('POST', id, '/label', { weightGrams });
+      return { ...answer, order: answer.body as AdminOrderDetail };
+    },
+    file: async (id: number) => {
+      const answer = await call('GET', id, '/label');
+      return { ...answer, label: answer.body as AdminLabelFile };
+    },
+    detail: async (id: number) => (await call('GET', id)).body as AdminOrderDetail,
+    ship: (id: number, trackingNumber: string) => call('POST', id, '/ship', { trackingNumber }),
+  };
+}
+
+async function stored(id: number) {
+  const { rows } = await pool.query(
+    `SELECT statut, numero_suivi, date_expedition, transporteur, numero_expedition, poids_grammes, etiquette,
+            etiquette_creee_le FROM commandes WHERE id = $1`,
+    [id]
+  );
+  return rows[0];
+}
+
+async function history(id: number) {
+  const { rows } = await pool.query(
+    'SELECT associe_email, action, details FROM historique_commandes WHERE commande_id = $1 ORDER BY id',
+    [id]
+  );
+  return rows;
+}
+
+test('BO-R22: creating a label stores the shipment, the weight and the file, and the number becomes the tracking number', async () => {
+  const id = await seed();
+  const spy = spyCarrier();
+  const { status, order } = await api(labelsOn, spy.carrier).create(id, 1250);
+  assert.equal(status, 200);
+
+  assert.equal(spy.calls.length, 1);
+  assert.equal(spy.calls[0].weightGrams, 1250);
+  assert.equal(spy.calls[0].reference, `PIC-${String(id).padStart(6, '0')}`);
+  assert.equal(spy.calls[0].relay.id, RELAY.ID);
+  assert.equal(spy.calls[0].recipient.name, `Jean ${marker}`);
+
+  const shipmentNumber = order.label!.shipmentNumber;
+  assert.match(shipmentNumber, new RegExp(`^${marker}-\\d+$`));
+  assert.equal(order.label?.carrier, 'mondial_relay');
+  assert.equal(order.label?.shipmentNumber, shipmentNumber);
+  assert.equal(order.label?.weightGrams, 1250);
+  assert.ok(order.label && !Number.isNaN(Date.parse(order.label.createdAt)));
+  assert.equal(order.trackingNumber, shipmentNumber);
+
+  const row = await stored(id);
+  assert.equal(row.transporteur, 'mondial_relay');
+  assert.equal(row.numero_expedition, shipmentNumber);
+  assert.equal(row.numero_suivi, shipmentNumber);
+  assert.equal(row.poids_grammes, 1250);
+  assert.deepEqual(row.etiquette, spy.pdfs.get(shipmentNumber));
+  assert.ok(row.etiquette_creee_le);
+
+  // BO-R17: one history row, with the shipment number and the weight.
+  assert.deepEqual(await history(id), [
+    { associe_email: PARTNER, action: 'label_created', details: { shipmentNumber, weightGrams: 1250 } },
+  ]);
+});
+
+test('BO-R25: creating a label does not mark the order shipped; the partner then ships it with the number', async () => {
+  const id = await seed();
+  const partner = api(labelsOn, spyCarrier().carrier);
+  const { order } = await partner.create(id);
+  assert.equal(order.status, 'paid');
+  assert.equal(order.shippedAt, null);
+  assert.equal((await stored(id)).date_expedition, null);
+
+  const shipped = await partner.ship(id, order.trackingNumber!);
+  assert.equal(shipped.status, 200);
+  assert.equal((await stored(id)).statut, 'shipped');
+  assert.deepEqual((await history(id)).map((row) => row.action), ['label_created', 'shipped']);
+});
+
+test('BO-R23: two simultaneous requests make one shipment, and both get its label', async () => {
+  const id = await seed();
+  const spy = spyCarrier();
+  const partner = api(labelsOn, spy.carrier);
+  const [first, second] = await Promise.all([partner.create(id, 800), partner.create(id, 900)]);
+
+  assert.equal(first.status, 200);
+  assert.equal(second.status, 200);
+  assert.equal(spy.calls.length, 1, 'one call to the carrier');
+  assert.equal(first.order.label?.shipmentNumber, second.order.label?.shipmentNumber);
+  assert.equal(first.order.label?.weightGrams, second.order.label?.weightGrams);
+  assert.equal((await history(id)).length, 1, 'one history row');
+});
+
+test('BO-R23: asking again, even later or with another weight, returns the existing label without the carrier', async () => {
+  const id = await seed();
+  const spy = spyCarrier();
+  const partner = api(labelsOn, spy.carrier);
+  const created = await partner.create(id, 800);
+  const again = await partner.create(id, 2000);
+
+  assert.equal(again.status, 200);
+  assert.equal(spy.calls.length, 1);
+  assert.deepEqual(again.order.label, created.order.label);
+  assert.equal(again.order.label?.weightGrams, 800);
+  assert.equal((await history(id)).length, 1);
+
+  // Once the order is shipped, it still has its label.
+  await partner.ship(id, created.order.trackingNumber!);
+  const afterShipping = await partner.create(id, 800);
+  assert.equal(afterShipping.status, 200);
+  assert.equal(afterShipping.order.status, 'shipped');
+  assert.equal(spy.calls.length, 1);
+});
+
+test('BO-R24: the stored label is read again without calling the carrier', async () => {
+  const id = await seed();
+  const spy = spyCarrier();
+  const partner = api(labelsOn, spy.carrier);
+  const { order } = await partner.create(id);
+
+  const { status, label } = await partner.file(id);
+  assert.equal(status, 200);
+  assert.equal(label.contentType, 'application/pdf');
+  assert.equal(label.fileName, `etiquette-PIC-${String(id).padStart(6, '0')}.pdf`);
+  assert.deepEqual(Buffer.from(label.base64, 'base64'), spy.pdfs.get(order.label!.shipmentNumber));
+
+  // With no carrier at all, it still opens.
+  const offline = await api(labelsOn, null).file(id);
+  assert.equal(offline.status, 200);
+  assert.equal(offline.label.base64, label.base64);
+  assert.equal(spy.calls.length, 1);
+});
+
+test('BO-R24: an order without a label, or without an order, has no file', async () => {
+  const id = await seed();
+  const partner = api(labelsOn, spyCarrier().carrier);
+  const without = await partner.file(id);
+  assert.equal(without.status, 404);
+  assert.equal(without.code, 'label_not_found');
+  const unknown = await partner.file(2_000_000_000);
+  assert.equal(unknown.status, 404);
+  assert.equal(unknown.code, 'label_not_found');
+});
+
+test('BO-R22: only a paid Mondial Relay order gets a label', async () => {
+  const spy = spyCarrier();
+  const partner = api(labelsOn, spy.carrier);
+  for (const [name, id] of [
+    ['pending', await seed('pending')],
+    ['failed', await seed('failed')],
+    ['shipped', await seed('shipped')],
+    ['cancelled', await seed('cancelled')],
+    ['colissimo', await seedColissimo()],
+  ] as const) {
+    const answer = await partner.create(id);
+    assert.equal(answer.status, 409, name);
+    assert.equal(answer.code, 'label_not_available', name);
+    assert.equal((await stored(id)).numero_expedition, null, name);
+    assert.deepEqual(await history(id), [], name);
+  }
+  assert.equal(spy.calls.length, 0);
+
+  const unknown = await partner.create(2_000_000_000);
+  assert.equal(unknown.status, 404);
+  assert.equal(unknown.code, 'order_not_found');
+});
+
+test('BO-R22: when the carrier fails nothing is stored, and the partner can try again', async () => {
+  const id = await seed();
+  const spy = spyCarrier();
+  const partner = api(labelsOn, spy.carrier);
+  spy.state.failing = true;
+  const logged: string[] = [];
+  const consoleError = mock.method(console, 'error', (...args: unknown[]) => logged.push(args.map(String).join(' ')));
+  let failed;
+  try {
+    failed = await partner.create(id);
+  } finally {
+    consoleError.mock.restore();
+  }
+  // Personal data is never logged: the carrier's message quotes the address.
+  assert.ok(logged.length > 0, 'the failure is logged');
+  assert.doesNotMatch(logged.join('\n'), /exemple\.fr/);
+  assert.equal(failed.status, 502);
+  assert.equal(failed.code, 'label_failed');
+  // The carrier's message quotes the customer's address: it is not in the answer.
+  assert.doesNotMatch(JSON.stringify(failed.body), /exemple\.fr/);
+  const row = await stored(id);
+  assert.equal(row.numero_expedition, null);
+  assert.equal(row.numero_suivi, null);
+  assert.equal(row.etiquette, null);
+  assert.deepEqual(await history(id), []);
+
+  spy.state.failing = false;
+  const retried = await partner.create(id);
+  assert.equal(retried.status, 200);
+  assert.equal(spy.calls.length, 2);
+});
+
+test('BO-R26: with ADMIN_LABELS off nothing is created or read, and the detail shows no label', async () => {
+  const id = await seed();
+  const spy = spyCarrier();
+  const off = api(labelsOff, spy.carrier);
+  const created = await off.create(id);
+  assert.equal(created.status, 404);
+  assert.equal(spy.calls.length, 0);
+  assert.equal((await stored(id)).numero_expedition, null);
+
+  // An order that has a label keeps it in the database, but the API shows none.
+  await api(labelsOn, spy.carrier).create(id);
+  assert.equal((await off.file(id)).status, 404);
+  const detail = await off.detail(id);
+  assert.equal(detail.labelsEnabled, false);
+  assert.equal(detail.label, null);
+});
+
+test('BO-R25: shipping an order that has a label refuses another number than the label\'s', async () => {
+  const id = await seed();
+  const partner = api(labelsOn, spyCarrier().carrier);
+  const { order } = await partner.create(id);
+  const refused = await partner.ship(id, 'SOMETHING-ELSE');
+  assert.equal(refused.status, 409);
+  assert.equal((await stored(id)).statut, 'paid');
+  assert.equal((await partner.ship(id, order.trackingNumber!)).status, 200);
+});
+
+test('BO-R26: with ADMIN_LABELS on the detail says so, before and after the label', async () => {
+  const id = await seed();
+  const partner = api(labelsOn, spyCarrier().carrier);
+  const before = await partner.detail(id);
+  assert.equal(before.labelsEnabled, true);
+  assert.equal(before.label, null);
+  assert.equal((await partner.detail(id)).label, null);
+  await partner.create(id);
+  assert.ok((await partner.detail(id)).label);
+});
+
+test('BO-R22: the lists and details never read the label file', async () => {
+  // Every column of `commandes` the admin queries select, but the file itself.
+  const { rows } = await pool.query<{ column_name: string }>(
+    `SELECT column_name FROM information_schema.columns WHERE table_name = 'commandes' AND table_schema = current_schema()`
+  );
+  const all = rows.map((row) => row.column_name).filter((name) => name !== 'etiquette');
+  assert.deepEqual([...ADMIN_ORDER_COLUMNS].sort(), all.sort());
+});

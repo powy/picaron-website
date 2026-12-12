@@ -152,8 +152,8 @@ Terraform must run from one workstation only, otherwise the states diverge.
 ### 6.1 Order back-office
 
 **Status:** spec approved on 2026-12-12: [`docs/specs/BO-backoffice.md`](specs/BO-backoffice.md) holds the
-requirements, the decisions and the slices. The first three slices (the admin API, its screens, and the
-actions on orders with the shipped email) are built, not yet deployed; the manual steps are in
+requirements, the decisions and the slices. The slices (the admin API, its screens, the actions on orders
+with the shipped email, the CSV export, and the label against a fake carrier, off by default) are built, not yet deployed; the manual steps are in
 [`docs/backoffice-deployment.md`](backoffice-deployment.md).
 The decisions below are taken there
 (hosted back-office behind Cloudflare Access, separate admin function); only T1 is still open, and it
