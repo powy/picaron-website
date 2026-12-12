@@ -112,7 +112,7 @@ Terraform must run from one workstation only, otherwise the states diverge.
   - the shop feature flag (the v2 shop is the default);
   - SEO: page titles and descriptions, sitemap, canonical and language links, share preview (PRs #40, #41);
   - the order back-office (PRs #46 to #53, section 6.1);
-  - dependency updates, including new major versions of `@stripe/react-stripe-js` and `framer-motion` (PRs #42, #43, #54). The tests use the mock payment, so the Stripe card form needs one test payment on staging.
+  - dependency updates, including new major versions of `@stripe/react-stripe-js` and `framer-motion` (PRs #42, #43, #54).
 - `staging.picaron.fr` is not configured yet.
 - The production environment does not exist yet.
 - The back-office is not deployed.
@@ -121,16 +121,16 @@ Terraform must run from one workstation only, otherwise the states diverge.
 
 ## 5. Roadmap to launch
 
-These steps are the owner's: they need the accounts, the secrets or the deployment workstation.
+The steps that need accounts, secrets or a deployment are the owner's.
 
 ### 5.1 Staging
 
 - [ ] Confirm that the `pages.dev` address is listed in `allowed_origins` for the staging API. Without it, orders fail from the staging site.
 - [ ] Add the custom domain `staging.picaron.fr` in Cloudflare Pages, then add it to `allowed_origins`.
 - [ ] Set `NEXT_PUBLIC_SHOP_MODE=cart` on the staging Pages project. Without it, staging shows the v2 shop, whose buttons open **live** Stripe Payment Links.
-- [ ] Apply the database schema (`npm run db:setup`), then redeploy the order API ([`infra/terraform/README.md`](../infra/terraform/README.md)).
+- [ ] Apply the database schema to the staging database (`DATABASE_URL='postgres://...' npm run db:setup`), then redeploy the order API ([`infra/terraform/README.md`](../infra/terraform/README.md)). The same apply creates the back-office's `admin` function, which stays unconfigured until section 5.7.
 - [ ] Update `staging` from `main`.
-- [ ] Run a full test order (card `4242 4242 4242 4242`).
+- [ ] Run a full test order (card `4242 4242 4242 4242`). It also covers the updated Stripe card form, which the tests do not (they use the mock payment).
 - [ ] Optional: disable preview deployments for other branches.
 
 ### 5.2 Production setup
@@ -176,7 +176,7 @@ These steps are the owner's: they need the accounts, the secrets or the deployme
   # ADMIN_ALLOWED_ORIGIN=
   ```
 
-  Added by later slices, to list there too: `ADMIN_LABELS` and the `MONDIAL_RELAY_ENSEIGNE`, `_MARQUE`, `_PRIVATE_KEY`, `_SENDER_NAME`, `_SENDER_ADDRESS`, `_SENDER_POSTAL_CODE`, `_SENDER_CITY`, `_SENDER_COUNTRY`, `_SENDER_PHONE` settings (`lib/server/admin/config.ts`).
+  Added by later slices, to list there too (`lib/server/admin/config.ts`): `ADMIN_LABELS`, `MONDIAL_RELAY_ENSEIGNE`, `MONDIAL_RELAY_MARQUE`, `MONDIAL_RELAY_PRIVATE_KEY`, `MONDIAL_RELAY_SENDER_NAME`, `MONDIAL_RELAY_SENDER_ADDRESS`, `MONDIAL_RELAY_SENDER_POSTAL_CODE`, `MONDIAL_RELAY_SENDER_CITY`, `MONDIAL_RELAY_SENDER_COUNTRY`, `MONDIAL_RELAY_SENDER_PHONE`. Check too that it says the `EMAIL_*` and `SMTP_*` settings also apply to the admin API ([BO-S3 report](reports/2026-12-11-1712Z_bo-s3-actions.md)).
 - [ ] Plan the deferred major updates: TypeScript 7, and `@types/node` 26 (only when the runtime moves past Node 24). Dependabot ignores both (`.github/dependabot.yml`).
 - [ ] Decide whether to delete `vinz-3-bgg-badge`, which PR #15 superseded.
 
@@ -184,7 +184,7 @@ These steps are the owner's: they need the accounts, the secrets or the deployme
 
 - [ ] Deploy the back-office, staging first: database schema, Pages project, Cloudflare Access with the partners' emails (BO-Q6), Terraform, relay variable, checks. Steps: [`docs/backoffice-deployment.md`](backoffice-deployment.md).
 - [ ] Get the Mondial Relay contract values (brand codes, private key) and the sender address.
-- [ ] Run the contract test with those values: one label request, `npm run test:sandbox`. The test has the public sandbox values written in it (`lib/server/admin/mondial-relay.sandbox.test.ts`), so it must first be changed to take the contract's. It has never passed: the public sandbox account refuses label creation.
+- [ ] Run the contract test with those values: one label request, `npm run test:sandbox`. The test has the public sandbox values written in it (`lib/server/admin/mondial-relay.sandbox.test.ts`), so it must first be changed to read the contract's from environment variables (never write them in the file). The request may create a real shipment: cancel it in the Mondial Relay account. The test has never passed: the public sandbox account refuses label creation.
 - [ ] Only then turn labels on (`ADMIN_LABELS`, see the runbook).
 
 ---
@@ -204,7 +204,7 @@ These steps are the owner's: they need the accounts, the secrets or the deployme
 | S4: CSV export | #50 | [report](reports/2026-12-11-1721Z_bo-s4-csv-export.md) |
 | S5: Mondial Relay label against a fake carrier, off by default | #51 | [report](reports/2026-12-11-1737Z_bo-s5-labels.md) |
 | Review follow-ups on S1 to S5 | #52 | [report](reports/2026-12-12-0302Z_bo-review-follow-ups.md) |
-| S6: Mondial Relay SOAP adapter, off by default | #53 | [report](reports/2026-12-12-0200Z_bo-s6-mr-soap-adapter.md), [review](reports/2026-12-12-0228Z_bo-s6b-soap-adapter-review.md) |
+| S6: Mondial Relay SOAP adapter, off by default; sandbox test not passing (section 5.7) | #53 | [report](reports/2026-12-12-0200Z_bo-s6-mr-soap-adapter.md), [review](reports/2026-12-12-0228Z_bo-s6b-soap-adapter-review.md) |
 
 Not verified against real services: Cloudflare Access, Scaleway, a real mail server, the carriers' tracking links and Mondial Relay. Known limits are in the reports and in the spec's decisions.
 
