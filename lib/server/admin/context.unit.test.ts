@@ -90,6 +90,21 @@ test('BO-R26: no carrier when labels are off, the fake one locally without setti
     MONDIAL_RELAY_SENDER_POSTAL_CODE: '75001',
     MONDIAL_RELAY_SENDER_CITY: 'Paris',
   };
+  // The settings alone never turn labels on (BO-R26).
+  for (const appEnv of ['staging', 'production']) {
+    const deployedOff = loadAdminConfig({
+      ...settings,
+      ADMIN_LABELS: 'false',
+      APP_ENV: appEnv,
+      ADMIN_AUTH: undefined,
+      ACCESS_TEAM_DOMAIN: 'picaron.cloudflareaccess.com',
+      ACCESS_AUD: 'aud',
+      ADMIN_ALLOWED_ORIGIN: 'https://admin.picaron.fr',
+      MONDIAL_RELAY_ENSEIGNE: 'REALBRAND',
+    });
+    assert.equal(deployedOff.labelsEnabled, false, appEnv);
+    assert.equal(createLabelCarrier(deployedOff), null, appEnv);
+  }
   const real = createLabelCarrier(loadAdminConfig(settings));
   assert.equal(real?.carrier, 'mondial_relay');
   // The real one asks Mondial Relay (not called here: the relay number is refused before any call).

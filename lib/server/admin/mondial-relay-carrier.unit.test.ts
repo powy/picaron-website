@@ -86,6 +86,19 @@ test('BO-R22: success makes the shipment number and fetches the PDF from Mondial
   assert.equal(net.calls[0].url, 'https://api.mondialrelay.com/Web_Services.asmx');
   assert.equal(net.calls[1].url, 'https://www.mondialrelay.fr/ww2/PDF/StickerMaker2.aspx?ens=BDTEST1311&expedition=31000042&lg=FR&format=A4&crc=ABC');
   assert.equal((net.calls[0].init.headers as Record<string, string>).SOAPAction, '"http://www.mondialrelay.fr/webservice/WSI2_CreationEtiquette"');
+  // One shipment: a single creation call, then a plain GET of the label.
+  assert.equal(net.calls.length, 2);
+  assert.equal(net.calls[0].init.method, 'POST');
+  assert.equal(net.calls[1].init.method, undefined);
+  assert.equal(net.calls[1].init.body, undefined);
+});
+
+test('BO-D35: the destination language is the order\'s when the service knows it, else French', () => {
+  const lang = (language: string) => buildFields(config, { ...request, language });
+  assert.equal(lang('es').Dest_Langage, 'ES');
+  assert.equal(lang('de').Dest_Langage, 'DE');
+  assert.equal(lang('en').Dest_Langage, 'FR');
+  assert.equal(lang('es').Expe_Langage, 'FR');
 });
 
 test('BO-R22: the request names the pickup point, the weight, the order number and a valid hash', async () => {
@@ -197,7 +210,7 @@ test('unreachable: a network error or an HTTP error is a failure, a SOAP fault i
   assert.equal((await failure(createMondialRelayCarrier(config, { fetch: noLabel.impl }).createLabel(request))).kind, 'unreachable');
 });
 
-test('BO-R23: a call that times out ends in a TimeoutError, is not retried, and sends nothing twice', async () => {
+test('BO-R23: a call that times out ends in a TimeoutError, is not retried, and sends nothing twice', { timeout: 2000 }, async () => {
   const calls: number[] = [];
   const hanging = (async (_url: string, init: RequestInit) => {
     calls.push(Date.now());
@@ -211,6 +224,28 @@ test('BO-R23: a call that times out ends in a TimeoutError, is not retried, and 
     );
   assert.equal((error as Error | null)?.name, 'TimeoutError');
   assert.equal(calls.length, 1, 'the create call is made once');
+});
+
+test('BO-R23: a timeout on the label download (the shipment exists) is a TimeoutError, one deadline for both calls', { timeout: 2000 }, async () => {
+  const calls: Array<{ url: string; signal?: AbortSignal | null }> = [];
+  const slow = (async (url: string, init: RequestInit) => {
+    calls.push({ url, signal: init.signal });
+    if (calls.length === 1) {
+      await new Promise((resolve) => setTimeout(resolve, 60));
+      return xml(SUCCESS);
+    }
+    await new Promise((_, reject) => init.signal?.addEventListener('abort', () => reject(init.signal?.reason)));
+  }) as unknown as typeof fetch;
+  const started = Date.now();
+  const error = await createMondialRelayCarrier(config, { fetch: slow, deadlineMs: 80 })
+    .createLabel(request)
+    .then(
+      () => null,
+      (caught) => caught
+    );
+  assert.equal((error as Error | null)?.name, 'TimeoutError');
+  assert.equal(calls.length, 2, 'the shipment is not requested again');
+  assert.ok(Date.now() - started < 130, 'the second call had only what was left of the 80 ms');
 });
 
 test('the call does not follow redirects', async () => {
