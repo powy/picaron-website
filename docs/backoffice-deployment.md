@@ -148,9 +148,22 @@ The relay's logs are in the Pages project (deployment → Functions → real-tim
 
 ## Mondial Relay labels
 
-Not available yet: they wait for the Mondial Relay contract (BO-Q1) and the real adapter. `ADMIN_LABELS`
-stays unset (off) on the function, and the function refuses `ADMIN_LABELS=true` outside local work. Locally,
-`npm run dev:admin` turns it on with a fake carrier whose PDF says it is a test.
+Off by default (`ADMIN_LABELS` unset). The real adapter is Mondial Relay's SOAP web service
+(`WSI2_CreationEtiquette`, pickup-point deliveries). To turn labels on for an environment, set in its
+`<workspace>.tfvars`: `admin_labels = true`, `mondial_relay_enseigne`, `mondial_relay_marque`,
+`mondial_relay_sender_name`, `_address`, `_postal_code`, `_city` (and optionally `_country`, `_phone`), and in
+`<workspace>.secrets.env`: `TF_VAR_mondial_relay_private_key`. The function refuses `ADMIN_LABELS=true` outside
+local work unless the seven required Mondial Relay values are all there, and refuses a `BDTEST…` code in production.
+
+- **Staging** may use the public sandbox account (`BDTEST13`, brand `11`, key `PrivateK`), but the sandbox
+  account answered STAT 95 ("account not activated") to a label request on 2026-12-12: ask Mondial Relay to
+  activate label creation on it, or use the contract's own staging values.
+- **A label request that timed out** is not retried by the function: nothing is stored and the partner is told
+  to try again. Before trying again, look for the order number (PIC-000123, sent as the file number) in the
+  Mondial Relay account: a shipment may exist there without an order, and is cancelled there by hand.
+- Locally, without these values, `ADMIN_LABELS=true` still uses the fake carrier. With them in `.env.local` it
+  calls Mondial Relay: use the sandbox values only.
+- The sandbox test (one call, off by default, never in CI): `npm run test:sandbox`.
 
 ## Removing a partner
 

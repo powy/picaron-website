@@ -10,7 +10,12 @@ const request: LabelRequest = {
   reference: 'PIC-000042',
   weightGrams: 900,
   language: 'fr',
-  recipient: { name: 'Jean Dupont', email: 'jean@exemple.fr', phone: null },
+  recipient: {
+    name: 'Jean Dupont',
+    email: 'jean@exemple.fr',
+    phone: null,
+    address: { line: '2 rue de la Paix', postalCode: '75002', city: 'Paris', country: 'FR' },
+  },
   relay: { id: '012345', name: 'Tabac Test', address: '1 rue du Relais', postalCode: '75001', city: 'Paris' },
 };
 

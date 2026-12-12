@@ -124,6 +124,10 @@ communes, seul le tag AUD empêche un jeton de staging d'ouvrir la production.
 Tant qu'ils sont vides, la fonction répond 500 à tout. La seule valeur secrète
 est `TF_VAR_database_url`, la même que pour `api`.
 
+Étiquettes Mondial Relay (désactivées par défaut) : voir « Mondial Relay labels » dans
+[`docs/backoffice-deployment.md`](../../docs/backoffice-deployment.md). La clé privée
+(`TF_VAR_mondial_relay_private_key`) est un secret de la fonction `admin` seule.
+
 Avant le premier appel, appliquer le schéma à la base (`npm run db:setup`) :
 le back-office lit de nouvelles colonnes et la table `historique_commandes`.
 

@@ -78,12 +78,47 @@ test('BO-R26: any other value of ADMIN_LABELS is refused, not read as off', () =
   }
 });
 
-test('BO-Q1: outside local there is only the fake carrier, so labels cannot be turned on there', () => {
+const mondialRelay = {
+  MONDIAL_RELAY_ENSEIGNE: 'BDTEST13',
+  MONDIAL_RELAY_MARQUE: '11',
+  MONDIAL_RELAY_PRIVATE_KEY: 'PrivateK',
+  MONDIAL_RELAY_SENDER_NAME: 'Picaron',
+  MONDIAL_RELAY_SENDER_ADDRESS: '1 rue du Jeu',
+  MONDIAL_RELAY_SENDER_POSTAL_CODE: '75001',
+  MONDIAL_RELAY_SENDER_CITY: 'Paris',
+};
+
+test('BO-Q1: outside local, labels cannot be turned on without the Mondial Relay settings', () => {
   for (const appEnv of ['staging', 'production']) {
     assert.throws(
       () => loadAdminConfig({ ...deployed, APP_ENV: appEnv, ADMIN_LABELS: 'true' }),
       (error) => error instanceof ConfigError && /ADMIN_LABELS/.test(error.message),
       appEnv
     );
+    const config = loadAdminConfig({ ...deployed, ...mondialRelay, APP_ENV: appEnv, ADMIN_LABELS: 'true', MONDIAL_RELAY_ENSEIGNE: 'REALBRAND' });
+    assert.equal(config.labelsEnabled, true, appEnv);
+    assert.equal(config.mondialRelay?.enseigne, 'REALBRAND');
   }
+});
+
+test('BO-Q1: the Mondial Relay settings are all given or none, and the test brand never reaches production', () => {
+  assert.equal(loadAdminConfig(deployed).mondialRelay, null);
+  for (const key of Object.keys(mondialRelay)) {
+    const rest = Object.fromEntries(Object.entries(mondialRelay).filter(([name]) => name !== key));
+    assert.throws(() => loadAdminConfig({ ...deployed, ...rest }), (error) => error instanceof ConfigError && error.message.includes(key), key);
+  }
+  assert.doesNotThrow(() => loadAdminConfig({ ...deployed, ...mondialRelay }), 'staging may use the sandbox account');
+  assert.throws(
+    () => loadAdminConfig({ ...deployed, ...mondialRelay, APP_ENV: 'production' }),
+    (error) => error instanceof ConfigError && /BDTEST/.test(error.message)
+  );
+});
+
+test('BO-Q3: the sender address is a setting, the country defaults to FR, and the private key is kept as given', () => {
+  const config = loadAdminConfig({ ...deployed, ...mondialRelay, MONDIAL_RELAY_SENDER_PHONE: '0102030405' });
+  assert.deepEqual(config.mondialRelay?.sender, {
+    name: 'Picaron', address: '1 rue du Jeu', postalCode: '75001', city: 'Paris', country: 'FR', phone: '0102030405',
+  });
+  assert.equal(config.mondialRelay?.privateKey, 'PrivateK');
+  assert.throws(() => loadAdminConfig({ ...deployed, ...mondialRelay, MONDIAL_RELAY_SENDER_COUNTRY: 'France' }), /SENDER_COUNTRY/);
 });

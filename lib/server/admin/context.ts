@@ -6,6 +6,7 @@ import { createAccessKeys, verifyAccessToken } from './access-token';
 import { loadAdminConfig, type AdminConfig } from './config';
 import { createFakeLabelCarrier } from './fake-label-carrier';
 import type { LabelCarrier } from './label-carrier';
+import { createMondialRelayCarrier } from './mondial-relay-carrier';
 
 /** The partner's email, or null when the request carries no valid proof of identity. */
 export type Authenticate = (accessToken: string | undefined) => Promise<string | null>;
@@ -46,8 +47,13 @@ export function getAdminContext(): AdminContext {
     authenticate: createAuthenticate(config),
     sendEmail: config.customerMail ? createMailer(config.customerMail) : null,
     // FLAG-CLEANUP(admin-labels): remove the flag once labels are validated in production (BO-S5)
-    // The real adapter replaces the fake here once BO-Q1 is answered.
-    labelCarrier: config.labelsEnabled ? createFakeLabelCarrier() : null,
+    labelCarrier: createLabelCarrier(config),
   };
   return cached;
+}
+
+/** Mondial Relay when its settings are there; else the fake one (local only: config.ts refuses it elsewhere). */
+export function createLabelCarrier(config: AdminConfig): LabelCarrier | null {
+  if (!config.labelsEnabled) return null;
+  return config.mondialRelay ? createMondialRelayCarrier(config.mondialRelay) : createFakeLabelCarrier();
 }

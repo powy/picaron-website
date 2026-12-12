@@ -122,7 +122,7 @@ None blocks S1 to S4. Q1 blocks the real Mondial Relay adapter only (end of S5).
 
 | ID | Question | Default assumption | If wrong | Answer | Why |
 |---|---|---|---|---|---|
-| BO-Q1 | T1: Mondial Relay contract: brand code, API credentials, SOAP (`WSI2_CreationEtiquette`) or REST Connect, offers | None: the real adapter waits | The adapter is rewritten | | |
+| BO-Q1 | T1: Mondial Relay contract: brand code, API credentials, SOAP (`WSI2_CreationEtiquette`) or REST Connect, offers | None: the real adapter waits | The adapter is rewritten | In part (owner, 2026-12-12): try the older SOAP web service first (`WSI2_CreationEtiquette`: code enseigne, code marque, private key and its security hash), pickup-point deliveries only; the contract's own values are not known yet | Least change to try first; the contract is not signed or its values are not known |
 | BO-Q2 | T4: label format | A4 PDF | One setting to change | | |
 | BO-Q3 | T5: sender address on labels | One Picaron address, a setting of the admin function | A setting per partner to add | | |
 | BO-Q4 | T3: parcel weight | Typed by the partner for each label, no computed default | A default per product to add | | |
@@ -248,6 +248,35 @@ None blocks S1 to S4. Q1 blocks the real Mondial Relay adapter only (end of S5).
   GET) and its POST list gains `label`. Why: the relay and entry points carry JSON only. Alternative: an
   `application/pdf` response.
 
+- BO-D34 (by: me, 2026-12-12): BO-Q1 is answered in part: the real adapter is Mondial Relay's SOAP web service
+  `WSI2_CreationEtiquette`, for pickup-point deliveries only. Why: the owner's choice, to try the older service
+  first. Alternative: REST Connect (not built; the interface does not change).
+- BO-D35 (by: agent, from S6): the adapter (`mondial-relay-carrier.ts`) makes one SOAP call (MD5 security hash
+  of the fields in order, then the private key), then one GET of the PDF at the address the answer gives,
+  accepted only as https on Mondial Relay's hosts, at most 2 MB, starting with `%PDF-`. Both calls share a
+  15 second deadline, under the 20 seconds of BO-D31. A refusal (STAT other than 0), an unreadable answer
+  and an HTTP or network error are all failures (502 `label_failed`), logged by kind and STAT only. Fixed
+  values: collection mode CCC, delivery mode 24R, one parcel, relay in France, language FR unless the order's
+  is ES, NL, PT or DE. Texts are sent in capitals without accents. A phone the service would refuse is left out.
+  The order number is sent as the file number (NDossier). Why: the service's description; BO-R22.
+- BO-D36 (by: agent, from S6): a call that **times out is never retried** and nothing is stored (BO-D31). The
+  service has no idempotency key and no lookup, so a retry could make a second shipment; the shipment of the
+  timed-out call, if any, exists at Mondial Relay under the order number (NDossier) and is cancelled there by
+  hand (runbook). Alternative: look up before retrying (the service offers none we use). BO-R23 still holds
+  for what the function stores: at most one shipment per order.
+- BO-D37 (by: agent, from S6): `ADMIN_LABELS=true` is accepted outside local only with the seven required
+  settings: code enseigne, code marque, private key, and the sender's name, street, postal code and city
+  (BO-Q3: one sender address, settings of the admin function); all or none, and a `BDTEST…` code is refused
+  in production. The private key is the only secret (Terraform `sensitive`, `secret_environment_variables`).
+  The code marque is required as asked but `WSI2_CreationEtiquette` has no field for it. Locally without the
+  settings the fake carrier stays. Why: a fake label must never reach a real parcel, and half a setup must
+  not silently fall back to the fake.
+- BO-D38 (by: agent, from S6): the sandbox account `BDTEST13` answers STAT 95 to a label request (calls of
+  2026-12-12: the request as described, three collection modes, another relay, no phone or email; a wrong
+  private key gets the same STAT, so the check of the account comes before the check of the hash). The
+  success path is therefore tested against an answer written after the service's description, not recorded,
+  and the sandbox test is red until Mondial Relay activates the account (see the report).
+
 ## Rejected alternatives
 
 - Local tool with direct database access (5.1): rejected because it puts a key to all customer data on
@@ -270,7 +299,8 @@ production: pending.
 | BO-S2 | Back-office screens: list and detail, read-only; the relay; the deployment runbook | BO-R1, R4, R6 to R13 (screens) | Usable alone: a separate build, absent from the public site | | [report](../reports/2026-12-11-1652Z_bo-s2-screens.md) | in review |
 | BO-S3 | Mark shipped, cancel, correct tracking, history, shipped email and its resend | BO-R14 to R20 | Usable alone | | [report](../reports/2026-12-11-1712Z_bo-s3-actions.md) | in review |
 | BO-S4 | CSV export | BO-R21 | Usable alone | | [report](../reports/2026-12-11-1721Z_bo-s4-csv-export.md) | in review |
-| BO-S5 | Mondial Relay label: the carrier interface, a fake adapter, the screens, storage and reprint; the real adapter once BO-Q1 is answered | BO-R22 to R26 | Behind `ADMIN_LABELS`, off | | [report](../reports/2026-12-11-1737Z_bo-s5-labels.md) | in review (fake adapter only; real adapter blocked on BO-Q1) |
+| BO-S5 | Mondial Relay label: the carrier interface, a fake adapter, the screens, storage and reprint; the real adapter once BO-Q1 is answered | BO-R22 to R26 | Behind `ADMIN_LABELS`, off | | [report](../reports/2026-12-11-1737Z_bo-s5-labels.md) | in review (fake adapter only; the real adapter is BO-S6) |
+| BO-S6 | The real Mondial Relay adapter, SOAP `WSI2_CreationEtiquette`, next to the fake one; the settings and their Terraform | BO-R22, R23, R26 | Behind `ADMIN_LABELS`, off | | [report](../reports/2026-12-12-0200Z_bo-s6-mr-soap-adapter.md) | blocked: the sandbox account refuses label creation (STAT 95) |
 
 ### Slicing rationale
 

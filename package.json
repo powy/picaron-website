@@ -20,6 +20,7 @@
     "db:local:reset": "docker compose -f infra/local/docker-compose.yml down -v && docker compose -f infra/local/docker-compose.yml up -d --wait && npm run db:setup",
     "test": "node --import tsx --test \"lib/**/*.unit.test.ts\" \"scripts/db/*.unit.test.mjs\"",
     "test:integration": "node --env-file-if-exists=.env.local --import tsx --test --test-concurrency=1 \"lib/**/*.integration.test.ts\" \"scripts/db/*.integration.test.mjs\"",
+    "test:sandbox": "MONDIAL_RELAY_SANDBOX=1 node --import tsx --test lib/server/admin/mondial-relay.sandbox.test.ts",
     "test:e2e": "playwright test",
     "build:functions": "node scripts/build-functions.mjs",
     "tf": "node scripts/terraform.mjs",

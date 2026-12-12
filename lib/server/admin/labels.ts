@@ -33,6 +33,10 @@ interface LabelOrderRow {
   langue: string;
   numero_expedition: string | null;
   adresse_nom: string;
+  adresse_ligne1: string;
+  adresse_code_postal: string;
+  adresse_ville: string;
+  adresse_pays: string;
   email_client: string;
   telephone_client: string | null;
   point_relais_id: string | null;
@@ -77,7 +81,8 @@ async function createLabelLocked(
   onShipment: (shipmentNumber: string) => void
 ): Promise<LabelResult> {
   const found = await client.query<LabelOrderRow>(
-    `SELECT statut, mode_livraison, langue, numero_expedition, adresse_nom, email_client, telephone_client,
+    `SELECT statut, mode_livraison, langue, numero_expedition, adresse_nom, adresse_ligne1, adresse_code_postal,
+            adresse_ville, adresse_pays, email_client, telephone_client,
             point_relais_id, point_relais_nom, point_relais_adresse, point_relais_code_postal, point_relais_ville
      FROM commandes WHERE id = $1 FOR UPDATE`,
     [orderId]
@@ -93,7 +98,17 @@ async function createLabelLocked(
     reference: formatOrderReference(orderId),
     weightGrams,
     language: order.langue,
-    recipient: { name: order.adresse_nom, email: order.email_client, phone: order.telephone_client },
+    recipient: {
+      name: order.adresse_nom,
+      email: order.email_client,
+      phone: order.telephone_client,
+      address: {
+        line: order.adresse_ligne1,
+        postalCode: order.adresse_code_postal,
+        city: order.adresse_ville,
+        country: order.adresse_pays,
+      },
+    },
     relay: {
       id: order.point_relais_id,
       name: order.point_relais_nom ?? '',

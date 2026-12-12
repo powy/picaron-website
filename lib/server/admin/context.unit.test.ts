@@ -4,7 +4,8 @@ import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Db } from '../db';
 import { loadAdminConfig } from './config';
-import { createAuthenticate } from './context';
+import { createAuthenticate, createLabelCarrier } from './context';
+import type { LabelRequest } from './label-carrier';
 import { routeAdmin } from './router';
 import { KEY_ID, NOW, publicKey, signToken } from './test-tokens';
 
@@ -25,6 +26,14 @@ function wired({ down = false } = {}) {
   }) as typeof globalThis.fetch;
   return { authenticate: createAuthenticate(config, { fetch, now: () => NOW }), urls };
 }
+
+const labelRequest: LabelRequest = {
+  reference: 'PIC-000001',
+  weightGrams: 500,
+  language: 'fr',
+  recipient: { name: 'A B', email: 'a@b.fr', phone: null, address: { line: '1 rue A', postalCode: '75001', city: 'Paris', country: 'FR' } },
+  relay: { id: '012345', name: 'R', address: 'A', postalCode: '75001', city: 'Paris' },
+};
 
 const untouchableDb = { query: () => assert.fail('the database must not be read') } as unknown as Db;
 
@@ -63,4 +72,26 @@ test('BO-R3: when the Access keys cannot be fetched, nothing gets through', asyn
   } finally {
     consoleError.mock.restore();
   }
+});
+
+test('BO-R26: no carrier when labels are off, the fake one locally without settings, Mondial Relay with them', async () => {
+  const local = { APP_ENV: 'local', DATABASE_URL: 'postgres://u@localhost/d', ADMIN_AUTH: 'mock' };
+  assert.equal(createLabelCarrier(loadAdminConfig(local)), null);
+  const fake = createLabelCarrier(loadAdminConfig({ ...local, ADMIN_LABELS: 'true' }));
+  assert.ok((await fake?.createLabel(labelRequest))?.shipmentNumber.startsWith('FAKE'));
+  const settings = {
+    ...local,
+    ADMIN_LABELS: 'true',
+    MONDIAL_RELAY_ENSEIGNE: 'BDTEST13',
+    MONDIAL_RELAY_MARQUE: '11',
+    MONDIAL_RELAY_PRIVATE_KEY: 'PrivateK',
+    MONDIAL_RELAY_SENDER_NAME: 'Picaron',
+    MONDIAL_RELAY_SENDER_ADDRESS: '1 rue du Jeu',
+    MONDIAL_RELAY_SENDER_POSTAL_CODE: '75001',
+    MONDIAL_RELAY_SENDER_CITY: 'Paris',
+  };
+  const real = createLabelCarrier(loadAdminConfig(settings));
+  assert.equal(real?.carrier, 'mondial_relay');
+  // The real one asks Mondial Relay (not called here: the relay number is refused before any call).
+  await assert.rejects(real!.createLabel({ ...labelRequest, relay: { ...labelRequest.relay, id: 'x' } }), /refused/);
 });

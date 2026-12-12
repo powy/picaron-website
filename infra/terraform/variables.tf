@@ -116,10 +116,71 @@ variable "admin_allowed_origin" {
   default     = ""
 }
 
+variable "admin_labels" {
+  description = "Turns on the Mondial Relay labels of the back-office (ADMIN_LABELS). Needs every mondial_relay_* value."
+  type        = bool
+  default     = false
+}
+
+variable "mondial_relay_enseigne" {
+  description = "Mondial Relay code enseigne (BDTEST13 for the public sandbox; never BDTEST in production)."
+  type        = string
+  default     = ""
+}
+
+variable "mondial_relay_marque" {
+  description = "Mondial Relay code marque."
+  type        = string
+  default     = ""
+}
+
+variable "mondial_relay_sender_name" {
+  description = "Sender name printed on the labels (BO-Q3)."
+  type        = string
+  default     = ""
+}
+
+variable "mondial_relay_sender_address" {
+  description = "Sender street address printed on the labels."
+  type        = string
+  default     = ""
+}
+
+variable "mondial_relay_sender_postal_code" {
+  description = "Sender postal code."
+  type        = string
+  default     = ""
+}
+
+variable "mondial_relay_sender_city" {
+  description = "Sender city."
+  type        = string
+  default     = ""
+}
+
+variable "mondial_relay_sender_country" {
+  description = "Sender country, 2 letters (FR when empty)."
+  type        = string
+  default     = ""
+}
+
+variable "mondial_relay_sender_phone" {
+  description = "Sender phone (optional)."
+  type        = string
+  default     = ""
+}
+
 # --- Secrets (TF_VAR_database_url, TF_VAR_stripe_secret_key, ...) -----------
 
 variable "database_url" {
   description = "postgres://<iam-app-id>:<api-key>@<endpoint>/<db>?sslmode=require — IAM key created by hand, see README."
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
+variable "mondial_relay_private_key" {
+  description = "Mondial Relay private key (TF_VAR_mondial_relay_private_key). Secret of the admin function only."
   type        = string
   sensitive   = true
   default     = ""
