@@ -346,7 +346,7 @@ test('BO-R22: the lists and details never read the label file', async () => {
 
 test("the shop's own read of an order names its columns and never loads the label file", async () => {
   const id = await seed();
-  await api(labelsOn, spyCarrier().carrier).create(id);
+  assert.equal((await api(labelsOn, spyCarrier().carrier).create(id)).status, 200);
   const { rows } = await pool.query<{ public_id: string }>('SELECT public_id FROM commandes WHERE id = $1', [id]);
   const order = await findOrderByPublicId(pool, rows[0].public_id);
   assert.ok(order);

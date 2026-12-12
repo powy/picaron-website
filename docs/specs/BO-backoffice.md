@@ -224,7 +224,8 @@ None blocks S1 to S4. Q1 blocks the real Mondial Relay adapter only (end of S5).
   `SELECT *`, so that no list, export or detail reads a PDF. Why: BO-R24 (reprint without the carrier; a
   carrier's link may expire). Alternatives: the carrier's link; a table of its own (a schema addition
   beyond the contract). Known limit: the shop's own `SELECT *` of an order (payment path, untouched) reads
-  the file of an order that has one.
+  the file of an order that has one. Since BO-D34 only `findOrderByPublicId` names its columns; the payment
+  webhook's two other reads (`SELECT *` for the failure notice, `RETURNING *` for the confirmation claim) still do.
 - BO-D31 (by: agent, from S5; confirmed by: me, 2026-12-12): one shipment per order (BO-R23) by locking the order's row (`FOR UPDATE`)
   while the carrier is called, 20 seconds at most. A second request waits, then returns the existing label
   whatever the weight it asked or the order's status by then. If the carrier fails or times out, nothing is
@@ -254,6 +255,10 @@ None blocks S1 to S4. Q1 blocks the real Mondial Relay adapter only (end of S5).
   mail server answering late fails the send instead of hanging it (the shop's emails otherwise behave as
   before); the shop's own read of an order (`findOrderByPublicId`) names its columns, so it never loads a
   label's PDF. That last one is the only change to the payment path, approved.
+  Known limits: the timeouts bound each step (the socket after 20 s of silence), not the whole send, so a
+  server that answers very slowly can still outlast the function's 30 s, as BO-D25 says; and a server that
+  accepts a message but answers late can now lead to a second confirmation email, where the old 10-minute
+  default most likely lost it. The payment webhook's two other full reads of an order are left as they are.
 
 ## Rejected alternatives
 
@@ -295,7 +300,7 @@ Each slice builds on the previous one's branch until it is merged.
   - `commandes`: `numero_suivi VARCHAR(50)`, `date_expedition TIMESTAMPTZ`,
     `email_expedition_envoye_le TIMESTAMPTZ`; indexes on `statut` and `date_creation`.
   - `historique_commandes`: `id`, `commande_id` (references `commandes`), `associe_email`, `action`,
-    `details JSONB`, `date_creation`.
+    `details JSONB`, `date_creation`.  S1 follow-up (BO-D34): an index on `commande_id`.
   - S5 adds to `commandes`: `transporteur`, `numero_expedition` (unique), `poids_grammes`, the label, and
     `etiquette_creee_le`. Whether the label is stored as bytes or as Mondial Relay's link is decided in
     S5, with BO-Q1.

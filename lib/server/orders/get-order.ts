@@ -59,7 +59,13 @@ export const ORDER_ROW_COLUMNS = [
   'point_relais_nom', 'point_relais_adresse', 'point_relais_code_postal', 'point_relais_ville',
   'livraison_nom', 'livraison_ligne1', 'livraison_ligne2', 'livraison_code_postal', 'livraison_ville',
   'stripe_payment_intent_id', 'email_confirmation_envoye_le',
-] as const;
+] as const satisfies readonly (keyof OrderRow)[];
+
+// Compile-time check: a field added to `OrderRow` but missing from the list is an error here.
+const _everyFieldIsSelected: Exclude<keyof OrderRow, (typeof ORDER_ROW_COLUMNS)[number]> extends never
+  ? true
+  : never = true;
+void _everyFieldIsSelected;
 
 export async function findOrderByPublicId(db: Queryable, publicId: string): Promise<OrderRow | null> {
   if (!isPublicId(publicId)) return null;
