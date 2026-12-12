@@ -329,6 +329,29 @@ test('BO-R23: a Mondial Relay call that times out stores nothing, is logged with
   assert.doesNotMatch(logged.join('\n'), /exemple\.fr/);
 });
 
+test('BO-R23: a shipment made but its label not fetched is its own answer, nothing is stored, and the number is logged', async () => {
+  const id = await seed();
+  const failing: LabelCarrier = {
+    carrier: 'mondial_relay',
+    async createLabel() {
+      throw Object.assign(new Error('boom exemple.fr'), { name: 'MondialRelayError', kind: 'unreachable', code: '404', shipmentNumber: '31000042' });
+    },
+  };
+  const logged: string[] = [];
+  const consoleError = mock.method(console, 'error', (...args: unknown[]) => logged.push(args.map(String).join(' ')));
+  let failed;
+  try {
+    failed = await api(labelsOn, failing).create(id);
+  } finally {
+    consoleError.mock.restore();
+  }
+  assert.equal(failed.status, 502);
+  assert.equal(failed.code, 'label_not_fetched');
+  assert.equal((await stored(id)).numero_expedition, null);
+  assert.match(logged.join('\n'), /shipment 31000042 was created but its label could not be fetched/);
+  assert.doesNotMatch(logged.join('\n'), /exemple\.fr|the carrier made no label/);
+});
+
 test('BO-R26: with ADMIN_LABELS off nothing is created or read, and the detail shows no label', async () => {
   const id = await seed();
   const spy = spyCarrier();

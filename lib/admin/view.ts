@@ -165,6 +165,9 @@ export function actionProblem(status: number, code?: string): string {
   if (code === 'label_not_available') {
     return "Cette commande ne peut pas avoir d'étiquette : elle n'est plus à expédier, ou n'est pas livrée en point relais.";
   }
+  if (code === 'label_not_fetched') {
+    return "Mondial Relay a créé l'envoi, mais l'étiquette n'a pas pu être récupérée. Ne recommencez pas : vérifiez d'abord l'envoi sur le site de Mondial Relay (numéro de commande), puis prévenez l'équipe technique.";
+  }
   if (code === 'label_failed') return "Mondial Relay n'a pas créé l'étiquette. Aucune étiquette n'a été enregistrée : réessayez dans un moment.";
   if (status === 401 || status === 403) return 'Accès refusé. Rechargez la page pour vous reconnecter.';
   return "L'action n'a peut-être pas été faite. Vérifiez la commande avant de recommencer.";

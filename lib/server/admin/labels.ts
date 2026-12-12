@@ -13,7 +13,7 @@ import { withTransaction, type Db, type Queryable } from '../db';
 import type { CreatedLabel, LabelCarrier } from './label-carrier';
 import { withTimeout } from './with-timeout';
 
-export type LabelResult = 'done' | 'order_not_found' | 'label_not_available' | 'label_failed';
+export type LabelResult = 'done' | 'order_not_found' | 'label_not_available' | 'label_failed' | 'label_not_fetched';
 
 export interface LabelDeps {
   pool: Db;
@@ -49,7 +49,9 @@ interface LabelOrderRow {
 /**
  * Creates the order's label, or finds the one it has (BO-R23: whatever its
  * status by then, and whatever the weight asked this time). 'done' means the
- * order has a label, new or not. 'label_failed': the carrier made none, or
+ * order has a label, new or not. 'label_not_fetched': the shipment exists at the
+ * carrier but its file could not be fetched; nothing was stored and the partner
+ * must not try again (BO-D36). 'label_failed': the carrier made none, or
  * another request for this order was still running; nothing was stored. Throws
  * when storing fails after the carrier made a shipment (its number is logged).
  */
@@ -133,11 +135,13 @@ async function createLabelLocked(
       kind?: string;
       shipmentNumber?: string;
     };
-    console.error(`[admin] order ${orderId}: the carrier made no label: ${name ?? 'unknown'} ${kind ?? ''} ${code ?? ''}`);
+    const why = `${name ?? 'unknown'} ${kind ?? ''} ${code ?? ''}`;
     // BO-D36: the shipment exists at the carrier, so a retry would make a second one.
     if (shipmentNumber) {
-      console.error(`[admin] order ${orderId}: shipment ${shipmentNumber} was created but its label could not be fetched: check it at Mondial Relay before trying again`);
+      console.error(`[admin] order ${orderId}: shipment ${shipmentNumber} was created but its label could not be fetched (${why}): check it at Mondial Relay before trying again`);
+      return 'label_not_fetched';
     }
+    console.error(`[admin] order ${orderId}: the carrier made no label: ${why}`);
     return 'label_failed';
   }
 

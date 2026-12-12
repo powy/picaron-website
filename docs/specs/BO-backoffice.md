@@ -266,7 +266,8 @@ None blocks S1 to S4. Q1 blocks the real Mondial Relay adapter only (end of S5).
   for what the function stores: at most one shipment per order. The same holds for any failure **after**
   the shipment was made (the label's download fails, is not a PDF, or runs out of time): the error carries the
   shipment's number, the function logs it ("created but its label could not be fetched") and stores nothing;
-  the partner checks Mondial Relay before trying again (runbook). Found by the review of S6 (F1).
+  the answer is a distinct 502 `label_not_fetched` and the screen tells the partner not to try again, but to check
+  Mondial Relay (runbook). Found by the review of S6 (F1); the API code is an addition to the contract.
 - BO-D37 (by: agent, from S6): `ADMIN_LABELS=true` is accepted outside local only with the seven required
   settings: code enseigne, code marque, private key, and the sender's name, street, postal code and city
   (BO-Q3: one sender address, settings of the admin function); all or none, and a `BDTEST…` code is refused

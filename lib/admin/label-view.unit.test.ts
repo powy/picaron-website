@@ -46,3 +46,7 @@ test('BO-R22: a refused or failed label has its own message, not the generic one
 test('BO-R24: the label file is named after the order', () => {
   assert.equal(labelFileName('PIC-000042'), 'etiquette-PIC-000042.pdf');
 });
+
+test('BO-R23: the screen tells the partner not to try again when the shipment exists', () => {
+  assert.match(actionProblem(502, 'label_not_fetched'), /Ne recommencez pas/);
+});
