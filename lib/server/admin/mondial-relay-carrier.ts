@@ -12,7 +12,9 @@
 // the caller stores nothing and the partner may try again; if Mondial Relay had
 // made the shipment, it exists without an order, and it is found on Mondial
 // Relay's site by the order number sent as the file number (NDossier). See
-// BO-D34 in the spec.
+// BO-D36 in the spec. A failure after the shipment was made (the label's
+// download) carries the shipment's number, `shipmentNumber`, so the caller can say
+// that the shipment exists and must be checked before another is made.
 
 import { createHash } from 'node:crypto';
 import { parseTrackingNumber } from '../../admin/tracking-number';
@@ -79,7 +81,7 @@ function language(code: string): string {
 /** The relay's number is 6 digits (BO-R22 is for pickup points only). */
 function relayNumber(id: string): string {
   const digits = id.trim();
-  if (!/^\d{1,6}$/.test(digits)) throw new MondialRelayError('refused', 'relay');
+  if (!/^\d{1,6}$/.test(digits)) throw new MondialRelayError('malformed', '');
   return digits.padStart(6, '0');
 }
 
@@ -237,9 +239,15 @@ export function createMondialRelayCarrier(config: MondialRelayConfig, deps: Mond
         })
       );
       const { shipmentNumber, labelUrl } = parseAnswer(await answer.text());
-      const labelAddress = resolveLabelUrl(labelUrl);
-      const file = await call(() => doFetch(labelAddress, { signal, redirect: 'error' }));
-      return { shipmentNumber, pdf: await readPdf(file) };
+      // The shipment exists from here on: whatever fails next tells which one.
+      try {
+        const labelAddress = resolveLabelUrl(labelUrl);
+        const file = await call(() => doFetch(labelAddress, { signal, redirect: 'error' }));
+        return { shipmentNumber, pdf: await readPdf(file) };
+      } catch (caught) {
+        if (caught !== null && typeof caught === 'object') (caught as { shipmentNumber?: string }).shipmentNumber = shipmentNumber;
+        throw caught;
+      }
     },
   };
 }

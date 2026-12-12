@@ -161,6 +161,9 @@ local work unless the seven required Mondial Relay values are all there, and ref
 - **A label request that timed out** is not retried by the function: nothing is stored and the partner is told
   to try again. Before trying again, look for the order number (PIC-000123, sent as the file number) in the
   Mondial Relay account: a shipment may exist there without an order, and is cancelled there by hand.
+- **A label that failed after the shipment was made** (the PDF could not be fetched): the log says `shipment N was
+  created but its label could not be fetched`. The screen still says to try again: do not, before looking at
+  Mondial Relay for that shipment (or the order number) and cancelling it there, or a second shipment is made.
 - Locally, without these values, `ADMIN_LABELS=true` still uses the fake carrier. With them in `.env.local` it
   calls Mondial Relay: use the sandbox values only.
 - The sandbox test (one call, off by default, never in CI): `npm run test:sandbox`.

@@ -108,5 +108,5 @@ test('BO-R26: no carrier when labels are off, the fake one locally without setti
   const real = createLabelCarrier(loadAdminConfig(settings));
   assert.equal(real?.carrier, 'mondial_relay');
   // The real one asks Mondial Relay (not called here: the relay number is refused before any call).
-  await assert.rejects(real!.createLabel({ ...labelRequest, relay: { ...labelRequest.relay, id: 'x' } }), /refused/);
+  await assert.rejects(real!.createLabel({ ...labelRequest, relay: { ...labelRequest.relay, id: 'x' } }), /malformed/);
 });

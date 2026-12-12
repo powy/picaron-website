@@ -127,8 +127,17 @@ async function createLabelLocked(
       () => {}
     );
     // Never the message: a carrier's answer may quote the customer's address.
-    const { name, code } = (caught ?? {}) as { name?: string; code?: string };
-    console.error(`[admin] order ${orderId}: the carrier made no label: ${name ?? 'unknown'} ${code ?? ''}`);
+    const { name, code, kind, shipmentNumber } = (caught ?? {}) as {
+      name?: string;
+      code?: string;
+      kind?: string;
+      shipmentNumber?: string;
+    };
+    console.error(`[admin] order ${orderId}: the carrier made no label: ${name ?? 'unknown'} ${kind ?? ''} ${code ?? ''}`);
+    // BO-D36: the shipment exists at the carrier, so a retry would make a second one.
+    if (shipmentNumber) {
+      console.error(`[admin] order ${orderId}: shipment ${shipmentNumber} was created but its label could not be fetched: check it at Mondial Relay before trying again`);
+    }
     return 'label_failed';
   }
 

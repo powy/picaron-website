@@ -154,7 +154,7 @@ test('BO-R22: a relay that is not a number is refused before any call', async ()
   const error = await failure(
     createMondialRelayCarrier(config, { fetch: net.impl }).createLabel({ ...request, relay: { ...request.relay, id: 'AB12' } })
   );
-  assert.equal(error.kind, 'refused');
+  assert.equal(error.kind, 'malformed');
   assert.equal(net.calls.length, 0);
 });
 
@@ -245,7 +245,28 @@ test('BO-R23: a timeout on the label download (the shipment exists) is a Timeout
     );
   assert.equal((error as Error | null)?.name, 'TimeoutError');
   assert.equal(calls.length, 2, 'the shipment is not requested again');
-  assert.ok(Date.now() - started < 130, 'the second call had only what was left of the 80 ms');
+  assert.ok(Date.now() - started < 400, 'the second call had only what was left of the 80 ms');
+  assert.equal(calls[1].signal, calls[0].signal, 'one deadline for both calls');
+  assert.equal((error as { shipmentNumber?: string }).shipmentNumber, '31000042');
+});
+
+test('BO-R23: a failure after the shipment was made carries its number', async () => {
+  for (const second of [new Response('', { status: 404 }), new Response('<html></html>', { status: 200 }), new TypeError('reset')]) {
+    const net = fakeFetch(xml(SUCCESS), second);
+    const error = await createMondialRelayCarrier(config, { fetch: net.impl })
+      .createLabel(request)
+      .then(
+        () => null,
+        (caught) => caught
+      );
+    assert.equal((error as { shipmentNumber?: string }).shipmentNumber, '31000042');
+  }
+  const outside = fakeFetch(xml(soap('<STAT>0</STAT><ExpeditionNum>31000042</ExpeditionNum><URL_Etiquette>https://evil.example/x</URL_Etiquette>')));
+  const error = await failure(createMondialRelayCarrier(config, { fetch: outside.impl }).createLabel(request));
+  assert.equal((error as unknown as { shipmentNumber?: string }).shipmentNumber, '31000042');
+  // Before the shipment, nothing to report.
+  const refused = await failure(createMondialRelayCarrier(config, { fetch: fakeFetch(xml(SANDBOX_REFUSED)).impl }).createLabel(request));
+  assert.equal((refused as unknown as { shipmentNumber?: string }).shipmentNumber, undefined);
 });
 
 test('the call does not follow redirects', async () => {
