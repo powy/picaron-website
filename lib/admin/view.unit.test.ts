@@ -81,7 +81,7 @@ test('BO-R6: products are listed with their quantities', () => {
       { productId: 'boucaniers', quantity: 1 },
       { productId: 'armand', quantity: 2 },
     ]),
-    '1 × Boucaniers, 2 × Nouvelle illustrée'
+    '1 × Boucaniers, 2 × Armand ou Les Rêveurs du Nouveau Monde'
   );
   assert.equal(describeItems([{ productId: 'old-thing' as 'armand', quantity: 1 }]), '1 × old-thing');
 });

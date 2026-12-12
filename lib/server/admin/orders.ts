@@ -168,7 +168,6 @@ function toDetail(
 ): AdminOrderDetail {
   return {
     id: row.id,
-    publicId: row.public_id,
     reference: formatOrderReference(row.id),
     status: row.statut,
     language: row.langue,

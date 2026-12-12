@@ -37,7 +37,7 @@ test('BO-R21: an order gives every column, in French, separated by ;', () => {
     ordersToCsv([ORDER]),
     `${BOM}${HEADER}\r\n` +
       'PIC-000012;01/12/2026 00:30;Expédiée;Chloé Dupont;chloe@exemple.fr;' +
-      '1 × Boucaniers, 2 × Nouvelle illustrée;76,99;7,00;Mondial Relay;TRK123;02/12/2026 09:00\r\n'
+      '1 × Boucaniers, 2 × Armand ou Les Rêveurs du Nouveau Monde;76,99;7,00;Mondial Relay;TRK123;02/12/2026 09:00\r\n'
   );
 });
 

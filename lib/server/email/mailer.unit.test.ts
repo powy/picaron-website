@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadConfig } from '../config';
-import { createMailer, EMAILJS_FIXME_TAG, toEmailJsParams } from './mailer';
+import { createMailer, EMAILJS_FIXME_TAG, smtpTransportOptions, toEmailJsParams } from './mailer';
 
 // FIXME(email): tests of the temporary EmailJS transport. Delete with it.
 
@@ -52,4 +52,12 @@ test('an EmailJS error makes sending fail, so the webhook retries', async (t) =>
   t.mock.method(globalThis, 'fetch', async () => new Response('non-browser disabled', { status: 403 }));
   t.mock.method(console, 'warn', () => {});
   await assert.rejects(createMailer(loadConfig(env))(message), /EmailJS 403/);
+});
+
+test('the SMTP transport gives up on a mail server that answers late', () => {
+  const options = smtpTransportOptions({ host: 'smtp.exemple.fr', port: 587, secure: false, user: null, pass: null });
+  assert.equal(options.host, 'smtp.exemple.fr');
+  for (const key of ['connectionTimeout', 'greetingTimeout', 'socketTimeout', 'dnsTimeout'] as const) {
+    assert.ok(options[key] > 0 && options[key] <= 30_000, `${key} is bounded`);
+  }
 });

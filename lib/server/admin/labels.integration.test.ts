@@ -10,6 +10,7 @@ import path from 'node:path';
 import type { AdminLabelFile, AdminOrderDetail } from '../../admin/order';
 import { getPool } from '../db';
 import { createOrder } from '../orders/create-order';
+import { findOrderByPublicId, ORDER_ROW_COLUMNS } from '../orders/get-order';
 import { ADDRESS, RELAY } from '../test-fixtures';
 import { ADMIN_ORDER_COLUMNS } from './columns';
 import { loadAdminConfig } from './config';
@@ -341,4 +342,21 @@ test('BO-R22: the lists and details never read the label file', async () => {
   );
   const all = rows.map((row) => row.column_name).filter((name) => name !== 'etiquette');
   assert.deepEqual([...ADMIN_ORDER_COLUMNS].sort(), all.sort());
+});
+
+test("the shop's own read of an order names its columns and never loads the label file", async () => {
+  const id = await seed();
+  assert.equal((await api(labelsOn, spyCarrier().carrier).create(id)).status, 200);
+  const { rows } = await pool.query<{ public_id: string }>('SELECT public_id FROM commandes WHERE id = $1', [id]);
+  const order = await findOrderByPublicId(pool, rows[0].public_id);
+  assert.ok(order);
+  assert.equal('etiquette' in order, false);
+  assert.deepEqual(Object.keys(order).sort(), [...ORDER_ROW_COLUMNS].sort());
+});
+
+test('the history of an order is indexed by its order', async () => {
+  const { rows } = await pool.query<{ indexdef: string }>(
+    `SELECT indexdef FROM pg_indexes WHERE tablename = 'historique_commandes' AND schemaname = current_schema()`
+  );
+  assert.ok(rows.some((row) => /\(commande_id\)/.test(row.indexdef)), 'an index on (commande_id)');
 });

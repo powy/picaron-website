@@ -160,72 +160,73 @@ None blocks S1 to S4. Q1 blocks the real Mondial Relay adapter only (end of S5).
   printed before the parcel is dropped off, and the email should say the parcel has left only when it has.
 - BO-D11 (by: agent): cancelling is allowed from `paid` only. Why: `pending` and `failed` orders are
   abandoned carts and need no action; a shipped order is not cancelled, it is refunded in Stripe.
-- BO-D12 (by: agent, from S1): "to ship" is a filter of its own (the default: paid, oldest first), apart
+- BO-D12 (by: agent, from S1; confirmed by: me, 2026-12-12): "to ship" is a filter of its own (the default: paid, oldest first), apart
   from the status `paid` (newest first). Status counts follow the delivery, period and search filters, not
   the status one. Why: they say what choosing a status would show. Alternative: counts over all orders.
-- BO-D13 (by: agent, from S1): the period filter counts days in French time, both ends included. Why: the
+- BO-D13 (by: agent, from S1; confirmed by: me, 2026-12-12): the period filter counts days in French time, both ends included. Why: the
   partners are in France. Alternative: UTC days.
-- BO-D14 (by: agent, from S1): besides the Access token, the admin API refuses (403) a request whose
+- BO-D14 (by: agent, from S1; confirmed by: me, 2026-12-12): besides the Access token, the admin API refuses (403) a request whose
   `Origin` is not the allowed origin, which is required outside local; it sends no CORS header. A token
   without an email is refused. Why: the browser only reaches the API through the relay (BO-R4), and the
   email is the partner's identity (BO-R3). Alternative: CORS headers as on the public API.
-- BO-D15 (by: agent, from S1): deleting an order does not delete its history (no cascade). Why: BO-R17.
-- BO-D16 (by: agent, from S2): a new search typed while on "to ship" looks in all orders; a status the
+- BO-D15 (by: agent, from S1; confirmed by: me, 2026-12-12): deleting an order does not delete its history (no cascade). Why: BO-R17.
+- BO-D16 (by: agent, from S2; confirmed by: me, 2026-12-12): a new search typed while on "to ship" looks in all orders; a status the
   partner chose is kept. Why: otherwise a shipped order is never found by name or tracking number.
   Alternative: search within the current status.
-- BO-D17 (by: agent, from S2): the relay forwards reads (GET) only, with the Access token and `Origin`
+- BO-D17 (by: agent, from S2; confirmed by: me, 2026-12-12): the relay forwards reads (GET) only, with the Access token and `Origin`
   headers and nothing else, to an https address (plain http on the local machine). S3 opens the methods its
   actions need. Why: the least that can leak or be misused. Alternative: forward everything.
-- BO-D18 (by: agent, from S2): the back-office's Cloudflare Pages project has `admin/` as its root
+- BO-D18 (by: agent, from S2; confirmed by: me, 2026-12-12): the back-office's Cloudflare Pages project has `admin/` as its root
   directory, and the relay lives in `admin/functions/`. Why: the public site's project never sees it
   (BO-R1). Alternative: one `functions/` folder at the root of the repo, which holds Scaleway's code.
-- BO-D19 (by: agent, from S2): the history actions are stored as `shipped`, `cancelled`,
+- BO-D19 (by: agent, from S2; confirmed by: me, 2026-12-12): the history actions are stored as `shipped`, `cancelled`,
   `tracking_corrected`, `label_created` and `shipping_email_resent`. Why: the screens name them in French,
   and S3 and S5 write them. Alternative: French codes.
-- BO-D20 (by: agent, from S3): shipping and cancelling apply to a `paid` order only; a tracking correction
+- BO-D20 (by: agent, from S3; confirmed by: me, 2026-12-12): shipping and cancelling apply to a `paid` order only; a tracking correction
   names the number it replaces and is refused (409) if the order has another one by then; the email can be
   sent again only while it has not gone out. Why: BO-R18 without a new column. Alternative: a version number
   on the order.
-- BO-D21 (by: agent, from S3): an action is refused unless it carries the allowed `Origin` (403) and a JSON
+- BO-D21 (by: agent, from S3; confirmed by: me, 2026-12-12): an action is refused unless it carries the allowed `Origin` (403) and a JSON
   content type (415), and the relay forwards a POST to the four action addresses only. Why: another site
   must not act with a partner's session. Alternative: a CSRF token.
-- BO-D22 (by: agent, from S3): while the email transport is `emailjs`, or no SMTP server is set, no shipped
+- BO-D22 (by: agent, from S3; confirmed by: me, 2026-12-12): while the email transport is `emailjs`, or no SMTP server is set, no shipped
   email is sent and the order shows it as not sent, to be sent again later. Why: the routing rules send
   customers nothing through EmailJS (BO-R19). Alternative: send the team a copy to forward by hand.
-- BO-D23 (by: agent, from S3): the tracking links are Mondial Relay's tracking page with the number and the
+- BO-D23 (by: agent, from S3; confirmed by: me, 2026-12-12): the tracking links are Mondial Relay's tracking page with the number and the
   customer's postal code, and La Poste's with the number. Not tried with a real parcel. Alternative: the
   carriers' home pages, the customer typing the number.
-- BO-D24 (by: agent, from S3): a tracking number is letters, digits, spaces and hyphens, 50 characters at
+- BO-D24 (by: agent, from S3; confirmed by: me, 2026-12-12): a tracking number is letters, digits, spaces and hyphens, 50 characters at
   most. Why: it goes into an email and an address. Alternative: any text.
-- BO-D25 (by: agent, from S3): the history records a resend only when the email went out. Sending is given
+- BO-D25 (by: agent, from S3; confirmed by: me, 2026-12-12): the history records a resend only when the email went out. Sending is given
   up after 15 seconds and counts as not sent. Why: the history says what was done, and a hanging mail
   server must not leave the order marked as emailed. Alternative: record every attempt. Known limits: a
   mail server that answers after the 15 seconds still delivers, so a resend can make a second email; a
   function killed in the middle of a send leaves the order marked as emailed.
-- BO-D26 (by: agent, from S4): `GET /admin/orders/export` answers `{ "csv": "<the file>" }` as JSON and the
+- BO-D26 (by: agent, from S4; confirmed by: me, 2026-12-12): `GET /admin/orders/export` answers `{ "csv": "<the file>" }` as JSON and the
   screen saves the string as `commandes-<day>.csv`. Why: the relay, both entry points and the router's
   response type carry JSON only, and the relay is the security path: it stays unchanged. Alternative: a
   `text/csv` response, which changes the relay, both handlers and the local servers.
-- BO-D27 (by: agent, from S4): besides `=`, `+`, `-` and `@`, a cell starting with a tab or a line break is
+- BO-D27 (by: agent, from S4; confirmed by: me, 2026-12-12): besides `=`, `+`, `-` and `@`, a cell starting with a tab or a line break is
   neutralised too, with a leading apostrophe; a cell holding `;`, `"` or a line break is quoted. Why: those
   characters can precede a formula in some spreadsheets; same protection. Alternative: the four characters
   only.
-- BO-D28 (by: agent, from S4): the file holds every order the filters keep, with no cap and the page
+- BO-D28 (by: agent, from S4; confirmed by: me, 2026-12-12): the file holds every order the filters keep, with no cap and the page
   ignored, in the list's order; the filters are those in the page's address, not text typed in the search box
   and not yet submitted. Why: BO-R21 says the current filters, and the shop sells a few orders a day.
   Alternative: a cap, or a streamed file. Known limit: a function's response has a size limit (to check with
   Scaleway) that tens of thousands of orders would reach.
-- BO-D29 (by: agent, from S4): the file's values are plain text. Excel may drop the leading zeros of a
+- BO-D29 (by: agent, from S4; confirmed by: me, 2026-12-12): the file's values are plain text. Excel may drop the leading zeros of a
   tracking number made only of digits. Why: the usual workaround (`="0123"`) is a formula, which BO-R21
   refuses. Alternative: none that keeps BO-R21; the partner sets the column to text.
-- BO-D30 (by: agent, from S5): the label is stored as the PDF itself, in `commandes.etiquette` (BYTEA),
+- BO-D30 (by: agent, from S5; confirmed by: me, 2026-12-12): the label is stored as the PDF itself, in `commandes.etiquette` (BYTEA),
   with `transporteur`, `numero_expedition` (unique), `poids_grammes` and `etiquette_creee_le`. The admin
   queries name their columns (`lib/server/admin/columns.ts`, compared with the table by a test) instead of
   `SELECT *`, so that no list, export or detail reads a PDF. Why: BO-R24 (reprint without the carrier; a
   carrier's link may expire). Alternatives: the carrier's link; a table of its own (a schema addition
   beyond the contract). Known limit: the shop's own `SELECT *` of an order (payment path, untouched) reads
-  the file of an order that has one.
-- BO-D31 (by: agent, from S5): one shipment per order (BO-R23) by locking the order's row (`FOR UPDATE`)
+  the file of an order that has one. Since BO-D34 only `findOrderByPublicId` names its columns; the payment
+  webhook's two other reads (`SELECT *` for the failure notice, `RETURNING *` for the confirmation claim) still do.
+- BO-D31 (by: agent, from S5; confirmed by: me, 2026-12-12): one shipment per order (BO-R23) by locking the order's row (`FOR UPDATE`)
   while the carrier is called, 20 seconds at most. A second request waits, then returns the existing label
   whatever the weight it asked or the order's status by then. If the carrier fails or times out, nothing is
   stored and the partner tries again (502 `label_failed`). Why: simple and correct for a few orders a day.
@@ -235,18 +236,29 @@ None blocks S1 to S4. Q1 blocks the real Mondial Relay adapter only (end of S5).
   retry then makes a second shipment. A request waiting for the lock gives up after 5 seconds (502
   `label_failed`). Shipping an order that has a label refuses a tracking number other than the label's (409).
   Before the real adapter: ask the carrier for an idempotency key or a lookup by order reference (BO-Q1).
-- BO-D32 (by: agent, from S5): `ADMIN_LABELS` is `true` or `false` (any other value is refused), and `true`
+- BO-D32 (by: agent, from S5; confirmed by: me, 2026-12-12): `ADMIN_LABELS` is `true` or `false` (any other value is refused), and `true`
   is refused outside `APP_ENV=local` until the real adapter exists (BO-Q1): only a fake carrier, which
   prints a test page, can be used. Off, both label routes answer 404 `not_found`, the detail says
   `labelsEnabled: false` with no label, and the screens show nothing; the stored labels stay in the
   database. Terraform does not set the variable yet. Why: BO-R26, and a fake label must never reach a real
   parcel. Alternative: allow the fake on staging.
-- BO-D33 (by: agent, from S5): the weight is a whole number of grams from 1 to 30000, typed for each label
+- BO-D33 (by: agent, from S5; confirmed by: me, 2026-12-12): the weight is a whole number of grams from 1 to 30000, typed for each label
   (BO-Q4); the label is an A4 PDF (BO-Q2); the sender address is not modelled yet (BO-Q3), it is for the
   real adapter. The reprint is `GET /admin/orders/:id/label`, answering the PDF as base64 in JSON (as BO-D26)
   that the screen saves as `etiquette-PIC-<number>.pdf`; the relay is unchanged for it (it forwards every
   GET) and its POST list gains `label`. Why: the relay and entry points carry JSON only. Alternative: an
   `application/pdf` response.
+- BO-D34 (by: me, 2026-12-12, from the review of S1 to S5): five follow-ups. An index on
+  `historique_commandes (commande_id)` (a schema addition); the product `armand` is shown in the back-office
+  and the CSV under its real title, as in the shop and its emails; the admin order detail no longer carries
+  `publicId`; the SMTP transport of the shared mailer has connection, greeting, socket and DNS timeouts, so a
+  mail server answering late fails the send instead of hanging it (the shop's emails otherwise behave as
+  before); the shop's own read of an order (`findOrderByPublicId`) names its columns, so it never loads a
+  label's PDF. That last one is the only change to the payment path, approved.
+  Known limits: the timeouts bound each step (the socket after 20 s of silence), not the whole send, so a
+  server that answers very slowly can still outlast the function's 30 s, as BO-D25 says; and a server that
+  accepts a message but answers late can now lead to a second confirmation email, where the old 10-minute
+  default most likely lost it. The payment webhook's two other full reads of an order are left as they are.
 
 ## Rejected alternatives
 
@@ -288,7 +300,7 @@ Each slice builds on the previous one's branch until it is merged.
   - `commandes`: `numero_suivi VARCHAR(50)`, `date_expedition TIMESTAMPTZ`,
     `email_expedition_envoye_le TIMESTAMPTZ`; indexes on `statut` and `date_creation`.
   - `historique_commandes`: `id`, `commande_id` (references `commandes`), `associe_email`, `action`,
-    `details JSONB`, `date_creation`.
+    `details JSONB`, `date_creation`.  S1 follow-up (BO-D34): an index on `commande_id`.
   - S5 adds to `commandes`: `transporteur`, `numero_expedition` (unique), `poids_grammes`, the label, and
     `etiquette_creee_le`. Whether the label is stored as bytes or as Mondial Relay's link is decided in
     S5, with BO-Q1.

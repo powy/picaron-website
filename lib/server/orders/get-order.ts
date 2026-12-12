@@ -52,9 +52,27 @@ export function shippingCents(row: Pick<OrderRow, 'frais_livraison'>): number {
   return numericToCents(row.frais_livraison);
 }
 
+/** The columns of `OrderRow`, by name: a `SELECT *` would also read a label's PDF (`etiquette`). */
+export const ORDER_ROW_COLUMNS = [
+  'id', 'public_id', 'statut', 'mode_livraison', 'langue', 'lignes_produits', 'montant_total',
+  'frais_livraison', 'email_client', 'telephone_client', 'adresse_nom', 'point_relais_id',
+  'point_relais_nom', 'point_relais_adresse', 'point_relais_code_postal', 'point_relais_ville',
+  'livraison_nom', 'livraison_ligne1', 'livraison_ligne2', 'livraison_code_postal', 'livraison_ville',
+  'stripe_payment_intent_id', 'email_confirmation_envoye_le',
+] as const satisfies readonly (keyof OrderRow)[];
+
+// Compile-time check: a field added to `OrderRow` but missing from the list is an error here.
+const _everyFieldIsSelected: Exclude<keyof OrderRow, (typeof ORDER_ROW_COLUMNS)[number]> extends never
+  ? true
+  : never = true;
+void _everyFieldIsSelected;
+
 export async function findOrderByPublicId(db: Queryable, publicId: string): Promise<OrderRow | null> {
   if (!isPublicId(publicId)) return null;
-  const result = await db.query<OrderRow>('SELECT * FROM commandes WHERE public_id = $1', [publicId]);
+  const result = await db.query<OrderRow>(
+    `SELECT ${ORDER_ROW_COLUMNS.join(', ')} FROM commandes WHERE public_id = $1`,
+    [publicId]
+  );
   return result.rows[0] ?? null;
 }
 
