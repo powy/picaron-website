@@ -15,6 +15,21 @@ locals {
       ACCESS_AUD           = var.admin_access_audience
       ADMIN_ALLOWED_ORIGIN = var.admin_allowed_origin
       DATABASE_POOL_MAX    = "2"
+      # The shipped email, with the same settings as the shop's emails. With
+      # "emailjs" no customer can be reached: the screens say it did not go out.
+      EMAIL_TRANSPORT = var.email_transport
+      SMTP_HOST       = var.smtp_host
+      SMTP_PORT       = tostring(var.smtp_port)
+      SMTP_SECURE     = tostring(var.smtp_secure)
+      EMAIL_FROM      = var.email_from
+    } : key => value if value != ""
+  }
+
+  admin_secrets = {
+    for key, value in {
+      DATABASE_URL = var.database_url
+      SMTP_USER    = var.smtp_user
+      SMTP_PASS    = var.smtp_pass
     } : key => value if value != ""
   }
 }
@@ -43,7 +58,5 @@ resource "scaleway_function" "admin" {
 
   environment_variables = local.admin_env
 
-  secret_environment_variables = {
-    for key, value in { DATABASE_URL = var.database_url } : key => value if value != ""
-  }
+  secret_environment_variables = local.admin_secrets
 }

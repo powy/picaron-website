@@ -5,17 +5,21 @@
 //                         in .env.local or the environment
 
 import { createServer } from 'node:http';
+import { text } from 'node:stream/consumers';
 import { routeAdmin } from '../lib/server/admin/router';
 
 const PORT = Number(process.env.ADMIN_API_PORT ?? 3002);
 
 createServer((request, response) => {
-  routeAdmin({
-    method: request.method ?? 'GET',
-    path: request.url ?? '/',
-    headers: request.headers as Record<string, string | undefined>,
-    body: '',
-  })
+  text(request)
+    .then((body) =>
+      routeAdmin({
+        method: request.method ?? 'GET',
+        path: request.url ?? '/',
+        headers: request.headers as Record<string, string | undefined>,
+        body,
+      })
+    )
     .then((result) => {
       response.writeHead(result.status, { 'Content-Type': 'application/json', ...result.headers });
       response.end(JSON.stringify(result.body));

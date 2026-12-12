@@ -71,7 +71,7 @@ async function expectError(response: Response, status: number, code: string) {
   assert.equal(response.headers.get('cache-control'), 'no-store');
 }
 
-test('BO-R4: only reading is relayed', async () => {
+test('BO-R4: outside the actions, only reading is relayed', async () => {
   const api = fakeApi();
   for (const method of ['POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']) {
     const request = new Request(`${SITE}/api/orders/1`, { method });

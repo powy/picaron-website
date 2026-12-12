@@ -1,6 +1,7 @@
 // Wires the admin function's dependencies from the environment once per process.
 
 import { getPool, type Db } from '../db';
+import { createMailer, type SendEmail } from '../email/mailer';
 import { createAccessKeys, verifyAccessToken } from './access-token';
 import { loadAdminConfig, type AdminConfig } from './config';
 
@@ -11,6 +12,8 @@ export interface AdminContext {
   config: AdminConfig;
   pool: Db;
   authenticate: Authenticate;
+  /** Emails a customer. Absent or null: no customer can be reached (config.customerMail). */
+  sendEmail?: SendEmail | null;
 }
 
 /** The Access token check, or the mock login when the configuration says so (local only). */
@@ -37,6 +40,7 @@ export function getAdminContext(): AdminContext {
     config,
     pool: getPool(config.databaseUrl, config.databasePoolMax),
     authenticate: createAuthenticate(config),
+    sendEmail: config.customerMail ? createMailer(config.customerMail) : null,
   };
   return cached;
 }

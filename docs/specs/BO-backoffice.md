@@ -182,6 +182,26 @@ None blocks S1 to S4. Q1 blocks the real Mondial Relay adapter only (end of S5).
 - BO-D19 (by: agent, from S2): the history actions are stored as `shipped`, `cancelled`,
   `tracking_corrected`, `label_created` and `shipping_email_resent`. Why: the screens name them in French,
   and S3 and S5 write them. Alternative: French codes.
+- BO-D20 (by: agent, from S3): shipping and cancelling apply to a `paid` order only; a tracking correction
+  names the number it replaces and is refused (409) if the order has another one by then; the email can be
+  sent again only while it has not gone out. Why: BO-R18 without a new column. Alternative: a version number
+  on the order.
+- BO-D21 (by: agent, from S3): an action is refused unless it carries the allowed `Origin` (403) and a JSON
+  content type (415), and the relay forwards a POST to the four action addresses only. Why: another site
+  must not act with a partner's session. Alternative: a CSRF token.
+- BO-D22 (by: agent, from S3): while the email transport is `emailjs`, or no SMTP server is set, no shipped
+  email is sent and the order shows it as not sent, to be sent again later. Why: the routing rules send
+  customers nothing through EmailJS (BO-R19). Alternative: send the team a copy to forward by hand.
+- BO-D23 (by: agent, from S3): the tracking links are Mondial Relay's tracking page with the number and the
+  customer's postal code, and La Poste's with the number. Not tried with a real parcel. Alternative: the
+  carriers' home pages, the customer typing the number.
+- BO-D24 (by: agent, from S3): a tracking number is letters, digits, spaces and hyphens, 50 characters at
+  most. Why: it goes into an email and an address. Alternative: any text.
+- BO-D25 (by: agent, from S3): the history records a resend only when the email went out. Sending is given
+  up after 15 seconds and counts as not sent. Why: the history says what was done, and a hanging mail
+  server must not leave the order marked as emailed. Alternative: record every attempt. Known limits: a
+  mail server that answers after the 15 seconds still delivers, so a resend can make a second email; a
+  function killed in the middle of a send leaves the order marked as emailed.
 
 ## Rejected alternatives
 
@@ -203,7 +223,7 @@ production: pending.
 |---|---|---|---|---|---|---|
 | BO-S1 | Admin function: Access check, mock login, schema additions, read-only routes for list (filters, search, counts, paging) and detail; its Terraform | BO-R2, R3, R5, R6 to R13 (API side) | Usable alone: a new function, not deployed until Terraform is applied; schema changes are additions | | [report](../reports/2026-12-11-1632Z_bo-s1-admin-api.md) | in review |
 | BO-S2 | Back-office screens: list and detail, read-only; the relay; the deployment runbook | BO-R1, R4, R6 to R13 (screens) | Usable alone: a separate build, absent from the public site | | [report](../reports/2026-12-11-1652Z_bo-s2-screens.md) | in review |
-| BO-S3 | Mark shipped, cancel, correct tracking, history, shipped email and its resend | BO-R14 to R20 | Usable alone | | none | todo |
+| BO-S3 | Mark shipped, cancel, correct tracking, history, shipped email and its resend | BO-R14 to R20 | Usable alone | | [report](../reports/2026-12-11-1712Z_bo-s3-actions.md) | in review |
 | BO-S4 | CSV export | BO-R21 | Usable alone | | none | todo |
 | BO-S5 | Mondial Relay label: the carrier interface, a fake adapter, the screens, storage and reprint; the real adapter once BO-Q1 is answered | BO-R22 to R26 | Behind `ADMIN_LABELS`, off | | none | todo |
 

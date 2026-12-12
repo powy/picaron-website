@@ -36,7 +36,10 @@ export function toEmailJsParams(message: EmailMessage) {
   };
 }
 
-export function createMailer(config: ServerConfig): SendEmail {
+/** The settings the mailer reads: the admin function has these and no other of the shop's. */
+export type MailerConfig = Pick<ServerConfig, 'emailTransport' | 'smtp' | 'emailjs' | 'emailFrom'>;
+
+export function createMailer(config: MailerConfig): SendEmail {
   if (config.emailTransport === 'emailjs') {
     const { serviceId, templateId, publicKey, privateKey } = config.emailjs;
     return async (message) => {
