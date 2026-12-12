@@ -93,9 +93,12 @@ computers and no secret is stored there.
 - BO-R22: On a paid Mondial Relay order, a partner creates the label after typing the parcel's weight. The
   admin function calls Mondial Relay and stores on the order: shipment number, carrier, weight, label, and
   the creation date. The shipment number becomes the order's tracking number.
-- BO-R23: An order gets at most one shipment, even with two clicks or two partners at once. Creating a
-  label for an order that has one returns the existing label.
-- BO-R24: The stored label can be opened and printed again at any time without calling Mondial Relay.
+- BO-R23: An order gets at most one shipment, even with two clicks or two partners at once. The shipment
+  number is stored as soon as the shipment exists, before the label's file is fetched. Creating a label for
+  an order that has a shipment never makes another: it returns the existing label, fetching its file first
+  if the order does not have it yet.
+- BO-R24: The stored label can be opened and printed again at any time without calling Mondial Relay. While
+  an order holds a shipment without its file, the screens offer to fetch it again.
 - BO-R25: Creating a label does not mark the order shipped: the partner does that when the parcel is
   dropped off (BO-R14, with the tracking number already filled in).
 - BO-R26: Label creation is behind the setting `ADMIN_LABELS`, off by default. When off, the screens show
@@ -271,15 +274,12 @@ None blocks S1 to S4. Q1 blocks the real Mondial Relay adapter only (end of S5).
   values: collection mode CCC, delivery mode 24R, one parcel, relay in France, language FR unless the order's
   is ES, NL, PT or DE. Texts are sent in capitals without accents. A phone the service would refuse is left out.
   The order number is sent as the file number (NDossier). Why: the service's description; BO-R22.
-- BO-D36 (by: agent, from S6): a call that **times out is never retried** and nothing is stored (BO-D31). The
-  service has no idempotency key and no lookup, so a retry could make a second shipment; the shipment of the
-  timed-out call, if any, exists at Mondial Relay under the order number (NDossier) and is cancelled there by
-  hand (runbook). Alternative: look up before retrying (the service offers none we use). BO-R23 still holds
-  for what the function stores: at most one shipment per order. The same holds for any failure **after**
-  the shipment was made (the label's download fails, is not a PDF, or runs out of time): the error carries the
-  shipment's number, the function logs it ("created but its label could not be fetched") and stores nothing;
-  the answer is a distinct 502 `label_not_fetched` and the screen tells the partner not to try again, but to check
-  Mondial Relay (runbook). Found by the review of S6 (F1); the API code is an addition to the contract.
+- BO-D36 (by: agent, from S6): a creation call that **times out is never retried** and nothing is stored
+  (BO-D31). The service has no idempotency key and no lookup, so a retry could make a second shipment; the
+  shipment of the timed-out call, if any, exists at Mondial Relay under the order number (NDossier) and is
+  cancelled there by hand (runbook). Alternative: look up before retrying (the service offers none we use).
+  ~~The same holds for any failure after the shipment was made: nothing is stored and the partner is told not
+  to try again (`label_not_fetched`).~~ (replaced by BO-D39)
 - BO-D37 (by: agent, from S6): `ADMIN_LABELS=true` is accepted outside local only with the seven required
   settings: code enseigne, code marque, private key, and the sender's name, street, postal code and city
   (BO-Q3: one sender address, settings of the admin function); all or none, and a `BDTEST…` code is refused
@@ -292,6 +292,19 @@ None blocks S1 to S4. Q1 blocks the real Mondial Relay adapter only (end of S5).
   private key gets the same STAT, so the check of the account comes before the check of the hash). The
   success path is therefore tested against an answer written after the service's description, not recorded,
   and the sandbox test is red until Mondial Relay activates the account (see the report).
+
+- BO-D39 (by: agent; the schema change approved by: me, 2026-12-13): the shipment is stored and committed
+  before its label is fetched. The carrier interface has two calls, `createShipment` and `fetchLabel`; the
+  order keeps the label's address in `commandes.etiquette_url` until the file is stored, then drops it. A
+  failed download is tried once more within the 15 seconds that cover the request's calls; if it fails
+  again the answer is 502 `label_not_fetched`, and asking again only fetches the file, whatever the order's
+  status by then. The history row `label_created` and the creation date are those of the shipment. An
+  accepted answer (STAT 0) with a number but no usable label address is kept the same way: the label is then
+  printed from Mondial Relay's site. Why: BO-R23. Alternative: keeping nothing and asking the partner to
+  check Mondial Relay (BO-D36 before this).
+  Known limits, where a second shipment remains possible: a creation call that gets no answer (BO-D36), a
+  STAT 0 answer whose number cannot be read, and the function stopped or the database failing between the
+  answer and the commit. It is not known how long Mondial Relay serves a label's address: not tried.
 
 ## Rejected alternatives
 
@@ -338,6 +351,11 @@ Each slice builds on the previous one's branch until it is merged.
   - S5 adds to `commandes`: `transporteur`, `numero_expedition` (unique), `poids_grammes`, the label, and
     `etiquette_creee_le`. Whether the label is stored as bytes or as Mondial Relay's link is decided in
     S5, with BO-Q1.
+  - BO-D39 adds `etiquette_url TEXT`. An order may hold its shipment (`numero_expedition`) without its label
+    file (`etiquette` NULL); `etiquette_url` is what the file is then fetched with, cleared once stored.
+    Applying `db:setup` again is safe.
+- `AdminOrderLabel` (`lib/admin/order.ts`) has `fileStored`; `label_not_fetched` (502) means the shipment is
+  stored and its file can be asked for again (BO-D39).
 - Admin API routes (S1, S3, S4, S5), all under `/admin/`: the exact paths and JSON shapes are written in
   S1's report and kept in the router's header comment, as in `lib/server/http/router.ts`.
 - Settings of the admin function, listed in the `*.example` files: Access team domain and audience,
@@ -352,7 +370,7 @@ Each slice builds on the previous one's branch until it is merged.
 | BO-R14 to R18 | unit, integration | Allowed and refused transitions, 409 on a stale status, one history row per action |
 | BO-R19, R20 | unit, integration | Email content in French and English, sent once, failure leaves the order shipped, resend |
 | BO-R21 | unit | CSV content, separator, BOM, neutralised cells |
-| BO-R22 to R26 | unit, integration | One shipment per order under concurrent calls (fake adapter), reprint without a carrier call, flag off |
+| BO-R22 to R26 | unit, integration | One shipment per order under concurrent calls and after a failed download (fake adapter), reprint without a carrier call, flag off |
 | BO-R1 | build check | The public build holds no back-office file |
 
 ## Closing

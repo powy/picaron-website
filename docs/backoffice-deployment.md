@@ -32,7 +32,8 @@ The rest of this page uses the staging values.
 
 ## 1. Database schema
 
-The back-office reads new columns and a new table. Additions only, safe on the existing orders:
+The back-office reads new columns and a new table. Additions only, safe on the existing orders and safe to
+run again. Run it before applying a new version of the `admin` function:
 
 ```bash
 DATABASE_URL='postgres://...' npm run db:setup
@@ -161,10 +162,13 @@ local work unless the seven required Mondial Relay values are all there, and ref
 - **A label request that timed out** is not retried by the function: nothing is stored and the partner is told
   to try again. Before trying again, look for the order number (PIC-000123, sent as the file number) in the
   Mondial Relay account: a shipment may exist there without an order, and is cancelled there by hand.
-- **A label that failed after the shipment was made** (the PDF could not be fetched): the log says `shipment N was
-  created but its label could not be fetched`. The screen then says not to try again (`label_not_fetched`):
-  look at Mondial Relay for that shipment (or the order number) and cancel it there first, or a second shipment
-  is made.
+- **A label that could not be fetched** (the shipment exists): the order keeps the shipment number, the log
+  says `shipment N is stored but its label could not be fetched`, and the order's screen offers **Récupérer
+  l'étiquette**, which fetches the file without making a shipment. If it keeps failing, print the label from
+  the Mondial Relay account (shipment N, or the order number) and leave the order as it is: its number is
+  already its tracking number.
+- **A shipment made but not stored** (the log says `was created but not stored` or `was created after the
+  wait ended`): the order knows nothing of it. Cancel it at Mondial Relay before asking for the label again.
 - Locally, without these values, `ADMIN_LABELS=true` still uses the fake carrier. With them in `.env.local` it
   calls Mondial Relay: use the sandbox values only.
 - The sandbox test (one call, off by default, never in CI): `npm run test:sandbox`.
