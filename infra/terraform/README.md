@@ -106,6 +106,9 @@ Garde-fous :
 
 ## Back-office (fonction `admin`)
 
+Mise en ligne complète (Pages, Access, Terraform), pas à pas :
+[`docs/backoffice-deployment.md`](../../docs/backoffice-deployment.md).
+
 Chaque requête doit porter un jeton Cloudflare Access valide. Réglages, dans
 `<workspace>.tfvars` (aucun n'est secret) :
 
@@ -126,7 +129,8 @@ le back-office lit de nouvelles colonnes et la table `historique_commandes`.
 
 En local, sans Cloudflare : ajouter `ADMIN_AUTH=mock` à `.env.local` (refusé
 hors `APP_ENV=local`), puis `npm run admin:api` →
-http://127.0.0.1:3002/admin/orders.
+http://127.0.0.1:3002/admin/orders. Avec les écrans : `npm run dev:admin` →
+http://127.0.0.1:3003.
 
 ## Fichiers
 

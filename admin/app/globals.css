@@ -1,0 +1,8 @@
+/* Classes are looked for in the back-office only, not in the public site. */
+@import 'tailwindcss' source('..');
+
+@layer base {
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}

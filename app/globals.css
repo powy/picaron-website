@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 @config '../tailwind.config.ts';
+/* The back-office is a site of its own: none of it goes into this one (BO-R1). */
+@source not '../admin';
 
 /* Tailwind v3 defaults that v4 changed (from the official upgrade guide):
    borders were gray-200 instead of currentColor, buttons had a pointer

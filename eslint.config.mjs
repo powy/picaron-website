@@ -17,6 +17,9 @@ const eslintConfig = [
   {
     ignores: [
       '.next/**',
+      'admin/.next/**',
+      'admin/out/**',
+      'admin/next-env.d.ts',
       'functions/dist/**',
       'infra/terraform/.build/**',
       'test-results/**',
