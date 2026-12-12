@@ -37,7 +37,8 @@
 // 404 order_not_found | label_not_found | not_found, 409 order_changed (not what
 // the partner saw: reload) | label_not_available (not a paid Mondial Relay order),
 // 415 unsupported_media_type, 502 email_not_sent | label_failed (the carrier made
-// no label: nothing was stored),
+// no label: nothing was stored) | label_not_fetched (it made the shipment but the
+// file could not be fetched: nothing was stored, do not try again),
 // 500 server_misconfigured | internal_error.
 
 import { ORDER_ACTIONS, type AdminOrderExport, type OrderAction } from '../../admin/order';
@@ -156,6 +157,7 @@ const REFUSALS: Record<Exclude<ActionResult, 'done'>, () => ApiResponse> = {
   email_not_sent: () => error(502, 'email_not_sent', 'The email did not go out'),
   label_not_available: () => error(409, 'label_not_available', 'This order cannot get a label'),
   label_failed: () => error(502, 'label_failed', 'The carrier made no label'),
+  label_not_fetched: () => error(502, 'label_not_fetched', 'The shipment exists at the carrier but its label could not be fetched'),
 };
 
 async function act(

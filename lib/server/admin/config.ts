@@ -26,10 +26,23 @@ export interface AdminConfig {
    */
   customerMail: MailerConfig | null;
   /**
-   * BO-R26: ADMIN_LABELS. Off by default. Until the Mondial Relay contract is
-   * known (BO-Q1) only a fake carrier exists, so it can be on locally only.
+   * BO-R26: ADMIN_LABELS. Off by default. Outside local it needs the Mondial
+   * Relay settings; locally, without them, the fake carrier makes the labels.
    */
   labelsEnabled: boolean;
+  /** The Mondial Relay contract's values, or null (then only the fake carrier can exist, locally). */
+  mondialRelay: MondialRelayConfig | null;
+}
+
+export interface MondialRelayConfig {
+  /** Code enseigne (BDTEST13 in the public sandbox). */
+  enseigne: string;
+  /** Code marque. Required with the others; WSI2_CreationEtiquette itself takes no brand field. */
+  marque: string;
+  /** Secret: signs every request. Never logged. */
+  privateKey: string;
+  /** BO-Q3: the one sender address printed on the labels. */
+  sender: { name: string; address: string; postalCode: string; city: string; country: string; phone: string | null };
 }
 
 type Env = Record<string, string | undefined>;
@@ -68,14 +81,51 @@ function parseAuth(env: Env, appEnv: AppEnv): AdminAuth {
   return { mode: 'access', teamDomain, audience: required(env, 'ACCESS_AUD') };
 }
 
+const MONDIAL_RELAY_KEYS = [
+  'MONDIAL_RELAY_ENSEIGNE',
+  'MONDIAL_RELAY_MARQUE',
+  'MONDIAL_RELAY_PRIVATE_KEY',
+  'MONDIAL_RELAY_SENDER_NAME',
+  'MONDIAL_RELAY_SENDER_ADDRESS',
+  'MONDIAL_RELAY_SENDER_POSTAL_CODE',
+  'MONDIAL_RELAY_SENDER_CITY',
+] as const;
+
+/**
+ * BO-Q1, BO-Q3: the Mondial Relay settings, or null when none is given. Some but
+ * not all is an error: a half-set carrier must not fall back to the fake one.
+ * The test brand code (BDTEST…) is refused in production.
+ */
+function parseMondialRelay(env: Env, appEnv: AppEnv): MondialRelayConfig | null {
+  const given = [...MONDIAL_RELAY_KEYS, 'MONDIAL_RELAY_SENDER_COUNTRY', 'MONDIAL_RELAY_SENDER_PHONE'].filter((key) =>
+    env[key]?.trim()
+  );
+  if (given.length === 0) return null;
+  const [enseigne, marque, privateKey, name, address, postalCode, city] = MONDIAL_RELAY_KEYS.map((key) => required(env, key));
+  if (appEnv === 'production' && /^BDTEST/i.test(enseigne)) {
+    throw new ConfigError('MONDIAL_RELAY_ENSEIGNE: le code enseigne de test (BDTEST…) est interdit en production');
+  }
+  const country = (env.MONDIAL_RELAY_SENDER_COUNTRY?.trim() || 'FR').toUpperCase();
+  if (!/^[A-Z]{2}$/.test(country)) throw new ConfigError('MONDIAL_RELAY_SENDER_COUNTRY doit être un code pays à 2 lettres');
+  return {
+    enseigne,
+    marque,
+    privateKey,
+    sender: { name, address, postalCode, city, country, phone: env.MONDIAL_RELAY_SENDER_PHONE?.trim() || null },
+  };
+}
+
 // FLAG-CLEANUP(admin-labels): remove the flag once labels are validated in production (BO-S5)
-function parseLabelsEnabled(env: Env, appEnv: AppEnv): boolean {
+function parseLabelsEnabled(env: Env, appEnv: AppEnv, mondialRelay: MondialRelayConfig | null): boolean {
   const value = env.ADMIN_LABELS?.trim() || 'false';
   if (value !== 'true' && value !== 'false') {
     throw new ConfigError(`ADMIN_LABELS="${value}" n'est pas une valeur autorisée (true | false)`);
   }
-  if (value === 'true' && appEnv !== 'local') {
-    throw new ConfigError(`ADMIN_LABELS=true est interdit hors local (APP_ENV=${appEnv}) : pas encore d'adaptateur Mondial Relay`);
+  // Locally the fake carrier serves when there is no Mondial Relay setting; elsewhere a fake label could reach a real parcel.
+  if (value === 'true' && appEnv !== 'local' && !mondialRelay) {
+    throw new ConfigError(
+      `ADMIN_LABELS=true hors local (APP_ENV=${appEnv}) demande les réglages Mondial Relay (${MONDIAL_RELAY_KEYS.join(', ')})`
+    );
   }
   return value === 'true';
 }
@@ -118,6 +168,7 @@ export function loadAdminConfig(env: Env = process.env): AdminConfig {
   const appEnv = parseAppEnv(env);
   const allowedOrigin =
     appEnv === 'local' ? env.ADMIN_ALLOWED_ORIGIN?.trim() || null : required(env, 'ADMIN_ALLOWED_ORIGIN');
+  const mondialRelay = parseMondialRelay(env, appEnv);
   return {
     appEnv,
     databaseUrl: required(env, 'DATABASE_URL'),
@@ -125,6 +176,7 @@ export function loadAdminConfig(env: Env = process.env): AdminConfig {
     auth: parseAuth(env, appEnv),
     allowedOrigin: allowedOrigin?.replace(/\/$/, '') ?? null,
     customerMail: parseCustomerMail(env, appEnv),
-    labelsEnabled: parseLabelsEnabled(env, appEnv),
+    labelsEnabled: parseLabelsEnabled(env, appEnv, mondialRelay),
+    mondialRelay,
   };
 }

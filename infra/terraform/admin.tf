@@ -22,6 +22,17 @@ locals {
       SMTP_PORT       = tostring(var.smtp_port)
       SMTP_SECURE     = tostring(var.smtp_secure)
       EMAIL_FROM      = var.email_from
+      # Labels (BO-R26): off unless admin_labels is true, and then the Mondial
+      # Relay values below must all be set (the function refuses to start otherwise).
+      ADMIN_LABELS                     = var.admin_labels ? "true" : ""
+      MONDIAL_RELAY_ENSEIGNE           = var.mondial_relay_enseigne
+      MONDIAL_RELAY_MARQUE             = var.mondial_relay_marque
+      MONDIAL_RELAY_SENDER_NAME        = var.mondial_relay_sender_name
+      MONDIAL_RELAY_SENDER_ADDRESS     = var.mondial_relay_sender_address
+      MONDIAL_RELAY_SENDER_POSTAL_CODE = var.mondial_relay_sender_postal_code
+      MONDIAL_RELAY_SENDER_CITY        = var.mondial_relay_sender_city
+      MONDIAL_RELAY_SENDER_COUNTRY     = var.mondial_relay_sender_country
+      MONDIAL_RELAY_SENDER_PHONE       = var.mondial_relay_sender_phone
     } : key => value if value != ""
   }
 
@@ -30,6 +41,8 @@ locals {
       DATABASE_URL = var.database_url
       SMTP_USER    = var.smtp_user
       SMTP_PASS    = var.smtp_pass
+      # Signs every Mondial Relay request: a secret of this function only.
+      MONDIAL_RELAY_PRIVATE_KEY = var.mondial_relay_private_key
     } : key => value if value != ""
   }
 }

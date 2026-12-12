@@ -13,7 +13,7 @@ import { withTransaction, type Db, type Queryable } from '../db';
 import type { CreatedLabel, LabelCarrier } from './label-carrier';
 import { withTimeout } from './with-timeout';
 
-export type LabelResult = 'done' | 'order_not_found' | 'label_not_available' | 'label_failed';
+export type LabelResult = 'done' | 'order_not_found' | 'label_not_available' | 'label_failed' | 'label_not_fetched';
 
 export interface LabelDeps {
   pool: Db;
@@ -33,6 +33,10 @@ interface LabelOrderRow {
   langue: string;
   numero_expedition: string | null;
   adresse_nom: string;
+  adresse_ligne1: string;
+  adresse_code_postal: string;
+  adresse_ville: string;
+  adresse_pays: string;
   email_client: string;
   telephone_client: string | null;
   point_relais_id: string | null;
@@ -45,7 +49,9 @@ interface LabelOrderRow {
 /**
  * Creates the order's label, or finds the one it has (BO-R23: whatever its
  * status by then, and whatever the weight asked this time). 'done' means the
- * order has a label, new or not. 'label_failed': the carrier made none, or
+ * order has a label, new or not. 'label_not_fetched': the shipment exists at the
+ * carrier but its file could not be fetched; nothing was stored and the partner
+ * must not try again (BO-D36). 'label_failed': the carrier made none, or
  * another request for this order was still running; nothing was stored. Throws
  * when storing fails after the carrier made a shipment (its number is logged).
  */
@@ -77,7 +83,8 @@ async function createLabelLocked(
   onShipment: (shipmentNumber: string) => void
 ): Promise<LabelResult> {
   const found = await client.query<LabelOrderRow>(
-    `SELECT statut, mode_livraison, langue, numero_expedition, adresse_nom, email_client, telephone_client,
+    `SELECT statut, mode_livraison, langue, numero_expedition, adresse_nom, adresse_ligne1, adresse_code_postal,
+            adresse_ville, adresse_pays, email_client, telephone_client,
             point_relais_id, point_relais_nom, point_relais_adresse, point_relais_code_postal, point_relais_ville
      FROM commandes WHERE id = $1 FOR UPDATE`,
     [orderId]
@@ -93,7 +100,17 @@ async function createLabelLocked(
     reference: formatOrderReference(orderId),
     weightGrams,
     language: order.langue,
-    recipient: { name: order.adresse_nom, email: order.email_client, phone: order.telephone_client },
+    recipient: {
+      name: order.adresse_nom,
+      email: order.email_client,
+      phone: order.telephone_client,
+      address: {
+        line: order.adresse_ligne1,
+        postalCode: order.adresse_code_postal,
+        city: order.adresse_ville,
+        country: order.adresse_pays,
+      },
+    },
     relay: {
       id: order.point_relais_id,
       name: order.point_relais_nom ?? '',
@@ -112,8 +129,19 @@ async function createLabelLocked(
       () => {}
     );
     // Never the message: a carrier's answer may quote the customer's address.
-    const { name, code } = (caught ?? {}) as { name?: string; code?: string };
-    console.error(`[admin] order ${orderId}: the carrier made no label: ${name ?? 'unknown'} ${code ?? ''}`);
+    const { name, code, kind, shipmentNumber } = (caught ?? {}) as {
+      name?: string;
+      code?: string;
+      kind?: string;
+      shipmentNumber?: string;
+    };
+    const why = `${name ?? 'unknown'} ${kind ?? ''} ${code ?? ''}`;
+    // BO-D36: the shipment exists at the carrier, so a retry would make a second one.
+    if (shipmentNumber) {
+      console.error(`[admin] order ${orderId}: shipment ${shipmentNumber} was created but its label could not be fetched (${why}): check it at Mondial Relay before trying again`);
+      return 'label_not_fetched';
+    }
+    console.error(`[admin] order ${orderId}: the carrier made no label: ${why}`);
     return 'label_failed';
   }
 
