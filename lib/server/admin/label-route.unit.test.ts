@@ -17,7 +17,9 @@ const labelsOn = loadAdminConfig({ APP_ENV: 'local', DATABASE_URL, ADMIN_AUTH: '
 const untouchableDb = { query: () => assert.fail('the database must not be read') } as unknown as Db;
 const untouchableCarrier: LabelCarrier = {
   carrier: 'mondial_relay',
-  createLabel: () => assert.fail('the carrier must not be called'),
+  deadlineMs: 1000,
+  createShipment: () => assert.fail('the carrier must not be called'),
+  fetchLabel: () => assert.fail('the carrier must not be called'),
 };
 
 const context = (config: AdminContext['config'], labelCarrier: LabelCarrier | null): (() => AdminContext) => () => ({

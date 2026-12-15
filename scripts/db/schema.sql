@@ -141,3 +141,9 @@ ALTER TABLE commandes ADD COLUMN IF NOT EXISTS etiquette_creee_le TIMESTAMPTZ;
 
 -- One shipment per number; an order has one number, so at most one shipment.
 CREATE UNIQUE INDEX IF NOT EXISTS commandes_numero_expedition_key ON commandes (numero_expedition);
+
+-- BO-D39: the shipment is stored as soon as the carrier made it, before its file
+-- is fetched. Until the file is there (etiquette NULL), this is what it is
+-- fetched with (the carrier's `labelReference`: an address for Mondial Relay);
+-- cleared once it is stored.
+ALTER TABLE commandes ADD COLUMN IF NOT EXISTS etiquette_url TEXT;

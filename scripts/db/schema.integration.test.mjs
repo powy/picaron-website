@@ -72,6 +72,19 @@ test('inserting then selecting a dummy order round-trips correctly', async () =>
   assert.equal(selectResult.rows[0].point_relais_ville, 'Paris')
 })
 
+test('the schema is safe to apply again on a database holding a shipment without its label file', async () => {
+  await pool.query(
+    `UPDATE commandes SET transporteur = 'mondial_relay', numero_expedition = $2, etiquette_url = '/x' WHERE id = $1`,
+    [insertedId, `schema-test-${insertedId}`]
+  )
+  await pool.query(readFileSync(path.join(__dirname, 'schema.sql'), 'utf8'))
+  const { rows } = await pool.query(
+    'SELECT numero_expedition, etiquette, etiquette_url FROM commandes WHERE id = $1',
+    [insertedId]
+  )
+  assert.deepEqual(rows[0], { numero_expedition: `schema-test-${insertedId}`, etiquette: null, etiquette_url: '/x' })
+})
+
 test('statut is constrained to the known set of values', async () => {
   await assert.rejects(
     pool.query(

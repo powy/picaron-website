@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import type { AdminOrderLabel } from './order';
 import { actionProblem, labelFileName, labelPanel } from './view';
 
-const LABEL: AdminOrderLabel = { carrier: 'mondial_relay', shipmentNumber: 'X1', weightGrams: 900, createdAt: '2026-12-01T10:00:00Z' };
+const LABEL: AdminOrderLabel = { carrier: 'mondial_relay', shipmentNumber: 'X1', weightGrams: 900, createdAt: '2026-12-01T10:00:00Z', fileStored: true };
 const order = (overrides: Partial<Parameters<typeof labelPanel>[0]>) => ({
   labelsEnabled: true,
   label: null,
@@ -33,6 +33,13 @@ test('BO-R24: an order that has a label offers it again, whatever its status', (
   }
 });
 
+test('BO-R24: a shipment without its file offers to fetch the label, whatever the status', () => {
+  for (const status of ['paid', 'shipped', 'cancelled'] as const) {
+    assert.equal(labelPanel(order({ status, label: { ...LABEL, fileStored: false } })), 'fetch', status);
+  }
+  assert.equal(labelPanel(order({ labelsEnabled: false, label: { ...LABEL, fileStored: false } })), 'none');
+});
+
 test('BO-R22: a refused or failed label has its own message, not the generic one', () => {
   const generic = actionProblem(500);
   const unavailable = actionProblem(409, 'label_not_available');
@@ -47,6 +54,10 @@ test('BO-R24: the label file is named after the order', () => {
   assert.equal(labelFileName('PIC-000042'), 'etiquette-PIC-000042.pdf');
 });
 
-test('BO-R23: the screen tells the partner not to try again when the shipment exists', () => {
-  assert.match(actionProblem(502, 'label_not_fetched'), /Ne recommencez pas/);
+test('BO-R23: when the label could not be fetched, the screen offers to fetch it again, without a second shipment', () => {
+  const message = actionProblem(502, 'label_not_fetched');
+  assert.match(message, /Récupérer l'étiquette/);
+  assert.match(message, /pas de second envoi/);
+  assert.doesNotMatch(message, /Ne recommencez pas/);
+  assert.match(message, /site de Mondial Relay/);
 });

@@ -39,6 +39,11 @@ interface AdminOrderRow extends OrderRow {
   date_mise_a_jour: Date;
 }
 
+/** The detail also reads whether the label file is there. */
+interface AdminOrderDetailRow extends AdminOrderRow {
+  file_stored: boolean;
+}
+
 const ORDER_NUMBER = /^(?:PIC-?)?0*([1-9]\d*)$/i;
 
 /** % and _ typed by a partner are text, not wildcards. */
@@ -148,7 +153,7 @@ function dashboardUrl(paymentIntentId: string, appEnv: AppEnv): string | null {
   return `https://dashboard.stripe.com/${mode}payments/${encodeURIComponent(paymentIntentId)}`;
 }
 
-function toLabel(row: AdminOrderRow): AdminOrderLabel | null {
+function toLabel(row: AdminOrderDetailRow): AdminOrderLabel | null {
   if (row.transporteur !== 'mondial_relay' || !row.numero_expedition || !row.poids_grammes || !row.etiquette_creee_le) {
     return null;
   }
@@ -157,11 +162,12 @@ function toLabel(row: AdminOrderRow): AdminOrderLabel | null {
     shipmentNumber: row.numero_expedition,
     weightGrams: row.poids_grammes,
     createdAt: row.etiquette_creee_le.toISOString(),
+    fileStored: row.file_stored,
   };
 }
 
 function toDetail(
-  row: AdminOrderRow,
+  row: AdminOrderDetailRow,
   history: AdminHistoryEntry[],
   appEnv: AppEnv,
   labelsEnabled: boolean
@@ -240,7 +246,11 @@ export async function getOrderDetail(
   appEnv: AppEnv,
   labelsEnabled = false
 ): Promise<AdminOrderDetail | null> {
-  const order = await db.query<AdminOrderRow>(`SELECT ${ADMIN_ORDER_COLUMN_LIST} FROM commandes WHERE id = $1`, [id]);
+  // Whether the file is there, without reading it.
+  const order = await db.query<AdminOrderDetailRow>(
+    `SELECT ${ADMIN_ORDER_COLUMN_LIST}, etiquette IS NOT NULL AS file_stored FROM commandes WHERE id = $1`,
+    [id]
+  );
   if (!order.rows[0]) return null;
   const history = await db.query<{
     action: string;

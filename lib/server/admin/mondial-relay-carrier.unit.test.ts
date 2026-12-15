@@ -48,6 +48,8 @@ const SUCCESS = soap(
   '<STAT>0</STAT><ExpeditionNum>31000042</ExpeditionNum><URL_Etiquette>/ww2/PDF/StickerMaker2.aspx?ens=BDTEST1311&amp;expedition=31000042&amp;lg=FR&amp;format=A4&amp;crc=ABC</URL_Etiquette>'
 );
 const PDF = Buffer.from('%PDF-1.4\n%%EOF\n', 'latin1');
+const LABEL_PATH = '/ww2/PDF/StickerMaker2.aspx?ens=BDTEST1311&expedition=31000042&lg=FR&format=A4&crc=ABC';
+const never = new AbortController().signal;
 
 interface Call {
   url: string;
@@ -69,6 +71,21 @@ function fakeFetch(...answers: Array<Response | Error>) {
 const xml = (body: string, status = 200) => new Response(body, { status });
 const pdf = (bytes: Buffer = PDF) => new Response(new Uint8Array(bytes), { status: 200, headers: { 'content-type': 'application/pdf' } });
 
+const carrierWith = (impl: typeof fetch) => createMondialRelayCarrier(config, { fetch: impl });
+
+/** A network that answers nothing until the call's signal gives up. */
+const hangingFetch = (calls: string[]) =>
+  (async (url: string, init: RequestInit) => {
+    calls.push(url);
+    await new Promise((_, reject) => init.signal?.addEventListener('abort', () => reject(init.signal?.reason)));
+  }) as unknown as typeof fetch;
+
+const rejection = (promise: Promise<unknown>) =>
+  promise.then(
+    () => null,
+    (caught) => caught as Error
+  );
+
 async function failure(promise: Promise<unknown>): Promise<MondialRelayError> {
   const error = await promise.then(
     () => null,
@@ -78,19 +95,26 @@ async function failure(promise: Promise<unknown>): Promise<MondialRelayError> {
   return error;
 }
 
-test('BO-R22: success makes the shipment number and fetches the PDF from Mondial Relay', async () => {
-  const net = fakeFetch(xml(SUCCESS), pdf());
-  const label = await createMondialRelayCarrier(config, { fetch: net.impl }).createLabel(request);
-  assert.equal(label.shipmentNumber, '31000042');
-  assert.deepEqual(label.pdf, PDF);
+test('BO-R22: creating a shipment is one call, answering its number and what to fetch the label with', async () => {
+  const net = fakeFetch(xml(SUCCESS));
+  const shipment = await carrierWith(net.impl).createShipment(request, never);
+  assert.deepEqual(shipment, { shipmentNumber: '31000042', labelReference: LABEL_PATH });
   assert.equal(net.calls[0].url, 'https://api.mondialrelay.com/Web_Services.asmx');
-  assert.equal(net.calls[1].url, 'https://www.mondialrelay.fr/ww2/PDF/StickerMaker2.aspx?ens=BDTEST1311&expedition=31000042&lg=FR&format=A4&crc=ABC');
   assert.equal((net.calls[0].init.headers as Record<string, string>).SOAPAction, '"http://www.mondialrelay.fr/webservice/WSI2_CreationEtiquette"');
-  // One shipment: a single creation call, then a plain GET of the label.
-  assert.equal(net.calls.length, 2);
   assert.equal(net.calls[0].init.method, 'POST');
-  assert.equal(net.calls[1].init.method, undefined);
-  assert.equal(net.calls[1].init.body, undefined);
+  assert.equal(net.calls.length, 1, 'the label is not fetched yet');
+});
+
+test('BO-R24: the label is fetched with a plain GET at Mondial Relay, as often as asked, without a new shipment', async () => {
+  const net = fakeFetch(pdf(), pdf());
+  const carrier = carrierWith(net.impl);
+  assert.deepEqual(await carrier.fetchLabel(LABEL_PATH, never), PDF);
+  assert.deepEqual(await carrier.fetchLabel(LABEL_PATH, never), PDF);
+  for (const call of net.calls) {
+    assert.equal(call.url, `https://www.mondialrelay.fr${LABEL_PATH}`);
+    assert.equal(call.init.method, undefined);
+    assert.equal(call.init.body, undefined);
+  }
 });
 
 test('BO-D35: the destination language is the order\'s when the service knows it, else French', () => {
@@ -102,8 +126,8 @@ test('BO-D35: the destination language is the order\'s when the service knows it
 });
 
 test('BO-R22: the request names the pickup point, the weight, the order number and a valid hash', async () => {
-  const net = fakeFetch(xml(SUCCESS), pdf());
-  await createMondialRelayCarrier(config, { fetch: net.impl }).createLabel(request);
+  const net = fakeFetch(xml(SUCCESS));
+  await carrierWith(net.impl).createShipment(request, never);
   const body = String(net.calls[0].init.body);
   for (const part of [
     '<Enseigne>BDTEST13</Enseigne>',
@@ -152,7 +176,7 @@ test('the values are escaped in the XML and cleaned to what the service accepts'
 test('BO-R22: a relay that is not a number is refused before any call', async () => {
   const net = fakeFetch();
   const error = await failure(
-    createMondialRelayCarrier(config, { fetch: net.impl }).createLabel({ ...request, relay: { ...request.relay, id: 'AB12' } })
+    carrierWith(net.impl).createShipment({ ...request, relay: { ...request.relay, id: 'AB12' } }, never)
   );
   assert.equal(error.kind, 'malformed');
   assert.equal(net.calls.length, 0);
@@ -160,7 +184,7 @@ test('BO-R22: a relay that is not a number is refused before any call', async ()
 
 test('refused: the sandbox answer STAT 95 is a refusal with its code, and no second call', async () => {
   const net = fakeFetch(xml(SANDBOX_REFUSED));
-  const error = await failure(createMondialRelayCarrier(config, { fetch: net.impl }).createLabel(request));
+  const error = await failure(carrierWith(net.impl).createShipment(request, never));
   assert.equal(error.kind, 'refused');
   assert.equal(error.code, '95');
   assert.equal(net.calls.length, 1);
@@ -175,7 +199,6 @@ test('malformed: answers that cannot be read are refused, whatever the HTTP stat
     soap('<STAT>abc</STAT>'),
     soap('<STAT>0</STAT>'),
     soap('<STAT>0</STAT><ExpeditionNum>12/34</ExpeditionNum><URL_Etiquette>/x</URL_Etiquette>'),
-    soap('<STAT>0</STAT><ExpeditionNum>31000042</ExpeditionNum>'),
   ];
   for (const body of bad) {
     assert.throws(() => parseAnswer(body), (error) => error instanceof MondialRelayError && error.kind === 'malformed', body);
@@ -186,92 +209,66 @@ test('malformed: answers that cannot be read are refused, whatever the HTTP stat
 test('malformed: a label address outside Mondial Relay, or not https, is not fetched', async () => {
   for (const url of ['https://evil.example/label.pdf', 'http://www.mondialrelay.fr/x.pdf', 'https://www.mondialrelay.fr.evil.example/x', '//evil.example/x']) {
     assert.throws(() => resolveLabelUrl(url), (error) => error instanceof MondialRelayError && error.kind === 'malformed', url);
+    const net = fakeFetch();
+    assert.equal((await failure(carrierWith(net.impl).fetchLabel(url, never))).kind, 'malformed');
+    assert.equal(net.calls.length, 0, url);
   }
-  const net = fakeFetch(xml(soap('<STAT>0</STAT><ExpeditionNum>31000042</ExpeditionNum><URL_Etiquette>https://evil.example/x.pdf</URL_Etiquette>')));
-  const error = await failure(createMondialRelayCarrier(config, { fetch: net.impl }).createLabel(request));
-  assert.equal(error.kind, 'malformed');
+});
+
+test('BO-R23: an accepted shipment without a label address is still a shipment, with nothing to fetch it with', async () => {
+  const net = fakeFetch(xml(soap('<STAT>0</STAT><ExpeditionNum>31000042</ExpeditionNum>')));
+  const carrier = carrierWith(net.impl);
+  assert.deepEqual(await carrier.createShipment(request, never), { shipmentNumber: '31000042', labelReference: '' });
+  assert.equal((await failure(carrier.fetchLabel('', never))).kind, 'malformed');
   assert.equal(net.calls.length, 1);
 });
 
+test('BO-R23: a label address that will not be fetched does not lose the shipment', async () => {
+  for (const url of ['https://evil.example/x', 'http://www.mondialrelay.fr/x.pdf']) {
+    const net = fakeFetch(xml(soap(`<STAT>0</STAT><ExpeditionNum>31000042</ExpeditionNum><URL_Etiquette>${url}</URL_Etiquette>`)));
+    const carrier = carrierWith(net.impl);
+    const shipment = await carrier.createShipment(request, never);
+    assert.equal(shipment.shipmentNumber, '31000042', url);
+    assert.equal((await failure(carrier.fetchLabel(shipment.labelReference, never))).kind, 'malformed');
+    assert.equal(net.calls.length, 1, url);
+  }
+});
+
 test('malformed: a label that is not a PDF, or too big, is refused', async () => {
-  const html = fakeFetch(xml(SUCCESS), new Response('<html>Erreur</html>', { status: 200 }));
-  assert.equal((await failure(createMondialRelayCarrier(config, { fetch: html.impl }).createLabel(request))).kind, 'malformed');
-  const big = fakeFetch(xml(SUCCESS), pdf(Buffer.concat([PDF, Buffer.alloc(2_000_001)])));
-  assert.equal((await failure(createMondialRelayCarrier(config, { fetch: big.impl }).createLabel(request))).kind, 'malformed');
+  const html = fakeFetch(new Response('<html>Erreur</html>', { status: 200 }));
+  assert.equal((await failure(carrierWith(html.impl).fetchLabel(LABEL_PATH, never))).kind, 'malformed');
+  const big = fakeFetch(pdf(Buffer.concat([PDF, Buffer.alloc(2_000_001)])));
+  assert.equal((await failure(carrierWith(big.impl).fetchLabel(LABEL_PATH, never))).kind, 'malformed');
 });
 
 test('unreachable: a network error or an HTTP error is a failure, a SOAP fault included', async () => {
   const down = fakeFetch(new TypeError('fetch failed'));
-  assert.equal((await failure(createMondialRelayCarrier(config, { fetch: down.impl }).createLabel(request))).kind, 'unreachable');
+  assert.equal((await failure(carrierWith(down.impl).createShipment(request, never))).kind, 'unreachable');
   const fault = fakeFetch(xml('<soap:Fault><faultstring>boom</faultstring></soap:Fault>', 500));
-  const error = await failure(createMondialRelayCarrier(config, { fetch: fault.impl }).createLabel(request));
-  assert.equal(error.kind, 'unreachable');
-  const noLabel = fakeFetch(xml(SUCCESS), new Response('', { status: 404 }));
-  assert.equal((await failure(createMondialRelayCarrier(config, { fetch: noLabel.impl }).createLabel(request))).kind, 'unreachable');
+  assert.equal((await failure(carrierWith(fault.impl).createShipment(request, never))).kind, 'unreachable');
+  const noLabel = fakeFetch(new Response('', { status: 404 }));
+  assert.equal((await failure(carrierWith(noLabel.impl).fetchLabel(LABEL_PATH, never))).kind, 'unreachable');
 });
 
-test('BO-R23: a call that times out ends in a TimeoutError, is not retried, and sends nothing twice', { timeout: 2000 }, async () => {
-  const calls: number[] = [];
-  const hanging = (async (_url: string, init: RequestInit) => {
-    calls.push(Date.now());
-    await new Promise((_, reject) => init.signal?.addEventListener('abort', () => reject(init.signal?.reason)));
-  }) as unknown as typeof fetch;
-  const error = await createMondialRelayCarrier(config, { fetch: hanging, deadlineMs: 30 })
-    .createLabel(request)
-    .then(
-      () => null,
-      (caught) => caught
-    );
-  assert.equal((error as Error | null)?.name, 'TimeoutError');
+test('BO-R23: a call that times out ends in a TimeoutError and is made once', { timeout: 2000 }, async () => {
+  const calls: string[] = [];
+  const carrier = carrierWith(hangingFetch(calls));
+  assert.equal((await rejection(carrier.createShipment(request, AbortSignal.timeout(30))))?.name, 'TimeoutError');
   assert.equal(calls.length, 1, 'the create call is made once');
+  assert.equal((await rejection(carrier.fetchLabel(LABEL_PATH, AbortSignal.timeout(30))))?.name, 'TimeoutError');
+  assert.equal(calls.length, 2);
 });
 
-test('BO-R23: a timeout on the label download (the shipment exists) is a TimeoutError, one deadline for both calls', { timeout: 2000 }, async () => {
-  const calls: Array<{ url: string; signal?: AbortSignal | null }> = [];
-  const slow = (async (url: string, init: RequestInit) => {
-    calls.push({ url, signal: init.signal });
-    if (calls.length === 1) {
-      await new Promise((resolve) => setTimeout(resolve, 60));
-      return xml(SUCCESS);
-    }
-    await new Promise((_, reject) => init.signal?.addEventListener('abort', () => reject(init.signal?.reason)));
-  }) as unknown as typeof fetch;
-  const started = Date.now();
-  const error = await createMondialRelayCarrier(config, { fetch: slow, deadlineMs: 80 })
-    .createLabel(request)
-    .then(
-      () => null,
-      (caught) => caught
-    );
-  assert.equal((error as Error | null)?.name, 'TimeoutError');
-  assert.equal(calls.length, 2, 'the shipment is not requested again');
-  assert.ok(Date.now() - started < 400, 'the second call had only what was left of the 80 ms');
-  assert.equal(calls[1].signal, calls[0].signal, 'one deadline for both calls');
-  assert.equal((error as { shipmentNumber?: string }).shipmentNumber, '31000042');
+test('BO-D35: one request has 15 seconds for all its calls, unless said otherwise', () => {
+  assert.equal(createMondialRelayCarrier(config).deadlineMs, 15_000);
+  assert.equal(createMondialRelayCarrier(config, { deadlineMs: 30 }).deadlineMs, 30);
 });
 
-test('BO-R23: a failure after the shipment was made carries its number', async () => {
-  for (const second of [new Response('', { status: 404 }), new Response('<html></html>', { status: 200 }), new TypeError('reset')]) {
-    const net = fakeFetch(xml(SUCCESS), second);
-    const error = await createMondialRelayCarrier(config, { fetch: net.impl })
-      .createLabel(request)
-      .then(
-        () => null,
-        (caught) => caught
-      );
-    assert.equal((error as { shipmentNumber?: string }).shipmentNumber, '31000042');
-  }
-  const outside = fakeFetch(xml(soap('<STAT>0</STAT><ExpeditionNum>31000042</ExpeditionNum><URL_Etiquette>https://evil.example/x</URL_Etiquette>')));
-  const error = await failure(createMondialRelayCarrier(config, { fetch: outside.impl }).createLabel(request));
-  assert.equal((error as unknown as { shipmentNumber?: string }).shipmentNumber, '31000042');
-  // Before the shipment, nothing to report.
-  const refused = await failure(createMondialRelayCarrier(config, { fetch: fakeFetch(xml(SANDBOX_REFUSED)).impl }).createLabel(request));
-  assert.equal((refused as unknown as { shipmentNumber?: string }).shipmentNumber, undefined);
-});
-
-test('the call does not follow redirects', async () => {
+test('the calls do not follow redirects', async () => {
   const net = fakeFetch(xml(SUCCESS), pdf());
-  await createMondialRelayCarrier(config, { fetch: net.impl }).createLabel(request);
+  const carrier = carrierWith(net.impl);
+  const { labelReference } = await carrier.createShipment(request, never);
+  await carrier.fetchLabel(labelReference, never);
   assert.equal(net.calls[0].init.redirect, 'error');
   assert.equal(net.calls[1].init.redirect, 'error');
 });

@@ -41,6 +41,7 @@ export const ADMIN_ORDER_COLUMNS = [
   'numero_expedition',
   'poids_grammes',
   'etiquette_creee_le',
+  'etiquette_url',
   'date_creation',
   'date_mise_a_jour',
 ] as const;
