@@ -223,9 +223,9 @@ None blocks S1 to S4. Q1 blocks the real Mondial Relay adapter only (end of S5).
   queries name their columns (`lib/server/admin/columns.ts`, compared with the table by a test) instead of
   `SELECT *`, so that no list, export or detail reads a PDF. Why: BO-R24 (reprint without the carrier; a
   carrier's link may expire). Alternatives: the carrier's link; a table of its own (a schema addition
-  beyond the contract). Known limit: the shop's own `SELECT *` of an order (payment path, untouched) reads
-  the file of an order that has one. Since BO-D34 only `findOrderByPublicId` names its columns; the payment
-  webhook's two other reads (`SELECT *` for the failure notice, `RETURNING *` for the confirmation claim) still do.
+  beyond the contract). The shop's reads of an order name their columns too (`ORDER_ROW_COLUMNS`), so none
+  loads the file: `findOrderByPublicId` since BO-D34, the payment webhook's two reads (failure notice,
+  confirmation claim) since the owner approved that change to the payment path (by: me, 2026-12-13).
 - BO-D31 (by: agent, from S5; confirmed by: me, 2026-12-12): one shipment per order (BO-R23) by locking the order's row (`FOR UPDATE`)
   while the carrier is called, 20 seconds at most. A second request waits, then returns the existing label
   whatever the weight it asked or the order's status by then. If the carrier fails or times out, nothing is
@@ -254,11 +254,12 @@ None blocks S1 to S4. Q1 blocks the real Mondial Relay adapter only (end of S5).
   `publicId`; the SMTP transport of the shared mailer has connection, greeting, socket and DNS timeouts, so a
   mail server answering late fails the send instead of hanging it (the shop's emails otherwise behave as
   before); the shop's own read of an order (`findOrderByPublicId`) names its columns, so it never loads a
-  label's PDF. That last one is the only change to the payment path, approved.
+  label's PDF. That last one was the only change to the payment path in these follow-ups, approved.
   Known limits: the timeouts bound each step (the socket after 20 s of silence), not the whole send, so a
   server that answers very slowly can still outlast the function's 30 s, as BO-D25 says; and a server that
   accepts a message but answers late can now lead to a second confirmation email, where the old 10-minute
-  default most likely lost it. The payment webhook's two other full reads of an order are left as they are.
+  default most likely lost it. The payment webhook's two other full reads of an order were left as they were
+  then (named since, see BO-D30).
 
 - BO-D34 (by: me, 2026-12-12): BO-Q1 is answered in part: the real adapter is Mondial Relay's SOAP web service
   `WSI2_CreationEtiquette`, for pickup-point deliveries only. Why: the owner's choice, to try the older service

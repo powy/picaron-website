@@ -17,7 +17,7 @@ import { withTransaction } from '../db';
 import { buildOrderConfirmationEmail } from '../email/order-confirmation';
 import { buildTeamNotificationEmail, type TeamNotificationKind } from '../email/order-notification';
 import type { SendEmail } from '../email/mailer';
-import type { OrderRow } from '../orders/get-order';
+import { ORDER_ROW_COLUMNS, type OrderRow } from '../orders/get-order';
 import type { PaymentEvent } from './provider';
 
 export interface PaymentEventDeps {
@@ -125,7 +125,10 @@ export async function handlePaymentEvent(deps: PaymentEventDeps, event: PaymentE
     deps.teamNotification
   ) {
     try {
-      const failed = await deps.pool.query<OrderRow>('SELECT * FROM commandes WHERE id = $1', [result.orderId]);
+      const failed = await deps.pool.query<OrderRow>(
+        `SELECT ${ORDER_ROW_COLUMNS.join(', ')} FROM commandes WHERE id = $1`,
+        [result.orderId]
+      );
       if (failed.rows[0]) await notifyTeam(deps, failed.rows[0], 'failed', event.failureCode);
     } catch (error) {
       log.error(`[payment] order ${result.orderId}: failure notification not sent — ${(error as Error).message}`);
@@ -143,7 +146,7 @@ function notifyTeam(deps: PaymentEventDeps, order: OrderRow, kind: TeamNotificat
 async function sendConfirmationOnce(deps: PaymentEventDeps, orderId: number): Promise<boolean> {
   const claimed = await deps.pool.query<OrderRow>(
     `UPDATE commandes SET email_confirmation_envoye_le = now()
-     WHERE id = $1 AND email_confirmation_envoye_le IS NULL RETURNING *`,
+     WHERE id = $1 AND email_confirmation_envoye_le IS NULL RETURNING ${ORDER_ROW_COLUMNS.join(', ')}`,
     [orderId]
   );
   const order = claimed.rows[0];
