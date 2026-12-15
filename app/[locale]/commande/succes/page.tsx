@@ -14,7 +14,7 @@ import { useCart } from '@/lib/cart-context';
 import { ApiError, getOrder } from '@/lib/checkout/api-client';
 import type { OrderSummary } from '@/lib/checkout/order';
 import { clearCheckoutSession } from '@/lib/checkout/session-keys';
-import { CART_SHOP_PATH } from '@/lib/shop-mode';
+import { CART_SHOP_PATH } from '@/lib/cart-shop-path';
 
 // Outline icons (24×24, stroke), one visual style for the whole "next steps" box.
 const STEP_ICON_PATHS = {

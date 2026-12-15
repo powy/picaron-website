@@ -8,7 +8,7 @@ import { useCart } from '@/lib/cart-context';
 import { PRODUCTS, ProductId, formatPriceCents } from '@/lib/products';
 import { isChristmasNoticeVisible } from '@/lib/christmas-notice';
 import { computeShippingCents, countFreeNovels } from '@/lib/shipping';
-import { CART_SHOP_PATH } from '@/lib/shop-mode';
+import { CART_SHOP_PATH } from '@/lib/cart-shop-path';
 import { useShippingMethod, ShippingMethod } from '@/lib/use-shipping-method';
 import CartItemRow from '@/components/cart/CartItemRow';
 import FranceOnlyNotice from '@/components/checkout/FranceOnlyNotice';

@@ -8,7 +8,7 @@ import { Suspense } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { CART_SHOP_PATH } from '@/lib/shop-mode';
+import { CART_SHOP_PATH } from '@/lib/cart-shop-path';
 
 export default function CancelPage() {
   return (

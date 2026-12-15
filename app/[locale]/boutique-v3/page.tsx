@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import CartShop from '@/components/shop/CartShop';
 import LegacyShopGate from '@/components/shop/LegacyShopGate';
+import { HIDDEN_SHOP_PATH } from '@/lib/cart-shop-path';
 import { pageMetadata } from '@/lib/seo';
-import { HIDDEN_SHOP_PATH, isHiddenCartShop } from '@/lib/shop-mode';
+import { isHiddenCartShop } from '@/lib/shop-mode';
 
 // FLAG-CLEANUP(hidden-cart): remove this page once the v3 shop is on /boutique.
 // The v3 shop, tested beside the live one (lib/shop-mode.ts). Never link to it

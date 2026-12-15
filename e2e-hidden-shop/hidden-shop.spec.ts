@@ -115,6 +115,19 @@ test.describe('the hidden shop cannot be found', () => {
     await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
   });
 
+  for (const path of ['/fr/boutique', '/fr/boucaniers/presentation']) {
+    test(`no script of ${path} contains its address`, async ({ request }) => {
+      const html = await (await request.get(path)).text();
+      const scripts = [...new Set(html.match(/\/_next\/static\/[^"\\]+\.js/g))];
+      expect(scripts.length).toBeGreaterThan(0);
+      for (const script of scripts) {
+        const response = await request.get(script);
+        expect(response.status()).toBe(200);
+        expect((await response.text()).includes('boutique-v3'), script).toBe(false);
+      }
+    });
+  }
+
   test('only the cart and checkout pages mention its address', () => {
     const publicText = (readdirSync('out', { recursive: true }) as string[]).filter(
       (file) => /\.(html|xml)$/.test(file) || ['robots.txt', '_redirects', '_headers'].includes(file)
