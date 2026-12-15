@@ -20,6 +20,10 @@ cp .env.example .env.local     # then fill in the keys (Stripe in test mode)
 npm run dev                    # http://localhost:3000, order API on port 3001
 ```
 
+`NEXT_PUBLIC_SHOP_MODE` picks the shop (`lib/shop-mode.ts`). Without it the site shows the old shop,
+whose buttons open live Stripe payment pages, even locally. With `NEXT_PUBLIC_SHOP_MODE=hidden-cart`
+in `.env.local`, the new shop is also at http://localhost:3000/fr/boutique-v3.
+
 ## Useful commands
 
 | Command | Purpose |

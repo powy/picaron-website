@@ -8,12 +8,18 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import OrderSummaryCard from '@/components/checkout/OrderSummaryCard';
 import { useCart } from '@/lib/cart-context';
 import { ApiError, getOrder } from '@/lib/checkout/api-client';
 import type { OrderSummary } from '@/lib/checkout/order';
 import { clearCheckoutSession } from '@/lib/checkout/session-keys';
+
+// FLAG-CLEANUP(hidden-cart): back to a plain <Link> to /boutique.
+// Loaded only when shown: the live shop's customers get this page's script too,
+// and it must not contain the hidden shop's address.
+const CartShopLink = dynamic(() => import('@/components/shop/CartShopLink'));
 
 // Outline icons (24×24, stroke), one visual style for the whole "next steps" box.
 const STEP_ICON_PATHS = {
@@ -111,9 +117,9 @@ function SuccessContent() {
     return (
       <div className="mt-16 text-center stack-y-4">
         <p className="text-ink">{t('notFound')}</p>
-        <Link href={`/${locale}/boutique`} className="link-pirate">
+        <CartShopLink locale={locale} className="link-pirate">
           {t('backShop')}
-        </Link>
+        </CartShopLink>
       </div>
     );
   }
@@ -170,9 +176,9 @@ function SuccessContent() {
           </div>
         )}
 
-        <Link href={`/${locale}/boutique`} className="link-pirate inline-block">
+        <CartShopLink locale={locale} className="link-pirate inline-block">
           {t('backShop')}
-        </Link>
+        </CartShopLink>
         {contact}
       </div>
     </div>

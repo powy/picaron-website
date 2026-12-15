@@ -3,9 +3,10 @@
 // Production: drops the Mondial Relay proof-of-concept page.
 // Elsewhere: adds a Cloudflare _headers file so the site is never indexed
 // (app/robots.ts covers robots.txt).
-// Everywhere: adds the prefetch files under the names the browser asks for, and
-// the 404 pages. Cloudflare serves the closest 404.html, so /en/nope gets the
-// English one; addresses without a language get the English one.
+// Everywhere: adds the prefetch files under the names the browser asks for,
+// removes the lists of routes, and adds the 404 pages. Cloudflare serves the
+// closest 404.html, so /en/nope gets the English one; addresses without a
+// language get the English one.
 
 import { copyFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
@@ -32,6 +33,13 @@ function copyPrefetchFiles(dir) {
 }
 
 copyPrefetchFiles(outDir);
+
+// Next.js also writes lists of every route (_ssgManifest.js...) that no page
+// loads. They would give away pages that are not linked (lib/shop-mode.ts).
+const staticDir = join(outDir, '_next', 'static');
+for (const file of readdirSync(staticDir, { recursive: true })) {
+  if (file.endsWith('Manifest.js')) rmSync(join(staticDir, file));
+}
 
 for (const locale of ['fr', 'en']) {
   copyFileSync(join(outDir, locale, 'introuvable.html'), join(outDir, locale, '404.html'));

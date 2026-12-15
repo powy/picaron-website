@@ -69,7 +69,8 @@ export default function Navigation() {
   const locale = useLocale()
   const pathname = usePathname()
   const { itemCount: cartItemCount } = useCart()
-  // The old shop (lib/shop-mode.ts) has no cart, so no count on the shop link.
+  // Only once the v3 shop is the public one (lib/shop-mode.ts): while it is
+  // hidden, the menu must not show that a cart exists.
   const itemCount = isCartShop ? cartItemCount : 0
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [dropdownOpen, setDropdownOpen] = useState<string | null>(null) // desktop

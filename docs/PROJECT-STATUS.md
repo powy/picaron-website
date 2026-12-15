@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Last updated** | 2026-12-12 |
+| **Last updated** | 2026-12-15 |
 | **Scope** | Goals, decisions, current state and open work for the Picaron website |
 | **Audience** | Anyone working on the project, including AI coding agents |
 
@@ -27,7 +27,7 @@ Launch v3 on Cloudflare with minimal risk. v2 stays live and unchanged until v3 
 ### Architecture (v3)
 
 - **Website:** Next.js static export, deployed on Cloudflare Pages. It receives public `NEXT_PUBLIC_*` values only.
-- **Shop mode:** `NEXT_PUBLIC_SHOP_MODE`, read at build time (`lib/shop-mode.ts`): `cart` for the v3 shop, anything else for the v2 shop.
+- **Shop mode:** `NEXT_PUBLIC_SHOP_MODE`, read at build time (`lib/shop-mode.ts`): `hidden-cart` for the v2 shop on `/boutique` and the v3 shop at the unlinked address `/fr/boutique-v3`, `cart` for the v3 shop on `/boutique`, anything else for the v2 shop alone.
 - **Order API:** Scaleway serverless function (`functions/api/`).
 - **Order back-office:** static screens in French (`admin/`) on their own Cloudflare Pages project behind Cloudflare Access, a relay (`admin/functions/`) and a separate Scaleway `admin` function (`functions/admin/`). Built, not deployed (section 6.1).
 - **Database:** Scaleway Serverless SQL (PostgreSQL).
@@ -96,6 +96,7 @@ Terraform must run from one workstation only, otherwise the states diverge.
 | 2026-12-03 | Search engines are given `https://picaron.fr` addresses. An untranslated `/en` page names the French page as canonical and stays out of the sitemap (PRs #40, #41). |
 | 2026-12-12 | Order back-office: hosted behind Cloudflare Access, with its own screens and admin function, separate from the public shop. All its decisions are in [`docs/specs/BO-backoffice.md`](specs/BO-backoffice.md) (PR #46). |
 | 2026-12-12 | Mondial Relay labels: try the SOAP web service first, for pickup-point deliveries only (BO-Q1 in the spec). |
+| 2026-12-15 | The live Stripe shop stays on while the v3 shop is tested in real conditions beside it (`NEXT_PUBLIC_SHOP_MODE=hidden-cart`). No page, menu, sitemap or `robots.txt` gives the v3 address; its pages ask not to be indexed. The address is unlinked, not protected: anyone who has it can open it. The cart and its count stay out of the top bar until the v3 shop is proven. French first. |
 | Standing | Full-width images keep their native resolution. File size is reduced with AVIF/WebP and responsive `srcset`, not by capping the width. |
 
 ---
@@ -127,7 +128,7 @@ The steps that need accounts, secrets or a deployment are the owner's.
 
 - [ ] Confirm that the `pages.dev` address is listed in `allowed_origins` for the staging API. Without it, orders fail from the staging site.
 - [ ] Add the custom domain `staging.picaron.fr` in Cloudflare Pages, then add it to `allowed_origins`.
-- [ ] Set `NEXT_PUBLIC_SHOP_MODE=cart` on the staging Pages project. Without it, staging shows the v2 shop, whose buttons open **live** Stripe Payment Links.
+- [ ] Set `NEXT_PUBLIC_SHOP_MODE=hidden-cart` on the staging Pages project, and test the v3 shop at `/fr/boutique-v3`. `/fr/boutique` is the v2 shop, whose buttons open **live** Stripe Payment Links, on staging too.
 - [ ] Apply the database schema to the staging database (`DATABASE_URL='postgres://...' npm run db:setup`), then redeploy the order API ([`infra/terraform/README.md`](../infra/terraform/README.md)). The same apply creates the back-office's `admin` function, which stays unconfigured until section 5.7.
 - [ ] Update `staging` from `main`.
 - [ ] Run a full test order (card `4242 4242 4242 4242`). It also covers the updated Stripe card form, which the tests do not (they use the mock payment).
@@ -139,7 +140,7 @@ The steps that need accounts, secrets or a deployment are the owner's.
 - [ ] Scaleway: production database access key.
 - [ ] Terraform: production workspace with `prod.tfvars` and `prod.secrets.env`.
 - [ ] Cloudflare Pages: production project, fed by a new `production` branch.
-- [ ] Choose the shop mode at launch: `cart`, or the v2 shop (default). The two charge different shipping (`lib/shipping.ts`, `lib/shop-mode.ts`).
+- [ ] Set `NEXT_PUBLIC_SHOP_MODE=hidden-cart` for the real-conditions test, then `cart` once the v3 shop is proven (it also turns on the cart count in the top bar). The two shops charge different shipping (`lib/shipping.ts`, `lib/shop-mode.ts`).
 - [ ] Decide the handling and packaging costs, not included in the cart's shipping rates.
 
 ### 5.3 Email

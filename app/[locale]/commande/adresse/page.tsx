@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useCart } from '@/lib/cart-context';
 import { PRODUCTS, formatPriceCents } from '@/lib/products';
 import { computeShippingCents } from '@/lib/shipping';
+import { CART_SHOP_PATH } from '@/lib/cart-shop-path';
 import { useSessionState } from '@/lib/use-session-state';
 import { useShippingMethod } from '@/lib/use-shipping-method';
 import MondialRelayPicker, { ParcelShopData } from '@/components/checkout/MondialRelayPicker';
@@ -67,7 +68,7 @@ export default function CommandeAdressePage() {
         <div className="max-w-2xl mx-auto px-4 py-16 text-center stack-y-4">
           <p className="text-2xl font-oldstyle text-pirate-red">{tCart('empty.title')}</p>
           <p className="text-lg text-ink">{tCart('empty.message')}</p>
-          <Link href={`/${locale}/boutique`} className="btn-primary-rounded inline-block mt-4">
+          <Link href={`/${locale}${CART_SHOP_PATH}`} className="btn-primary-rounded inline-block mt-4">
             {tCart('empty.cta')}
           </Link>
         </div>
