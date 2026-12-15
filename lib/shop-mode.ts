@@ -4,13 +4,23 @@ import type { ShippingMethod } from '@/lib/checkout/order';
 //
 // - 'legacy' (default): the v2 shop. Its buttons go to Stripe Payment Links,
 //   which take the order, the address and the payment. No cart, no order API.
+// - 'hidden-cart': the v2 shop stays on /boutique for customers, and the v3 shop
+//   is at HIDDEN_SHOP_PATH to be tested in real conditions. No page, menu,
+//   sitemap or robots.txt mentions that address, and the menu shows no cart.
 // - 'cart': the v3 shop, with its own cart, delivery choice and order API.
 //
-// Anything other than 'cart' means 'legacy', so a build that forgets the
-// variable never shows a cart that cannot take orders.
-export type ShopMode = 'legacy' | 'cart';
+// Any other value means 'legacy', so a build that forgets the variable never
+// shows a cart that cannot take orders.
+export type ShopMode = 'legacy' | 'hidden-cart' | 'cart';
 
-export const SHOP_MODE: ShopMode = process.env.NEXT_PUBLIC_SHOP_MODE === 'cart' ? 'cart' : 'legacy';
+/** Where the v3 shop is in 'hidden-cart' mode, after the language (/fr/boutique-v3). */
+export const HIDDEN_SHOP_PATH = '/boutique-v3';
+
+export function parseShopMode(value: string | undefined): ShopMode {
+  return value === 'cart' ? 'cart' : 'legacy';
+}
+
+export const SHOP_MODE: ShopMode = parseShopMode(process.env.NEXT_PUBLIC_SHOP_MODE);
 
 export const isCartShop = SHOP_MODE === 'cart';
 
