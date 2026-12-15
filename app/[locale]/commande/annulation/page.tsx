@@ -7,8 +7,13 @@
 import { Suspense } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { CART_SHOP_PATH } from '@/lib/cart-shop-path';
+
+// FLAG-CLEANUP(hidden-cart): back to a plain <Link> to /boutique.
+// Loaded only when shown: the live shop's customers get this page's script too,
+// and it must not contain the hidden shop's address.
+const CartShopLink = dynamic(() => import('@/components/shop/CartShopLink'));
 
 export default function CancelPage() {
   return (
@@ -56,8 +61,8 @@ function CancelContent() {
               </div>
             )}
 
-            <Link
-              href={`/${locale}${CART_SHOP_PATH}`}
+            <CartShopLink
+              locale={locale}
               className={
                 publicId
                   ? 'text-pirate-red hover:underline font-oldstyle'
@@ -65,7 +70,7 @@ function CancelContent() {
               }
             >
               {t('backShop')}
-            </Link>
+            </CartShopLink>
 
             <div>
               <Link href={`/${locale}`} className="text-pirate-red hover:underline font-oldstyle">

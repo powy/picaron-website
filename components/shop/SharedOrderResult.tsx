@@ -15,9 +15,13 @@ interface SharedOrderResultProps {
   children: ReactNode;
 }
 
+/** The v3 page when the address has `?order=`, otherwise the v2 one. */
 export default function SharedOrderResult(props: SharedOrderResultProps) {
+  // The address is only known in the browser. Until then the cancel page shows
+  // the live shop's version, as the static page always did; the v2 confirmation
+  // reads the address too, so it has nothing to show earlier.
   return (
-    <Suspense>
+    <Suspense fallback={props.kind === 'cancel' ? <LegacyShopGate kind="cancel" /> : null}>
       <ResultOfTheShopUsed {...props} />
     </Suspense>
   );

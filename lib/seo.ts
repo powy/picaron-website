@@ -52,6 +52,7 @@ export function languageAlternates(path: string): Record<string, string> {
   }
 }
 
+// FLAG-CLEANUP(hidden-cart): remove the `follow` option, links are always followed.
 /**
  * Metadata for one page. `index: false` for pages that must stay out of
  * search results (cart, checkout, order result, 404, placeholders); they

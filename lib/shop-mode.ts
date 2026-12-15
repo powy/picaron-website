@@ -12,6 +12,7 @@ import type { ShippingMethod } from '@/lib/checkout/order';
 //
 // Any other value means 'legacy', so a build that forgets the variable never
 // shows a cart that cannot take orders.
+// FLAG-CLEANUP(hidden-cart): remove 'hidden-cart' here, above and in parseShopMode.
 export type ShopMode = 'legacy' | 'hidden-cart' | 'cart';
 
 export function parseShopMode(value: string | undefined): ShopMode {
@@ -27,6 +28,11 @@ export const isCartShop = SHOP_MODE === 'cart';
 /** The v3 shop is at its hidden address, beside the v2 shop. */
 export const isHiddenCartShop = SHOP_MODE === 'hidden-cart';
 
+// FLAG-CLEANUP(hidden-cart): replace with isCartShop.
+/** The cart and checkout pages work; otherwise they send visitors to the shop. */
+export const hasCartPages = isCartShop || isHiddenCartShop;
+
+// FLAG-CLEANUP(hidden-cart): replace with { index: false }.
 /**
  * Search engine rule of the cart and checkout pages. They link to the v3 shop,
  * so while it is hidden their links are not followed. robots.txt must not list

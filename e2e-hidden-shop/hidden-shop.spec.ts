@@ -1,6 +1,7 @@
 // The v3 shop at its hidden address, next to the live Stripe shop: customers
 // see no difference, nothing points to the hidden shop, and a whole purchase
 // can be made from it. Offline test mode, as in e2e/checkout.spec.ts.
+// FLAG-CLEANUP(hidden-cart): remove this folder once the v3 shop is on /boutique.
 
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -67,6 +68,20 @@ test.describe('the live shop does not change', () => {
   });
 });
 
+test.describe('the live return pages are served as before', () => {
+  for (const path of ['/fr/commande/succes', '/fr/commande/annulation']) {
+    test(`${path} keeps its search engine rule`, async ({ request }) => {
+      const html = await (await request.get(path)).text();
+      expect(html.match(/<meta name="robots" content="([^"]*)"/)?.[1]).toBe('noindex, follow');
+    });
+  }
+
+  test('the cancel page shows its text before any script runs', async ({ request }) => {
+    const html = await (await request.get('/fr/commande/annulation')).text();
+    expect(html.includes('<h1 class="title-page">Commande annulée</h1>')).toBe(true);
+  });
+});
+
 test.describe('a purchase from the hidden shop', () => {
   test('goes from the product to the paid order, and back to the hidden shop', async ({ page }) => {
     await orderToPaymentStep(page);
@@ -115,9 +130,16 @@ test.describe('the hidden shop cannot be found', () => {
     await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
   });
 
-  for (const path of ['/fr/boutique', '/fr/boucaniers/presentation']) {
-    test(`no script of ${path} contains its address`, async ({ request }) => {
+  // The last two are where the live shop's customers come back from Stripe.
+  for (const path of [
+    '/fr/boutique',
+    '/fr/boucaniers/presentation',
+    '/fr/commande/succes',
+    '/fr/commande/annulation',
+  ]) {
+    test(`${path} and its scripts do not contain its address`, async ({ request }) => {
       const html = await (await request.get(path)).text();
+      expect(html.includes('boutique-v3')).toBe(false);
       const scripts = [...new Set(html.match(/\/_next\/static\/[^"\\]+\.js/g))];
       expect(scripts.length).toBeGreaterThan(0);
       for (const script of scripts) {
@@ -127,6 +149,11 @@ test.describe('the hidden shop cannot be found', () => {
       }
     });
   }
+
+  test('no build file lists every page of the site', () => {
+    const buildFiles = readdirSync('out/_next/static', { recursive: true }) as string[];
+    expect(buildFiles.filter((name) => name.endsWith('Manifest.js'))).toEqual([]);
+  });
 
   test('only the cart and checkout pages mention its address', () => {
     const publicText = (readdirSync('out', { recursive: true }) as string[]).filter(
