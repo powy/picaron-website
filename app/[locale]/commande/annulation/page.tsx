@@ -8,6 +8,7 @@ import { Suspense } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
+import { CART_SHOP_PATH } from '@/lib/shop-mode';
 
 export default function CancelPage() {
   return (
@@ -56,7 +57,7 @@ function CancelContent() {
             )}
 
             <Link
-              href={`/${locale}/boutique`}
+              href={`/${locale}${CART_SHOP_PATH}`}
               className={
                 publicId
                   ? 'text-pirate-red hover:underline font-oldstyle'

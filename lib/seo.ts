@@ -55,13 +55,13 @@ export function languageAlternates(path: string): Record<string, string> {
 /**
  * Metadata for one page. `index: false` for pages that must stay out of
  * search results (cart, checkout, order result, 404, placeholders); they
- * still get a title and their links are still followed.
+ * still get a title and their links are still followed, unless `follow: false`.
  */
 export async function pageMetadata(
   locale: string,
   key: string,
   path: string,
-  { index = true }: { index?: boolean } = {}
+  { index = true, follow = true }: { index?: boolean; follow?: boolean } = {}
 ): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: 'metadata' })
   const title = t(`${key}.title`)
@@ -83,6 +83,6 @@ export async function pageMetadata(
       images: [{ ...SHARE_IMAGE, alt: t('shareImageAlt') }],
     },
     twitter: { card: 'summary_large_image', title, description },
-    ...(index ? {} : { robots: { index: false, follow: true } }),
+    ...(index ? {} : { robots: { index: false, follow } }),
   }
 }

@@ -14,6 +14,7 @@ import { useCart } from '@/lib/cart-context';
 import { ApiError, getOrder } from '@/lib/checkout/api-client';
 import type { OrderSummary } from '@/lib/checkout/order';
 import { clearCheckoutSession } from '@/lib/checkout/session-keys';
+import { CART_SHOP_PATH } from '@/lib/shop-mode';
 
 // Outline icons (24×24, stroke), one visual style for the whole "next steps" box.
 const STEP_ICON_PATHS = {
@@ -111,7 +112,7 @@ function SuccessContent() {
     return (
       <div className="mt-16 text-center stack-y-4">
         <p className="text-ink">{t('notFound')}</p>
-        <Link href={`/${locale}/boutique`} className="link-pirate">
+        <Link href={`/${locale}${CART_SHOP_PATH}`} className="link-pirate">
           {t('backShop')}
         </Link>
       </div>
@@ -170,7 +171,7 @@ function SuccessContent() {
           </div>
         )}
 
-        <Link href={`/${locale}/boutique`} className="link-pirate inline-block">
+        <Link href={`/${locale}${CART_SHOP_PATH}`} className="link-pirate inline-block">
           {t('backShop')}
         </Link>
         {contact}
