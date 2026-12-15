@@ -530,27 +530,27 @@ export default function HomePage({ params }: { params: Promise<{ locale: string 
             <div className="relative z-10 flex items-center min-h-[1200px] md:min-h-[950px] lg:min-h-[1500px]">
               <div className="mx-auto px-4 pt-24 md:py-20 w-full">
                 <div className="stack-y-6 mx-auto ">
-                    {/* Grid: 2 columns for text+ image on right. TODO: center the thing, currently i had to add an extra 3rd column to have an aliignment, it's bad.*/}
-                    <div className="grid grid-cols-[1fr_0.5fr] md:grid-cols-[1fr_0.25fr_0.25fr] gap-2 md:gap-4 lg:gap-4 items-center ">
+                    {/* Title and image on its right, centred as a pair */}
+                    <div className="flex justify-center gap-2 md:gap-4 lg:gap-4 items-center">
                         <h3 className="heading-section-on-dark text-right self-end">GAMEPLAY SOPHISTIQUÉ</h3>
                         <Image
                           src="/boucanier3/boucaniers 3_fichiers/9-zephyr.webp"
                           alt="Mécanisme de fouille"
                           width={605}
                           height={340}
-                          className="w-full h-auto"
+                          className="shrink-0 w-1/3 md:w-1/6 h-auto"
                         />
                     </div>
-                    {/* Grid: 3 column for tex t+ image on each side TODO: in mobile, put both icon on an extra row on top*/}
-                    <div className="grid grid-cols-[0.5fr_1fr] md:grid-cols-[0.25fr_1fr_0.25fr] gap-2 md:gap-4 lg:gap-4 items-center">
+                    {/* Text with an image on each side; on a phone, both images on a row above it */}
+                    <div className="grid grid-cols-2 md:grid-cols-[0.25fr_1fr_0.25fr] gap-2 md:gap-4 lg:gap-4 items-center">
                         <Image
                           src="/boucanier3/boucaniers 3_fichiers/9-poseidon.webp"
                           alt="Mécanisme de fouille"
                           width={605}
                           height={340}
-                          className="w-full h-auto"
+                          className="justify-self-center w-2/3 md:w-full h-auto"
                         />
-                        <p className="text-body-on-dark mb-6">
+                        <p className="text-body-on-dark mb-6 col-span-2 order-last md:col-span-1 md:order-none">
                         Le jeu mêle stratégie de placement, planification sur plusieurs tours, combinaisons infinies et combos ingénieux, sens du sacrifice, gestion de ressources, des combats et surtout... du <span className="text-highlight-on-dark">BLUFF</span> !
                         </p>
                         <Image
@@ -558,9 +558,10 @@ export default function HomePage({ params }: { params: Promise<{ locale: string 
                           alt="Mécanisme de fouille"
                           width={605}
                           height={340}
-                          className="hidden md:block w-full h-auto"
+                          className="justify-self-center w-2/3 md:w-full h-auto"
                         />
-                      <div/>
+                      {/* Empty second row: keeps the desktop spacing below the block */}
+                      <div className="hidden md:block" />
                     </div>
 					<div className="flex justify-center">
 					  <Link
