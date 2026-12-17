@@ -420,7 +420,7 @@
   },
   "privacy": {
     "title": "Politique de confidentialité",
-    "updatedOn": "17 décembre 2026",
+    "updatedOn": "18 décembre 2026",
     "sections": {
       "controller": {
         "title": "1. Responsable du traitement",
@@ -461,7 +461,7 @@
           "colissimo": "<b>La Poste SA – Colissimo</b> (livraison à domicile) : les informations de livraison. <url>https://www.laposte.fr/politique-de-protection-des-donnees</url>",
           "email": "<b>Envoi des emails de commande</b> (confirmation de commande, notification à Picaron) : un prestataire d'envoi d'emails (SMTP) et, selon les cas, EmailJS ; ils reçoivent l'email, le nom, les adresses et le contenu de la commande.",
           "emailjs": "<b>EmailJS Pte. Ltd.</b> (formulaire de contact et certains emails de commande) : nom, email, sujet et message du formulaire. <url>https://www.emailjs.com/legal/privacy-policy/</url>",
-          "google": "<b>Google Ireland Limited</b> (vidéos YouTube ; bibliothèque jQuery et polices de caractères chargées par la carte Mondial Relay) : adresse IP et, pour YouTube, ses cookies. <url>https://policies.google.com/privacy</url>",
+          "google": "<b>Google Ireland Limited</b> (vidéos YouTube ; bibliothèque jQuery et polices de caractères chargées par la carte Mondial Relay) : adresse IP et, pour YouTube, une donnée technique gardée dans votre navigateur après un clic sur la vidéo. <url>https://policies.google.com/privacy</url>",
           "maps": "<b>OpenStreetMap</b> (fonds de carte) et <b>unpkg.com</b> (bibliothèque Leaflet), chargés par la carte des points relais : adresse IP.",
           "mailbox": "<b>Messagerie de Picaron</b> : les messages et notifications de commande arrivent sur nos adresses @picaron.fr, redirigées vers une messagerie Gmail (Google)."
         },
@@ -490,7 +490,7 @@
   },
   "cookiePolicy": {
     "title": "Cookies",
-    "updatedOn": "17 décembre 2026",
+    "updatedOn": "18 décembre 2026",
     "sections": {
       "summary": {
         "title": "1. En bref",
@@ -508,7 +508,7 @@
         "title": "3. Services tiers",
         "list": {
           "analytics": "<b>Mesure d'audience (Cloudflare Web Analytics)</b>, sur toutes les pages : un script de Cloudflare compte les visites, sans déposer de cookie.",
-          "youtube": "<b>YouTube (Google)</b> : sur la page Présentation, la vidéo ne se charge qu'après un clic sur l'image, et rien n'est déposé avant. Sur la page Comment jouer, la vidéo se charge dès l'ouverture de la page : YouTube dépose alors ses cookies (notamment YSC, pour la session, et VISITOR_INFO1_LIVE et VISITOR_PRIVACY_METADATA, pour six mois) et le navigateur contacte le service publicitaire de Google (doubleclick.net). <todo>À corriger avant la mise en ligne : ne charger cette vidéo qu'au clic, comme sur la page Présentation.</todo>",
+          "youtube": "<b>YouTube (Google)</b>, sur les pages Présentation et Comment jouer : la vidéo ne se charge qu'après un clic sur l'image, et rien n'est chargé depuis YouTube avant. Le clic ouvre le lecteur YouTube en mode « confidentialité renforcée » (youtube-nocookie.com) : il ne dépose pas de cookie et ne contacte pas le service publicitaire de Google, mais YouTube reçoit votre adresse IP et garde une donnée technique dans le stockage de votre navigateur.",
           "mondialRelay": "<b>Carte des points relais (Mondial Relay)</b>, au choix du point relais : Mondial Relay dépose sur son propre domaine les cookies __cf_bm (protection contre les robots) et dtCookie (mesure des performances de son service). La carte charge aussi des fichiers depuis Google (bibliothèque jQuery, polices Google Fonts), unpkg.com (bibliothèque Leaflet) et OpenStreetMap (fonds de carte), qui reçoivent votre adresse IP. Politique cookies de Mondial Relay : <url>https://www.mondialrelay.fr/vos-preferences-pour-la-gestion-des-cookies/</url>",
           "stripe": "<b>Paiement (Stripe)</b>, à l'étape du paiement : le formulaire de carte est fourni par Stripe, qui dépose pour prévenir la fraude les cookies __stripe_mid (un an) et __stripe_sid (30 minutes) sur picaron.fr, et le cookie m (deux ans) sur son propre domaine. <url>https://stripe.com/fr/cookie-settings</url>",
           "backOffice": "<b>Espace de gestion des associés</b> (hors du site public) : Cloudflare Access dépose un cookie de connexion, CF_Authorization."
