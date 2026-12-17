@@ -420,7 +420,7 @@
   },
   "privacy": {
     "title": "Privacy policy",
-    "updatedOn": "17 December 2026",
+    "updatedOn": "18 December 2026",
     "sections": {
       "controller": {
         "title": "1. Data controller",
@@ -461,7 +461,7 @@
           "colissimo": "<b>La Poste SA – Colissimo</b> (home delivery): the delivery information. <url>https://www.laposte.fr/politique-de-protection-des-donnees</url>",
           "email": "<b>Sending order emails</b> (order confirmation, notification to Picaron): an email sending provider (SMTP) and, in some cases, EmailJS; they receive the email, name, addresses and content of the order.",
           "emailjs": "<b>EmailJS Pte. Ltd.</b> (contact form and some order emails): name, email, subject and message of the form. <url>https://www.emailjs.com/legal/privacy-policy/</url>",
-          "google": "<b>Google Ireland Limited</b> (YouTube videos; jQuery library and fonts loaded by the Mondial Relay map): IP address and, for YouTube, its cookies. <url>https://policies.google.com/privacy</url>",
+          "google": "<b>Google Ireland Limited</b> (YouTube videos; jQuery library and fonts loaded by the Mondial Relay map): IP address and, for YouTube, a technical item kept in your browser after a click on the video. <url>https://policies.google.com/privacy</url>",
           "maps": "<b>OpenStreetMap</b> (map tiles) and <b>unpkg.com</b> (Leaflet library), loaded by the pickup point map: IP address.",
           "mailbox": "<b>Picaron's mailbox</b>: messages and order notifications arrive at our @picaron.fr addresses, forwarded to a Gmail mailbox (Google)."
         },
@@ -490,7 +490,7 @@
   },
   "cookiePolicy": {
     "title": "Cookies",
-    "updatedOn": "17 December 2026",
+    "updatedOn": "18 December 2026",
     "sections": {
       "summary": {
         "title": "1. In short",
@@ -508,7 +508,7 @@
         "title": "3. Third-party services",
         "list": {
           "analytics": "<b>Audience measurement (Cloudflare Web Analytics)</b>, on every page: a Cloudflare script counts visits without setting any cookie.",
-          "youtube": "<b>YouTube (Google)</b>: on the Presentation page, the video loads only after a click on the picture, and nothing is set before. On the How to play page, the video loads as soon as the page opens: YouTube then sets its cookies (including YSC, for the session, and VISITOR_INFO1_LIVE and VISITOR_PRIVACY_METADATA, for six months) and the browser contacts Google's advertising service (doubleclick.net). <todo>To fix before going live: load this video only on click, as on the Presentation page.</todo>",
+          "youtube": "<b>YouTube (Google)</b>, on the Presentation and How to play pages: the video loads only after a click on the picture, and nothing is loaded from YouTube before. The click opens YouTube's privacy-enhanced player (youtube-nocookie.com): it sets no cookie and does not contact Google's advertising service, but YouTube receives your IP address and keeps a technical item in your browser's storage.",
           "mondialRelay": "<b>Pickup point map (Mondial Relay)</b>, when you choose a pickup point: Mondial Relay sets the cookies __cf_bm (bot protection) and dtCookie (performance measurement of its service) on its own domain. The map also loads files from Google (jQuery library, Google Fonts), unpkg.com (Leaflet library) and OpenStreetMap (map tiles), which receive your IP address. Mondial Relay's cookie policy: <url>https://www.mondialrelay.fr/vos-preferences-pour-la-gestion-des-cookies/</url>",
           "stripe": "<b>Payment (Stripe)</b>, at the payment step: the card form is provided by Stripe, which sets the cookies __stripe_mid (one year) and __stripe_sid (30 minutes) on picaron.fr, and the cookie m (two years) on its own domain, to prevent fraud. <url>https://stripe.com/cookie-settings</url>",
           "backOffice": "<b>Partners' management area</b> (outside the public website): Cloudflare Access sets a login cookie, CF_Authorization."

@@ -158,7 +158,7 @@ Steps, staging first: [`docs/email-deployment.md`](email-deployment.md). Cloudfl
 - [x] Rewrite `politique-confidentialite` and `cookies` for the new hosting and services, including the partners' access to orders through the back-office (BO-Q5), in French and English. The text is in `messages/*.json` (`legalNotice`, `privacy`, `cookiePolicy`).
 - [ ] When Mondial Relay labels are turned on (`ADMIN_LABELS`), the label request also sends the customer's email (`Dest_Mail`): update the privacy policy's delivery paragraph then. The policy describes the cart shop only: switch `/boutique` to the cart before or with these pages.
 - [ ] Make sure `contact@picaron.fr` receives mail before the pages go live (section 5.3).
-- [ ] Load the "Comment jouer" video only on click: it sets YouTube cookies when the page opens. The cookie page says so until it is fixed.
+- [x] Load the YouTube videos only on click, through youtube-nocookie.com: no YouTube cookie on either page.
 - [ ] Retention follows the CNIL guidance (orders ten years for accounting, contact messages three years), but nothing deletes data yet (BO-Q5).
 - [ ] The newsletter form is hidden (`lib/newsletter.ts`) until it is connected to a real tool; then describe it in the privacy policy.
 
