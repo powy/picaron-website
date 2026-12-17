@@ -430,20 +430,15 @@
       },
       "order": {
         "title": "2. Quand vous commandez",
-        "intro": "Selon la boutique utilisée, votre commande passe par l'une de ces deux voies :",
-        "ways": {
-          "stripePage": "<b>Page de paiement Stripe.</b> Le bouton d'achat ouvre une page de paiement hébergée par Stripe. Vous y saisissez vos coordonnées et votre carte ; Stripe nous transmet les informations utiles à la commande : <todo>liste à compléter (nom, email, adresse de livraison, téléphone ?)</todo>.",
-          "cart": "<b>Panier du site.</b> Vous saisissez sur picaron.fr vos nom et prénom, votre adresse de facturation, votre email et votre téléphone, puis le mode de livraison : un point relais Mondial Relay, ou la livraison à domicile par Colissimo avec l'adresse de livraison. Votre carte est saisie dans un formulaire fourni par Stripe : son numéro ne passe jamais par Picaron et n'est jamais enregistré par Picaron."
-        },
-        "stored": "Pour une commande passée par le panier, nous enregistrons aussi son contenu et son montant, la langue du site, ses dates et son statut, la référence du paiement chez Stripe et, à l'expédition, le transporteur, le numéro de suivi et la date d'expédition.",
+        "intro": "Vous saisissez sur picaron.fr vos nom et prénom, votre adresse de facturation, votre email et votre téléphone, puis le mode de livraison : un point relais Mondial Relay, ou la livraison à domicile par Colissimo avec l'adresse de livraison. Votre carte est saisie dans un formulaire fourni par Stripe : son numéro ne passe jamais par Picaron et n'est jamais enregistré par Picaron.",
+        "stored": "Nous enregistrons aussi le contenu et le montant de la commande, la langue du site, ses dates et son statut, la référence du paiement chez Stripe et, à l'expédition, le transporteur, le numéro de suivi et la date d'expédition.",
         "purposes": "Ces données servent à préparer, expédier et suivre votre commande, à vous envoyer les emails qui la concernent, à répondre à vos questions et à tenir notre comptabilité. Bases légales : l'exécution du contrat de vente et, pour la comptabilité, nos obligations légales.",
-        "carrier": "Pour la livraison, nous transmettons au transporteur votre nom et le point relais ou l'adresse de livraison et, selon le transporteur, votre téléphone et votre email, pour qu'il puisse vous prévenir de l'arrivée du colis. <todo>À confirmer : informations saisies lors de l'expédition, chez Mondial Relay et chez Colissimo.</todo>"
+        "carrier": "Pour la livraison, nous transmettons au transporteur votre nom, le point relais ou l'adresse de livraison, et votre téléphone pour qu'il puisse vous prévenir de l'arrivée du colis."
       },
       "backOffice": {
         "title": "3. Le traitement des commandes chez Picaron",
-        "p1": "Les commandes passées par le panier du site sont lues et traitées par les associés de Picaron dans un espace de gestion privé. Seuls les associés autorisés y ont accès, après s'être identifiés par un code à usage unique reçu par email (service Cloudflare Access).",
-        "p2": "Ils y consultent le détail des commandes, les marquent expédiées ou annulées, et peuvent en exporter la liste dans un fichier tableur (numéro, date, statut, nom, email, produits, montants, mode de livraison, numéro de suivi, date d'expédition). Chaque action est enregistrée avec sa date et l'email de l'associé qui l'a faite.",
-        "p3": "Les commandes passées par la page de paiement Stripe sont consultées dans le compte Stripe de Picaron. <todo>À confirmer.</todo>"
+        "p1": "Les commandes sont lues et traitées par les associés de Picaron dans un espace de gestion privé. Seuls les associés autorisés y ont accès, après s'être identifiés par un code à usage unique reçu par email (service Cloudflare Access).",
+        "p2": "Ils y consultent le détail des commandes, les marquent expédiées ou annulées, et peuvent en exporter la liste dans un fichier tableur (numéro, date, statut, nom, email, produits, montants, mode de livraison, numéro de suivi, date d'expédition). Chaque action est enregistrée avec sa date et l'email de l'associé qui l'a faite."
       },
       "contact": {
         "title": "4. Formulaire de contact",
@@ -460,15 +455,15 @@
         "intro": "Vos données ne sont ni vendues ni louées. Elles ne sont transmises qu'aux associés de Picaron et aux prestataires suivants, pour ce qui est nécessaire à leur service :",
         "list": {
           "cloudflare": "<b>Cloudflare, Inc.</b> (hébergement du site et de l'espace de gestion, connexion des associés, mesure d'audience) : adresse IP et données techniques de navigation ; email des associés. <url>https://www.cloudflare.com/privacypolicy/</url>",
-          "scaleway": "<b>Scaleway SAS</b> (serveur de commande et base de données, à Paris) : toutes les données des commandes passées par le panier. <url>https://www.scaleway.com/fr/politique-confidentialite/</url>",
-          "stripe": "<b>Stripe Payments Europe, Limited</b> (paiement) : données de carte, email, montant et référence de la commande ; sur la page de paiement Stripe, toutes les informations que vous y saisissez. Stripe utilise aussi ces données pour prévenir la fraude, en tant que responsable de traitement. <url>https://stripe.com/fr/privacy</url>",
+          "scaleway": "<b>Scaleway SAS</b> (serveur de commande et base de données, à Paris) : toutes les données des commandes. <url>https://www.scaleway.com/fr/politique-confidentialite/</url>",
+          "stripe": "<b>Stripe Payments Europe, Limited</b> (paiement) : données de carte, email, montant et référence de la commande. Stripe utilise aussi ces données pour prévenir la fraude, en tant que responsable de traitement. <url>https://stripe.com/fr/privacy</url>",
           "mondialRelay": "<b>Mondial Relay</b> (choix du point relais et livraison) : le code postal ou la ville recherchés et votre adresse IP, puis pour l'expédition les informations de livraison. <todo>Raison sociale, adresse et lien vers sa politique de confidentialité à compléter.</todo>",
           "colissimo": "<b>La Poste SA – Colissimo</b> (livraison à domicile) : les informations de livraison. <url>https://www.laposte.fr/politique-de-protection-des-donnees</url>",
-          "email": "<b>Envoi des emails de commande</b> (confirmation de commande, notification à Picaron) : email, nom, adresses et contenu de la commande. <todo>Prestataire à compléter (EmailJS aujourd'hui, Scaleway Transactional Email prévu ?)</todo>",
+          "email": "<b>Prestataire d'envoi d'emails (SMTP)</b> (confirmation de commande, notification à Picaron) : email, nom, adresses et contenu de la commande.",
           "emailjs": "<b>EmailJS Pte. Ltd.</b> (formulaire de contact) : nom, email, sujet et message. <url>https://www.emailjs.com/legal/privacy-policy/</url>",
           "google": "<b>Google Ireland Limited</b> (vidéos YouTube ; bibliothèque jQuery et polices de caractères chargées par la carte Mondial Relay) : adresse IP et, pour YouTube, ses cookies. <url>https://policies.google.com/privacy</url>",
           "maps": "<b>OpenStreetMap</b> (fonds de carte) et <b>unpkg.com</b> (bibliothèque Leaflet), chargés par la carte des points relais : adresse IP.",
-          "mailbox": "<b>Messagerie de Picaron</b> (réception des messages et des notifications de commande) : <todo>prestataire à compléter</todo>"
+          "mailbox": "<b>Messagerie de Picaron</b> : les messages et notifications de commande arrivent sur nos adresses @picaron.fr, redirigées vers une messagerie Gmail (Google)."
         },
         "transfers": "Certains de ces prestataires sont établis hors de l'Union européenne : Cloudflare et Google (sa maison mère) aux États-Unis, EmailJS à Singapour. Les garanties encadrant ces transferts sont décrites dans leurs politiques de confidentialité, dont les liens figurent ci-dessus."
       },
@@ -516,7 +511,6 @@
           "youtube": "<b>YouTube (Google)</b> : sur la page Présentation, la vidéo ne se charge qu'après un clic sur l'image, et rien n'est déposé avant. Sur la page Comment jouer, la vidéo se charge dès l'ouverture de la page : YouTube dépose alors ses cookies (notamment YSC, pour la session, et VISITOR_INFO1_LIVE et VISITOR_PRIVACY_METADATA, pour six mois) et le navigateur contacte le service publicitaire de Google (doubleclick.net). <todo>À corriger avant la mise en ligne : ne charger cette vidéo qu'au clic, comme sur la page Présentation.</todo>",
           "mondialRelay": "<b>Carte des points relais (Mondial Relay)</b>, au choix du point relais : Mondial Relay dépose sur son propre domaine les cookies __cf_bm (protection contre les robots) et dtCookie (mesure des performances de son service). La carte charge aussi des fichiers depuis Google (bibliothèque jQuery, polices Google Fonts), unpkg.com (bibliothèque Leaflet) et OpenStreetMap (fonds de carte), qui reçoivent votre adresse IP.",
           "stripe": "<b>Paiement (Stripe)</b>, à l'étape du paiement : le formulaire de carte est fourni par Stripe, qui dépose pour prévenir la fraude les cookies __stripe_mid (un an) et __stripe_sid (30 minutes) sur picaron.fr, et le cookie m (deux ans) sur son propre domaine. <url>https://stripe.com/fr/cookie-settings</url>",
-          "stripePage": "<b>Page de paiement Stripe</b> : le bouton d'achat ouvre un site de Stripe, qui applique sa propre politique de cookies.",
           "backOffice": "<b>Espace de gestion des associés</b> (hors du site public) : Cloudflare Access dépose un cookie de connexion, CF_Authorization."
         }
       },

@@ -430,20 +430,15 @@
       },
       "order": {
         "title": "2. When you order",
-        "intro": "Depending on the shop you use, your order goes one of two ways:",
-        "ways": {
-          "stripePage": "<b>Stripe payment page.</b> The buy button opens a payment page hosted by Stripe. You enter your details and your card there; Stripe sends us the information needed for the order: <todo>list to be completed (name, email, delivery address, phone?)</todo>.",
-          "cart": "<b>The website's cart.</b> On picaron.fr you enter your first and last name, billing address, email and phone number, then the delivery method: a Mondial Relay pickup point, or home delivery by Colissimo with the delivery address. You enter your card in a form provided by Stripe: its number never goes through Picaron and is never stored by Picaron."
-        },
-        "stored": "For an order placed through the cart, we also store its content and amount, the language of the website, its dates and status, the payment reference at Stripe and, once shipped, the carrier, the tracking number and the shipping date.",
+        "intro": "On picaron.fr you enter your first and last name, billing address, email and phone number, then the delivery method: a Mondial Relay pickup point, or home delivery by Colissimo with the delivery address. You enter your card in a form provided by Stripe: its number never goes through Picaron and is never stored by Picaron.",
+        "stored": "We also store the content and amount of the order, the language of the website, its dates and status, the payment reference at Stripe and, once shipped, the carrier, the tracking number and the shipping date.",
         "purposes": "We use this data to prepare, ship and track your order, to send you the emails about it, to answer your questions and to keep our accounts. Legal bases: performance of the sales contract and, for accounting, our legal obligations.",
-        "carrier": "For delivery, we give the carrier your name and the pickup point or delivery address and, depending on the carrier, your phone number and email, so that it can tell you when the parcel arrives. <todo>To be confirmed: information entered when shipping, with Mondial Relay and with Colissimo.</todo>"
+        "carrier": "For delivery, we give the carrier your name, the pickup point or delivery address, and your phone number so that it can tell you when the parcel arrives."
       },
       "backOffice": {
         "title": "3. How Picaron handles orders",
-        "p1": "Orders placed through the website's cart are read and handled by Picaron's partners in a private management area. Only authorised partners can open it, after identifying themselves with a one-time code received by email (the Cloudflare Access service).",
-        "p2": "There they see the details of orders, mark them shipped or cancelled, and can export the list to a spreadsheet file (number, date, status, name, email, products, amounts, delivery method, tracking number, shipping date). Every action is recorded with its date and the email of the partner who took it.",
-        "p3": "Orders placed through the Stripe payment page are viewed in Picaron's Stripe account. <todo>To be confirmed.</todo>"
+        "p1": "Orders are read and handled by Picaron's partners in a private management area. Only authorised partners can open it, after identifying themselves with a one-time code received by email (the Cloudflare Access service).",
+        "p2": "There they see the details of orders, mark them shipped or cancelled, and can export the list to a spreadsheet file (number, date, status, name, email, products, amounts, delivery method, tracking number, shipping date). Every action is recorded with its date and the email of the partner who took it."
       },
       "contact": {
         "title": "4. Contact form",
@@ -460,15 +455,15 @@
         "intro": "Your data is never sold or rented. It is shared only with Picaron's partners and with the following service providers, as far as their service requires:",
         "list": {
           "cloudflare": "<b>Cloudflare, Inc.</b> (hosting of the website and the management area, partners' login, audience measurement): IP address and technical browsing data; partners' email. <url>https://www.cloudflare.com/privacypolicy/</url>",
-          "scaleway": "<b>Scaleway SAS</b> (order server and database, in Paris): all the data of orders placed through the cart. <url>https://www.scaleway.com/en/privacy-policy/</url>",
-          "stripe": "<b>Stripe Payments Europe, Limited</b> (payment): card data, email, amount and order reference; on the Stripe payment page, everything you enter there. Stripe also uses this data to prevent fraud, as a controller. <url>https://stripe.com/privacy</url>",
+          "scaleway": "<b>Scaleway SAS</b> (order server and database, in Paris): all order data. <url>https://www.scaleway.com/en/privacy-policy/</url>",
+          "stripe": "<b>Stripe Payments Europe, Limited</b> (payment): card data, email, amount and order reference. Stripe also uses this data to prevent fraud, as a controller. <url>https://stripe.com/privacy</url>",
           "mondialRelay": "<b>Mondial Relay</b> (pickup point choice and delivery): the postcode or town searched and your IP address, then the delivery information for shipping. <todo>Company name, address and link to its privacy policy to be completed.</todo>",
           "colissimo": "<b>La Poste SA – Colissimo</b> (home delivery): the delivery information. <url>https://www.laposte.fr/politique-de-protection-des-donnees</url>",
-          "email": "<b>Sending order emails</b> (order confirmation, notification to Picaron): email, name, addresses and order content. <todo>Provider to be completed (EmailJS today, Scaleway Transactional Email planned?)</todo>",
+          "email": "<b>Email sending provider (SMTP)</b> (order confirmation, notification to Picaron): email, name, addresses and order content.",
           "emailjs": "<b>EmailJS Pte. Ltd.</b> (contact form): name, email, subject and message. <url>https://www.emailjs.com/legal/privacy-policy/</url>",
           "google": "<b>Google Ireland Limited</b> (YouTube videos; jQuery library and fonts loaded by the Mondial Relay map): IP address and, for YouTube, its cookies. <url>https://policies.google.com/privacy</url>",
           "maps": "<b>OpenStreetMap</b> (map tiles) and <b>unpkg.com</b> (Leaflet library), loaded by the pickup point map: IP address.",
-          "mailbox": "<b>Picaron's mailbox</b> (receiving messages and order notifications): <todo>provider to be completed</todo>"
+          "mailbox": "<b>Picaron's mailbox</b>: messages and order notifications arrive at our @picaron.fr addresses, forwarded to a Gmail mailbox (Google)."
         },
         "transfers": "Some of these providers are based outside the European Union: Cloudflare and Google (its parent company) in the United States, EmailJS in Singapore. The safeguards for these transfers are described in their privacy policies, linked above."
       },
@@ -516,7 +511,6 @@
           "youtube": "<b>YouTube (Google)</b>: on the Presentation page, the video loads only after a click on the picture, and nothing is set before. On the How to play page, the video loads as soon as the page opens: YouTube then sets its cookies (including YSC, for the session, and VISITOR_INFO1_LIVE and VISITOR_PRIVACY_METADATA, for six months) and the browser contacts Google's advertising service (doubleclick.net). <todo>To fix before going live: load this video only on click, as on the Presentation page.</todo>",
           "mondialRelay": "<b>Pickup point map (Mondial Relay)</b>, when you choose a pickup point: Mondial Relay sets the cookies __cf_bm (bot protection) and dtCookie (performance measurement of its service) on its own domain. The map also loads files from Google (jQuery library, Google Fonts), unpkg.com (Leaflet library) and OpenStreetMap (map tiles), which receive your IP address.",
           "stripe": "<b>Payment (Stripe)</b>, at the payment step: the card form is provided by Stripe, which sets the cookies __stripe_mid (one year) and __stripe_sid (30 minutes) on picaron.fr, and the cookie m (two years) on its own domain, to prevent fraud. <url>https://stripe.com/cookie-settings</url>",
-          "stripePage": "<b>Stripe payment page</b>: the buy button opens a Stripe website, which applies its own cookie policy.",
           "backOffice": "<b>Partners' management area</b> (outside the public website): Cloudflare Access sets a login cookie, CF_Authorization."
         }
       },
