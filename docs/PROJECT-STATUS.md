@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Last updated** | 2026-12-15 |
+| **Last updated** | 2026-12-17 |
 | **Scope** | Goals, decisions, current state and open work for the Picaron website |
 | **Audience** | Anyone working on the project, including AI coding agents |
 
@@ -144,6 +144,8 @@ The steps that need accounts, secrets or a deployment are the owner's.
 - [ ] Decide the handling and packaging costs, not included in the cart's shipping rates.
 
 ### 5.3 Email
+
+Steps, staging first: [`docs/email-deployment.md`](email-deployment.md). Cloudflare Email Routing was already on for `picaron.fr` on 2026-12-17 (MX and SPF in public DNS); no DMARC record yet. The SMTP path was checked locally through Mailpit: order confirmation in French and English, and team notifications.
 
 - [ ] Choose between receive-only forwarding (Cloudflare Email Routing) and real mailboxes.
 - [ ] Create the addresses. Proposed: `contact@picaron.fr` and `commandes@picaron.fr`. Both must receive mail, since order emails invite customers to reply.
