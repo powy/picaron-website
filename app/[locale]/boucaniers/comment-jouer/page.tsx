@@ -3,6 +3,7 @@ import { pageMetadata } from '@/lib/seo'
 import NewsletterSection from '@/components/NewsletterSection'
 import { NEWSLETTER_ENABLED } from '@/lib/newsletter'
 import SocialLinks from '@/components/SocialLinks'
+import YoutubeVideo from '@/components/YoutubeVideo'
 import Link from 'next/link'
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -16,13 +17,11 @@ export default function CommentJouerPage() {
         <h1 className="title-page">Comment jouer à Boucaniers ?</h1>
 
         <div className="my-8 w-full max-w-4xl mx-auto">
-          <div className="relative aspect-video w-full">
-            <iframe
-              className="absolute inset-0 w-full h-full rounded-lg shadow-lg"
-              src="https://www.youtube.com/embed/K2zVEDCRtc8"
+          <div className="rounded-lg shadow-lg">
+            <YoutubeVideo
+              videoId="K2zVEDCRtc8"
+              poster="/comment-jouer/video-regles-poster.webp"
               title="Comment jouer à Boucaniers - Tutoriel vidéo"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
             />
           </div>
         </div>

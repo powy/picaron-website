@@ -5,8 +5,10 @@ import { useTranslations } from 'next-intl'
 
 // YouTube video shown as a still picture with a play button. Nothing from
 // YouTube loads until the visitor clicks: no YouTube title or logos over the
-// picture, no YouTube cookies. The click swaps in the normal YouTube player
-// (normal controls) and starts the video.
+// picture. The click swaps in YouTube's privacy-enhanced player
+// (youtube-nocookie.com: normal controls, no YouTube cookie and no call to
+// Google's advertising service) and starts the video. The cookie page
+// (messages/*.json, cookiePolicy) describes this: keep them in step.
 export default function YoutubeVideo({ videoId, poster, title }: { videoId: string; poster: string; title: string }) {
   const t = useTranslations('video')
   const [playing, setPlaying] = useState(false)
@@ -15,7 +17,7 @@ export default function YoutubeVideo({ videoId, poster, title }: { videoId: stri
     <div className="relative aspect-video rounded-lg overflow-hidden bg-black">
       {playing ? (
         <iframe
-          src={`https://www.youtube.com/embed/${videoId}?autoplay=1&playsinline=1`}
+          src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&playsinline=1`}
           title={title}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
