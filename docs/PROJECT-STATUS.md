@@ -155,7 +155,7 @@ The steps that need accounts, secrets or a deployment are the owner's.
 - [x] Verify the host details in the mentions légales (section "2. Hébergeurs"): Cloudflare and Scaleway, from their own legal pages.
 - [x] Rewrite `politique-confidentialite` and `cookies` for the new hosting and services, including the partners' access to orders through the back-office (BO-Q5), in French and English. The text is in `messages/*.json` (`legalNotice`, `privacy`, `cookiePolicy`).
 - [ ] Fill in the yellow "à compléter" marks on the three pages (the Stripe Payment Links fields, shipping details given to the carriers, email providers, Mondial Relay's legal details).
-- [ ] Replace the placeholder phone number in the mentions légales (`TODO(legal)` in `app/[locale]/mentions-legales/page.tsx`), and make sure `contact@picaron.fr` receives mail before the pages go live (section 5.3).
+- [ ] Make sure `contact@picaron.fr` receives mail before the pages go live (section 5.3).
 - [ ] Load the "Comment jouer" video only on click: it sets YouTube cookies when the page opens. The cookie page says so until it is fixed.
 - [ ] Retention follows the CNIL guidance (orders ten years for accounting, contact messages three years), but nothing deletes data yet (BO-Q5).
 - [ ] The newsletter form is hidden (`lib/newsletter.ts`) until it is connected to a real tool; then describe it in the privacy policy.
