@@ -459,8 +459,8 @@
           "stripe": "<b>Stripe Payments Europe, Limited</b> (payment): card data, email, amount and order reference. Stripe also uses this data to prevent fraud, as a controller. <url>https://stripe.com/privacy</url>",
           "mondialRelay": "<b>Mondial Relay SASU</b>, 1 avenue de l'Horizon, 59650 Villeneuve-d'Ascq, France (pickup point choice and delivery): the postcode or town searched and your IP address, then the delivery information for shipping. Data protection officer: dpo@mondialrelay.fr. <url>https://terms.inpost-group.com/fr/politique-de-confidentialite-compte-inpost</url>",
           "colissimo": "<b>La Poste SA – Colissimo</b> (home delivery): the delivery information. <url>https://www.laposte.fr/politique-de-protection-des-donnees</url>",
-          "email": "<b>Email sending provider (SMTP)</b> (order confirmation, notification to Picaron): email, name, addresses and order content.",
-          "emailjs": "<b>EmailJS Pte. Ltd.</b> (contact form): name, email, subject and message. <url>https://www.emailjs.com/legal/privacy-policy/</url>",
+          "email": "<b>Sending order emails</b> (order confirmation, notification to Picaron): an email sending provider (SMTP) and, in some cases, EmailJS; they receive the email, name, addresses and content of the order.",
+          "emailjs": "<b>EmailJS Pte. Ltd.</b> (contact form and some order emails): name, email, subject and message of the form. <url>https://www.emailjs.com/legal/privacy-policy/</url>",
           "google": "<b>Google Ireland Limited</b> (YouTube videos; jQuery library and fonts loaded by the Mondial Relay map): IP address and, for YouTube, its cookies. <url>https://policies.google.com/privacy</url>",
           "maps": "<b>OpenStreetMap</b> (map tiles) and <b>unpkg.com</b> (Leaflet library), loaded by the pickup point map: IP address.",
           "mailbox": "<b>Picaron's mailbox</b>: messages and order notifications arrive at our @picaron.fr addresses, forwarded to a Gmail mailbox (Google)."
