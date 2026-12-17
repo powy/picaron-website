@@ -4,6 +4,7 @@ import { use } from 'react'
 import { useTranslations } from 'next-intl'
 import { setRequestLocale } from 'next-intl/server'
 import NewsletterSection from '@/components/NewsletterSection'
+import { NEWSLETTER_ENABLED } from '@/lib/newsletter'
 import SocialLinks from '@/components/SocialLinks'
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -89,9 +90,11 @@ export default function FAQPage({ params }: { params: Promise<{ locale: string }
           <div className="mb-8">
             <SocialLinks />
           </div>
-          <div className="mb-16">
-            <NewsletterSection />
-          </div>
+          {NEWSLETTER_ENABLED && (
+            <div className="mb-16">
+              <NewsletterSection />
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -370,5 +370,162 @@
       "declined": "Simuler une carte refusée",
       "insufficientFunds": "Simuler des fonds insuffisants"
     }
+  },
+  "legal": {
+    "updated": "Dernière mise à jour : {date}"
+  },
+  "legalNotice": {
+    "title": "Mentions légales",
+    "updatedOn": "17 décembre 2026",
+    "sections": {
+      "publisher": {
+        "title": "1. Éditeur du site",
+        "intro": "Le site https://picaron.fr/ est édité par :",
+        "details": "Picaron SARL<br></br>Société à responsabilité limitée (SARL) au capital de 6 000 €<br></br>Siège social : 15 rue Georges Pitard, 75015 Paris, France<br></br>SIREN : 940441843 (RCS Paris)<br></br>Numéro de TVA intracommunautaire : <todo>à compléter</todo><br></br>Téléphone : <todo>à compléter</todo><br></br>Email : <todo>à compléter</todo><br></br>Formulaire de contact : <contact>https://picaron.fr/fr/contact</contact><br></br>Directeur de la publication : Thierry DURAND (Gérant)"
+      },
+      "host": {
+        "title": "2. Hébergeurs",
+        "intro": "Le site et ses services sont hébergés par :",
+        "list": {
+          "cloudflare": "<b>Cloudflare, Inc.</b>, 101 Townsend St., San Francisco, CA 94107, États-Unis. Téléphone : +1 (650) 319-8930. <url>https://www.cloudflare.com</url><br></br>Héberge les pages du site (Cloudflare Pages) et l'espace de gestion des commandes.",
+          "scaleway": "<b>Scaleway SAS</b>, société par actions simplifiée au capital de 142 050 €, 8 rue de la Ville-l'Évêque, 75008 Paris, France. RCS Paris 433 115 904. Téléphone : +33 1 84 13 00 00. <url>https://www.scaleway.com</url><br></br>Héberge le serveur de commande et la base de données des commandes (Paris, France)."
+        }
+      },
+      "ip": {
+        "title": "3. Propriété intellectuelle",
+        "p1": "L'ensemble des contenus du site (textes, images, graphismes, logos, vidéos, noms, marques, etc.) est protégé par le droit de la propriété intellectuelle et reste la propriété exclusive de Picaron SARL ou de leurs titulaires respectifs.",
+        "p2": "Toute reproduction, représentation, modification ou exploitation, totale ou partielle, est interdite sans autorisation écrite préalable."
+      },
+      "data": {
+        "title": "4. Données personnelles",
+        "p1": "Picaron SARL traite les données personnelles nécessaires aux commandes et aux échanges avec ses clients. Les données collectées, leurs destinataires, leur durée de conservation et vos droits sont décrits dans notre <privacy>politique de confidentialité</privacy>."
+      },
+      "cookies": {
+        "title": "5. Cookies",
+        "p1": "Les cookies et le stockage dans votre navigateur sont décrits sur la page <cookies>Cookies</cookies>."
+      },
+      "liability": {
+        "title": "6. Responsabilité",
+        "p1": "Picaron SARL met tout en œuvre pour assurer l'exactitude des informations diffusées sur le site mais ne saurait être tenue responsable des erreurs, omissions ou de l'indisponibilité du service. L'utilisation du site se fait sous la seule responsabilité de l'utilisateur."
+      },
+      "recycling": {
+        "title": "7. Recyclage et obligations légales (REP)",
+        "p1": "Conformément à la loi AGEC, Picaron SARL rejoindra la filière REP Emballages. Identifiant unique ADEME : en cours d'attribution."
+      },
+      "law": {
+        "title": "8. Droit applicable",
+        "p1": "Les présentes mentions légales sont régies par le droit français. En cas de litige, et après tentative de résolution amiable, les tribunaux français seront seuls compétents."
+      }
+    }
+  },
+  "privacy": {
+    "title": "Politique de confidentialité",
+    "updatedOn": "17 décembre 2026",
+    "sections": {
+      "controller": {
+        "title": "1. Responsable du traitement",
+        "intro": "Le responsable du traitement des données personnelles collectées sur picaron.fr est :",
+        "details": "Picaron SARL<br></br>15 rue Georges Pitard, 75015 Paris, France<br></br>SIREN 940441843",
+        "contact": "Pour toute question sur vos données, écrivez-nous via le <contact>formulaire de contact</contact> ou à l'adresse <todo>email de contact à compléter</todo>."
+      },
+      "order": {
+        "title": "2. Quand vous commandez",
+        "intro": "Selon la boutique utilisée, votre commande passe par l'une de ces deux voies :",
+        "ways": {
+          "stripePage": "<b>Page de paiement Stripe.</b> Le bouton d'achat ouvre une page de paiement hébergée par Stripe. Vous y saisissez vos coordonnées et votre carte ; Stripe nous transmet les informations utiles à la commande : <todo>liste à compléter (nom, email, adresse de livraison, téléphone ?)</todo>.",
+          "cart": "<b>Panier du site.</b> Vous saisissez sur picaron.fr vos nom et prénom, votre adresse de facturation, votre email et votre téléphone, puis le mode de livraison : un point relais Mondial Relay, ou la livraison à domicile par Colissimo avec l'adresse de livraison. Votre carte est saisie dans un formulaire fourni par Stripe : son numéro ne passe jamais par Picaron et n'est jamais enregistré par Picaron."
+        },
+        "stored": "Pour une commande passée par le panier, nous enregistrons aussi son contenu et son montant, la langue du site, ses dates et son statut, la référence du paiement chez Stripe et, à l'expédition, le transporteur, le numéro de suivi et la date d'expédition.",
+        "purposes": "Ces données servent à préparer, expédier et suivre votre commande, à vous envoyer les emails qui la concernent, à répondre à vos questions et à tenir notre comptabilité. Bases légales : l'exécution du contrat de vente et, pour la comptabilité, nos obligations légales.",
+        "carrier": "Pour la livraison, nous transmettons au transporteur votre nom et le point relais ou l'adresse de livraison et, selon le transporteur, votre téléphone et votre email, pour qu'il puisse vous prévenir de l'arrivée du colis. <todo>À confirmer : informations saisies lors de l'expédition, chez Mondial Relay et chez Colissimo.</todo>"
+      },
+      "backOffice": {
+        "title": "3. Le traitement des commandes chez Picaron",
+        "p1": "Les commandes passées par le panier du site sont lues et traitées par les associés de Picaron dans un espace de gestion privé. Seuls les associés autorisés y ont accès, après s'être identifiés par un code à usage unique reçu par email (service Cloudflare Access).",
+        "p2": "Ils y consultent le détail des commandes, les marquent expédiées ou annulées, et peuvent en exporter la liste dans un fichier tableur (numéro, date, statut, nom, email, produits, montants, mode de livraison, numéro de suivi, date d'expédition). Chaque action est enregistrée avec sa date et l'email de l'associé qui l'a faite.",
+        "p3": "Les commandes passées par la page de paiement Stripe sont consultées dans le compte Stripe de Picaron. <todo>À confirmer.</todo>"
+      },
+      "contact": {
+        "title": "4. Formulaire de contact",
+        "p1": "Le formulaire de contact transmet votre nom, votre email, le sujet et votre message au service EmailJS, qui nous les envoie par email. Ils servent uniquement à vous répondre (base légale : notre intérêt légitime à répondre aux demandes qui nous sont adressées)."
+      },
+      "browsing": {
+        "title": "5. Navigation sur le site",
+        "p1": "Le site ne demande pas de créer de compte et ne fait ni publicité ciblée ni profilage.",
+        "p2": "Pour afficher les pages, nos hébergeurs reçoivent votre adresse IP et les informations techniques habituelles de votre navigateur. Nous mesurons la fréquentation du site avec Cloudflare Web Analytics, qui ne dépose pas de cookie.",
+        "p3": "Certaines pages chargent des contenus de services tiers, qui reçoivent alors votre adresse IP : les vidéos YouTube et, au choix du point relais, la carte de Mondial Relay. Le détail est sur la page <cookies>Cookies</cookies>."
+      },
+      "recipients": {
+        "title": "6. Destinataires",
+        "intro": "Vos données ne sont ni vendues ni louées. Elles ne sont transmises qu'aux associés de Picaron et aux prestataires suivants, pour ce qui est nécessaire à leur service :",
+        "list": {
+          "cloudflare": "<b>Cloudflare, Inc.</b> (hébergement du site et de l'espace de gestion, connexion des associés, mesure d'audience) : adresse IP et données techniques de navigation ; email des associés. <url>https://www.cloudflare.com/privacypolicy/</url>",
+          "scaleway": "<b>Scaleway SAS</b> (serveur de commande et base de données, à Paris) : toutes les données des commandes passées par le panier. <url>https://www.scaleway.com/fr/politique-confidentialite/</url>",
+          "stripe": "<b>Stripe Payments Europe, Limited</b> (paiement) : données de carte, email, montant et référence de la commande ; sur la page de paiement Stripe, toutes les informations que vous y saisissez. Stripe utilise aussi ces données pour prévenir la fraude, en tant que responsable de traitement. <url>https://stripe.com/fr/privacy</url>",
+          "mondialRelay": "<b>Mondial Relay</b> (choix du point relais et livraison) : le code postal ou la ville recherchés et votre adresse IP, puis pour l'expédition les informations de livraison. <todo>Raison sociale, adresse et lien vers sa politique de confidentialité à compléter.</todo>",
+          "colissimo": "<b>La Poste SA – Colissimo</b> (livraison à domicile) : les informations de livraison. <url>https://www.laposte.fr/politique-de-protection-des-donnees</url>",
+          "email": "<b>Envoi des emails de commande</b> (confirmation de commande, notification à Picaron) : email, nom, adresses et contenu de la commande. <todo>Prestataire à compléter (EmailJS aujourd'hui, Scaleway Transactional Email prévu ?)</todo>",
+          "emailjs": "<b>EmailJS Pte. Ltd.</b> (formulaire de contact) : nom, email, sujet et message. <url>https://www.emailjs.com/legal/privacy-policy/</url>",
+          "google": "<b>Google Ireland Limited</b> (vidéos YouTube ; bibliothèque jQuery et polices de caractères chargées par la carte Mondial Relay) : adresse IP et, pour YouTube, ses cookies. <url>https://policies.google.com/privacy</url>",
+          "maps": "<b>OpenStreetMap</b> (fonds de carte) et <b>unpkg.com</b> (bibliothèque Leaflet), chargés par la carte des points relais : adresse IP.",
+          "mailbox": "<b>Messagerie de Picaron</b> (réception des messages et des notifications de commande) : <todo>prestataire à compléter</todo>"
+        },
+        "transfers": "Certains de ces prestataires sont établis hors de l'Union européenne : Cloudflare et Google (sa maison mère) aux États-Unis, EmailJS à Singapour. Les garanties encadrant ces transferts sont décrites dans leurs politiques de confidentialité, dont les liens figurent ci-dessus."
+      },
+      "retention": {
+        "title": "7. Durée de conservation",
+        "list": {
+          "orders": "Commandes, y compris l'historique des actions des associés : pendant le traitement de la commande et le service après-vente, puis dix ans à compter de la clôture de l'exercice, au titre de nos obligations comptables (article L123-22 du Code de commerce), comme le recommande la CNIL.",
+          "contact": "Messages reçus par le formulaire de contact : trois ans après notre dernier échange, durée recommandée par la CNIL.",
+          "payment": "Données de carte : Picaron n'en conserve aucune. Stripe les conserve selon ses propres obligations.",
+          "browser": "Panier et formulaire de commande gardés dans votre navigateur : voir la page <cookies>Cookies</cookies>."
+        }
+      },
+      "rights": {
+        "title": "8. Vos droits",
+        "p1": "Conformément au règlement (UE) 2016/679 (RGPD) et à la loi Informatique et Libertés, vous pouvez accéder à vos données, les faire rectifier ou effacer, limiter leur traitement, vous y opposer, demander leur portabilité et définir des directives sur leur sort après votre décès.",
+        "p2": "Pour exercer ces droits, écrivez-nous via le <contact>formulaire de contact</contact> ou à l'adresse <todo>email de contact à compléter</todo>. Nous vous répondons dans un délai d'un mois.",
+        "p3": "Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL : <url>https://www.cnil.fr</url>"
+      },
+      "security": {
+        "title": "9. Sécurité",
+        "p1": "Les échanges avec le site sont chiffrés (HTTPS). Les numéros de carte sont saisis chez Stripe et ne passent jamais par nos serveurs. La base de données des commandes est protégée par des identifiants secrets, et l'espace de gestion n'est accessible qu'aux associés identifiés."
+      }
+    }
+  },
+  "cookiePolicy": {
+    "title": "Cookies",
+    "updatedOn": "17 décembre 2026",
+    "sections": {
+      "summary": {
+        "title": "1. En bref",
+        "p1": "Picaron.fr ne dépose lui-même aucun cookie. Il garde dans votre navigateur le contenu de votre panier et, pendant une commande, ce que vous avez saisi. Picaron n'utilise ni cookie publicitaire ni cookie de mesure d'audience. Des services tiers déposent leurs propres cookies sur certaines pages : ils sont décrits ci-dessous."
+      },
+      "site": {
+        "title": "2. Ce que le site garde dans votre navigateur",
+        "list": {
+          "cart": "<b>picaron_cart_v1</b> (stockage local) : le contenu de votre panier. Il reste dans votre navigateur jusqu'à ce que vous vidiez le panier ou effaciez les données du site.",
+          "checkout": "<b>picaron_shipping_method_v1, picaron_delivery_address_v1, picaron_billing_address_v1, picaron_billing_different_v1</b> (stockage de session) : le mode de livraison et les adresses saisis pendant la commande, pour les retrouver d'une étape à l'autre. Ils sont effacés à la fermeture de l'onglet, ou dès que la commande est payée."
+        },
+        "p1": "Ces informations ne sont envoyées à Picaron qu'au moment où vous validez votre commande."
+      },
+      "thirdParty": {
+        "title": "3. Services tiers",
+        "list": {
+          "analytics": "<b>Mesure d'audience (Cloudflare Web Analytics)</b>, sur toutes les pages : un script de Cloudflare compte les visites, sans déposer de cookie.",
+          "youtube": "<b>YouTube (Google)</b> : sur la page Présentation, la vidéo ne se charge qu'après un clic sur l'image, et rien n'est déposé avant. Sur la page Comment jouer, la vidéo se charge dès l'ouverture de la page : YouTube dépose alors ses cookies (notamment YSC, pour la session, et VISITOR_INFO1_LIVE et VISITOR_PRIVACY_METADATA, pour six mois) et le navigateur contacte le service publicitaire de Google (doubleclick.net). <todo>À corriger avant la mise en ligne : ne charger cette vidéo qu'au clic, comme sur la page Présentation.</todo>",
+          "mondialRelay": "<b>Carte des points relais (Mondial Relay)</b>, au choix du point relais : Mondial Relay dépose sur son propre domaine les cookies __cf_bm (protection contre les robots) et dtCookie (mesure des performances de son service). La carte charge aussi des fichiers depuis Google (bibliothèque jQuery, polices Google Fonts), unpkg.com (bibliothèque Leaflet) et OpenStreetMap (fonds de carte), qui reçoivent votre adresse IP.",
+          "stripe": "<b>Paiement (Stripe)</b>, à l'étape du paiement : le formulaire de carte est fourni par Stripe, qui dépose pour prévenir la fraude les cookies __stripe_mid (un an) et __stripe_sid (30 minutes) sur picaron.fr, et le cookie m (deux ans) sur son propre domaine. <url>https://stripe.com/fr/cookie-settings</url>",
+          "stripePage": "<b>Page de paiement Stripe</b> : le bouton d'achat ouvre un site de Stripe, qui applique sa propre politique de cookies.",
+          "backOffice": "<b>Espace de gestion des associés</b> (hors du site public) : Cloudflare Access dépose un cookie de connexion, CF_Authorization."
+        }
+      },
+      "consent": {
+        "title": "4. Consentement et réglages",
+        "p1": "Le stockage décrit en section 2, la protection contre les robots et la prévention de la fraude au paiement sont nécessaires au service que vous demandez : ils ne requièrent pas votre consentement (article 82 de la loi Informatique et Libertés et recommandations de la CNIL).",
+        "p2": "Vous pouvez bloquer ou effacer les cookies et les données de site dans les réglages de votre navigateur ; le panier et la commande peuvent alors ne plus fonctionner.",
+        "p3": "Pour en savoir plus sur vos données, consultez notre <privacy>politique de confidentialité</privacy>."
+      }
+    }
   }
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/seo'
 import NewsletterSection from '@/components/NewsletterSection'
+import { NEWSLETTER_ENABLED } from '@/lib/newsletter'
 import SocialLinks from '@/components/SocialLinks'
 import Link from 'next/link'
 
@@ -156,9 +157,11 @@ export default function CommentJouerPage() {
             <SocialLinks />
           </div>
 
-          <div className="mb-16">
-            <NewsletterSection />
-          </div>
+          {NEWSLETTER_ENABLED && (
+            <div className="mb-16">
+              <NewsletterSection />
+            </div>
+          )}
         </div>
       </div>
   )

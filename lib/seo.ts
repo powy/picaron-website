@@ -29,9 +29,9 @@ export const INDEXED_PAGES = [
   { path: '/equipe', key: 'equipe', priority: 0.5, en: false },
   { path: '/contact', key: 'contact', priority: 0.4, en: false },
   { path: '/cgv', key: 'cgv', priority: 0.2, en: false },
-  { path: '/mentions-legales', key: 'mentionsLegales', priority: 0.1, en: false },
-  { path: '/politique-confidentialite', key: 'politiqueConfidentialite', priority: 0.1, en: false },
-  { path: '/cookies', key: 'cookies', priority: 0.1, en: false },
+  { path: '/mentions-legales', key: 'mentionsLegales', priority: 0.1, en: true },
+  { path: '/politique-confidentialite', key: 'politiqueConfidentialite', priority: 0.1, en: true },
+  { path: '/cookies', key: 'cookies', priority: 0.1, en: true },
 ] as const
 
 /** The languages a page really exists in. Pages not listed above (cart, checkout, 404) are translated. */
