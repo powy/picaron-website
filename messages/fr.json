@@ -381,7 +381,7 @@
       "publisher": {
         "title": "1. Éditeur du site",
         "intro": "Le site https://picaron.fr/ est édité par :",
-        "details": "Picaron SARL<br></br>Société à responsabilité limitée (SARL) au capital de 6 000 €<br></br>Siège social : 15 rue Georges Pitard, 75015 Paris, France<br></br>SIREN : 940441843 (RCS Paris)<br></br>Numéro de TVA intracommunautaire : <todo>à compléter</todo><br></br>Téléphone : <todo>à compléter</todo><br></br>Email : <todo>à compléter</todo><br></br>Formulaire de contact : <contact>https://picaron.fr/fr/contact</contact><br></br>Directeur de la publication : Thierry DURAND (Gérant)"
+        "details": "Picaron SARL<br></br>Société à responsabilité limitée (SARL) au capital de 6 000 €<br></br>Siège social : 15 rue Georges Pitard, 75015 Paris, France<br></br>SIREN : 940441843 (RCS Paris)<br></br>Numéro de TVA intracommunautaire : FR31940441843<br></br>Téléphone : 01 30 64 09 72<br></br>Email : contact@picaron.fr<br></br>Formulaire de contact : <contact>https://picaron.fr/fr/contact</contact><br></br>Directeur de la publication : Thierry DURAND (Gérant)"
       },
       "host": {
         "title": "2. Hébergeurs",
@@ -426,7 +426,7 @@
         "title": "1. Responsable du traitement",
         "intro": "Le responsable du traitement des données personnelles collectées sur picaron.fr est :",
         "details": "Picaron SARL<br></br>15 rue Georges Pitard, 75015 Paris, France<br></br>SIREN 940441843",
-        "contact": "Pour toute question sur vos données, écrivez-nous via le <contact>formulaire de contact</contact> ou à l'adresse <todo>email de contact à compléter</todo>."
+        "contact": "Pour toute question sur vos données, écrivez-nous via le <contact>formulaire de contact</contact> ou à l'adresse contact@picaron.fr."
       },
       "order": {
         "title": "2. Quand vous commandez",
@@ -484,7 +484,7 @@
       "rights": {
         "title": "8. Vos droits",
         "p1": "Conformément au règlement (UE) 2016/679 (RGPD) et à la loi Informatique et Libertés, vous pouvez accéder à vos données, les faire rectifier ou effacer, limiter leur traitement, vous y opposer, demander leur portabilité et définir des directives sur leur sort après votre décès.",
-        "p2": "Pour exercer ces droits, écrivez-nous via le <contact>formulaire de contact</contact> ou à l'adresse <todo>email de contact à compléter</todo>. Nous vous répondons dans un délai d'un mois.",
+        "p2": "Pour exercer ces droits, écrivez-nous via le <contact>formulaire de contact</contact> ou à l'adresse contact@picaron.fr. Nous vous répondons dans un délai d'un mois.",
         "p3": "Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL : <url>https://www.cnil.fr</url>"
       },
       "security": {

@@ -381,7 +381,7 @@
       "publisher": {
         "title": "1. Publisher",
         "intro": "The website https://picaron.fr/ is published by:",
-        "details": "Picaron SARL<br></br>French limited liability company (SARL) with a share capital of €6,000<br></br>Registered office: 15 rue Georges Pitard, 75015 Paris, France<br></br>SIREN: 940441843 (Paris Trade and Companies Register)<br></br>EU VAT number: <todo>to be completed</todo><br></br>Phone: <todo>to be completed</todo><br></br>Email: <todo>to be completed</todo><br></br>Contact form: <contact>https://picaron.fr/en/contact</contact><br></br>Publication director: Thierry DURAND (Manager)"
+        "details": "Picaron SARL<br></br>French limited liability company (SARL) with a share capital of €6,000<br></br>Registered office: 15 rue Georges Pitard, 75015 Paris, France<br></br>SIREN: 940441843 (Paris Trade and Companies Register)<br></br>EU VAT number: FR31940441843<br></br>Phone: +33 1 30 64 09 72<br></br>Email: contact@picaron.fr<br></br>Contact form: <contact>https://picaron.fr/en/contact</contact><br></br>Publication director: Thierry DURAND (Manager)"
       },
       "host": {
         "title": "2. Hosting",
@@ -426,7 +426,7 @@
         "title": "1. Data controller",
         "intro": "The controller of the personal data collected on picaron.fr is:",
         "details": "Picaron SARL<br></br>15 rue Georges Pitard, 75015 Paris, France<br></br>SIREN 940441843",
-        "contact": "For any question about your data, write to us through the <contact>contact form</contact> or at <todo>contact email to be completed</todo>."
+        "contact": "For any question about your data, write to us through the <contact>contact form</contact> or at contact@picaron.fr."
       },
       "order": {
         "title": "2. When you order",
@@ -484,7 +484,7 @@
       "rights": {
         "title": "8. Your rights",
         "p1": "Under Regulation (EU) 2016/679 (GDPR) and the French Data Protection Act, you can access your data, have it corrected or erased, restrict its processing, object to it, ask for its portability and give instructions on what happens to it after your death.",
-        "p2": "To exercise these rights, write to us through the <contact>contact form</contact> or at <todo>contact email to be completed</todo>. We answer within one month.",
+        "p2": "To exercise these rights, write to us through the <contact>contact form</contact> or at contact@picaron.fr. We answer within one month.",
         "p3": "If you believe your rights are not respected, you can lodge a complaint with the CNIL, the French data protection authority: <url>https://www.cnil.fr</url>"
       },
       "security": {

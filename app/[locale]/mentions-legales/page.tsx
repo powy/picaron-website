@@ -10,6 +10,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 // The text is in messages/*.json, under 'legalNotice' (see components/legal/LegalDocument.tsx).
+// TODO(legal): the phone number in legalNotice.sections.publisher.details
+// (01 30 64 09 72 / +33 1 30 64 09 72) is a placeholder: replace it with
+// Picaron's real number, in both messages/fr.json and messages/en.json.
 export default function MentionsLegales({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = use(params)
   setRequestLocale(locale)
