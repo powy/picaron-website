@@ -7,7 +7,7 @@
 //
 //   GET /admin/orders       list: ?status=&delivery=&from=&to=&q=&page=  -> AdminOrderList
 //                           status: to_ship (default) | all | pending | paid | failed | shipped | cancelled
-//                           delivery: mondial_relay | colissimo; from, to: YYYY-MM-DD (French time, included)
+//                           delivery: mondial_relay | colissimo | colissimo_europe; from, to: YYYY-MM-DD (French time, included)
 //                           q: customer name, email, order number or tracking number
 //   GET /admin/orders/:id   detail -> AdminOrderDetail
 //   GET /admin/orders/export  every order the list's filters keep, as a CSV file in

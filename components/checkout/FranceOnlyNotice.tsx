@@ -4,8 +4,8 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
-// Delivery is mainland France only: elsewhere, customers contact us. Shown on
-// the shop, cart, address and payment pages (and stated in the CGV).
+// The old shop (v2, lib/shop-mode.ts) delivers to mainland France only:
+// elsewhere, customers contact us. The cart shop uses DeliveryZoneNotice.
 export default function FranceOnlyNotice({ className = '' }: { className?: string }) {
   const t = useTranslations('franceOnly');
   const locale = useParams().locale as string;

@@ -1,12 +1,11 @@
 import { PRODUCTS } from '@/lib/products'
 import { computeShippingCents } from '@/lib/shipping'
-import type { ShippingMethod } from '@/lib/checkout/order'
-import { LEGACY_GAME_SHIPPING_CENTS, isCartShop } from '@/lib/shop-mode'
+import { LEGACY_GAME_SHIPPING_CENTS, isCartShop, type FranceShippingMethod } from '@/lib/shop-mode'
 import { SITE_URL, pageLocales, pageUrl } from '@/lib/seo'
 
 // What one game costs to ship with the shop the site shows (lib/shop-mode.ts):
 // the cart's rates, or what the old shop's Stripe Payment Links charge.
-function shippingCents(method: ShippingMethod): number {
+function shippingCents(method: FranceShippingMethod): number {
   return isCartShop
     ? computeShippingCents([{ productId: PRODUCTS.boucaniers.id, quantity: 1 }], method)
     : LEGACY_GAME_SHIPPING_CENTS[method]
@@ -50,7 +49,7 @@ export default function ProductJsonLd({ locale, description }: { locale: string;
         returnFees: 'https://schema.org/ReturnFeesCustomerResponsibility',
       },
       // The fee for one copy of the game, per carrier.
-      shippingDetails: (['mondial_relay', 'colissimo'] as ShippingMethod[]).map((method) => ({
+      shippingDetails: (['mondial_relay', 'colissimo'] as FranceShippingMethod[]).map((method) => ({
         '@type': 'OfferShippingDetails',
         shippingRate: {
           '@type': 'MonetaryAmount',

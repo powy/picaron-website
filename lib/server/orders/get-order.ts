@@ -1,5 +1,6 @@
 import {
   formatOrderReference,
+  isHomeDelivery,
   type OrderStatus,
   type OrderSummary,
   type ShippingMethod,
@@ -30,6 +31,8 @@ export interface OrderRow {
   livraison_ligne2: string | null;
   livraison_code_postal: string | null;
   livraison_ville: string | null;
+  /** ISO code (FR, MC, BE...): Colissimo France or Europe only. */
+  livraison_pays: string | null;
   stripe_payment_intent_id: string | null;
   email_confirmation_envoye_le: Date | null;
 }
@@ -57,7 +60,7 @@ export const ORDER_ROW_COLUMNS = [
   'id', 'public_id', 'statut', 'mode_livraison', 'langue', 'lignes_produits', 'montant_total',
   'frais_livraison', 'email_client', 'telephone_client', 'adresse_nom', 'point_relais_id',
   'point_relais_nom', 'point_relais_adresse', 'point_relais_code_postal', 'point_relais_ville',
-  'livraison_nom', 'livraison_ligne1', 'livraison_ligne2', 'livraison_code_postal', 'livraison_ville',
+  'livraison_nom', 'livraison_ligne1', 'livraison_ligne2', 'livraison_code_postal', 'livraison_ville', 'livraison_pays',
   'stripe_payment_intent_id', 'email_confirmation_envoye_le',
 ] as const satisfies readonly (keyof OrderRow)[];
 
@@ -99,11 +102,12 @@ export function toOrderSummary(row: OrderRow): OrderSummary {
           }
         : null,
     delivery:
-      row.mode_livraison === 'colissimo' && row.livraison_nom
+      isHomeDelivery(row.mode_livraison) && row.livraison_nom
         ? {
             name: row.livraison_nom,
             postalCode: row.livraison_code_postal ?? '',
             city: row.livraison_ville ?? '',
+            country: row.livraison_pays ?? 'FR',
           }
         : null,
   };

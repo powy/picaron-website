@@ -23,7 +23,7 @@ async function addGameAndOpenCart(page: Page) {
 
 async function orderToPaymentStep(page: Page) {
   await addGameAndOpenCart(page);
-  await page.getByRole('button', { name: /Colissimo/ }).click();
+  await page.getByRole('button', { name: /^Colissimo(?! Europe)/ }).click();
   await page.getByRole('button', { name: 'Passer commande' }).click();
   const address = {
     lastName: 'Dupont',
@@ -162,7 +162,8 @@ test.describe('the hidden shop cannot be found', () => {
     expect(publicText).toContain('sitemap.xml');
     const mentions = publicText
       .filter((file) => readFileSync(join('out', file), 'utf8').includes('boutique-v3'))
-      .filter((file) => !/^(fr|en)\/(boutique-v3|panier|commande\/\w+)\.html$/.test(file));
+      // Windows lists fr\panier.html: compare with forward slashes.
+      .filter((file) => !/^(fr|en)\/(boutique-v3|panier|commande\/[\w-]+)\.html$/.test(file.replaceAll('\\', '/')));
     expect(mentions).toEqual([]);
   });
 });

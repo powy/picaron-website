@@ -52,13 +52,13 @@ variable "team_notify_email" {
 }
 
 variable "shipping_methods" {
-  description = "Shipping methods the API accepts: any of mondial_relay, colissimo. Keep in sync with NEXT_PUBLIC_SHIPPING_METHODS on Cloudflare."
+  description = "Shipping methods the API accepts: any of mondial_relay, colissimo, colissimo_europe. Keep in sync with NEXT_PUBLIC_SHIPPING_METHODS on Cloudflare."
   type        = list(string)
-  default     = ["mondial_relay", "colissimo"]
+  default     = ["mondial_relay", "colissimo", "colissimo_europe"]
 
   validation {
-    condition     = length(var.shipping_methods) > 0 && alltrue([for m in var.shipping_methods : contains(["mondial_relay", "colissimo"], m)])
-    error_message = "shipping_methods must be a non-empty list of mondial_relay and/or colissimo."
+    condition     = length(var.shipping_methods) > 0 && alltrue([for m in var.shipping_methods : contains(["mondial_relay", "colissimo", "colissimo_europe"], m)])
+    error_message = "shipping_methods must be a non-empty list of mondial_relay, colissimo and/or colissimo_europe."
   }
 }
 

@@ -56,6 +56,10 @@
       "title": "Billing Address",
       "description": "Enter your billing address to finalize your order."
     },
+    "commandeAdresseEurope": {
+      "title": "Delivery address in Europe",
+      "description": "Enter your delivery address in the European Union to finalize your order."
+    },
     "commandePaiement": {
       "title": "Payment",
       "description": "Pay for your order securely."
@@ -114,6 +118,11 @@
     "title": "Stay informed",
     "placeholder": "Your email",
     "submit": "Subscribe"
+  },
+  "deliveryZone": {
+    "all": "Delivery within the European Union. For any other destination, please <link>contact us</link>.",
+    "france": "This shipping method is for mainland France (including Corsica) and Monaco only. For another European Union country, choose Colissimo Europe in the <cart>cart</cart>. For any other destination, please <link>contact us</link>.",
+    "europe": "Colissimo Europe delivers only to European Union countries other than France. For mainland France and Monaco, choose a France delivery in the <cart>cart</cart>. For any other destination (Switzerland, United Kingdom, French overseas territories, Canary Islands…), please <link>contact us</link>."
   },
   "franceOnly": {
     "text": "Delivery to mainland France only. For any other destination, please <link>contact us</link>."
@@ -180,15 +189,22 @@
     },
     "shippingMethod": {
       "title": "Shipping method",
-      "deliveryEstimate": "Delivery in France: your order is expected to be prepared within 7 days (indicative), then delivered by the carrier.",
+      "deliveryEstimate": "Delivery in France and the European Union: your order is expected to be prepared within 7 days (indicative), then delivered by the carrier.",
       "christmasNotice": "To be delivered for Christmas, order before 19 December.",
       "mondialRelay": {
         "name": "Mondial Relay",
-        "description": "Delivery to a pickup point"
+        "description": "Delivery to a pickup point",
+        "zone": "Mainland France"
       },
       "colissimo": {
         "name": "Colissimo",
-        "description": "Home delivery"
+        "description": "Home delivery",
+        "zone": "Mainland France and Monaco"
+      },
+      "colissimoEurope": {
+        "name": "Colissimo Europe",
+        "description": "Home delivery",
+        "zone": "European Union, except France"
       }
     },
     "empty": {
@@ -235,13 +251,18 @@
     "errors": {
       "required": "This field is required",
       "invalidEmail": "Invalid email address",
-      "invalidPostalCode": "Invalid postal code (5 digits)",
-      "notMainlandFrance": "We only deliver to mainland France. For any other destination, please contact us."
+      "invalidPostalCode": "Invalid postal code for this country",
+      "outsideFrance": "This shipping method is for mainland France and Monaco only.",
+      "outsideEurope": "Colissimo Europe delivers only within the European Union, except France."
     },
+    "otherCountry": "Other country…",
+    "outsideZoneSummary": "This address is outside the delivery area: see the message at the top of the page.",
+    "incompleteSummary": "Fill in the highlighted fields to continue.",
     "relay": {
       "title": "Mondial Relay pickup point",
       "chooseCta": "Choose your pickup point below.",
       "selectedLabel": "Selected pickup point",
+      "required": "Choose a pickup point to continue.",
       "mock": {
         "notice": "Test mode: fake pickup points (no connection to Mondial Relay).",
         "postalCodeLabel": "Postal code",
@@ -279,6 +300,7 @@
     "total": "Total",
     "relayLabel": "Mondial Relay pickup point",
     "colissimoLabel": "Colissimo home delivery",
+    "colissimoEuropeLabel": "Colissimo Europe home delivery",
     "backShop": "Back to shop",
     "itemsSubtotal": "Items subtotal",
     "shipping": "Shipping"

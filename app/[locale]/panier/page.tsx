@@ -11,19 +11,21 @@ import { computeShippingCents, countFreeNovels } from '@/lib/shipping';
 import { CART_SHOP_PATH } from '@/lib/cart-shop-path';
 import { useShippingMethod, ShippingMethod } from '@/lib/use-shipping-method';
 import CartItemRow from '@/components/cart/CartItemRow';
-import FranceOnlyNotice from '@/components/checkout/FranceOnlyNotice';
+import DeliveryZoneNotice from '@/components/checkout/DeliveryZoneNotice';
+import { checkoutAddressPath } from '@/lib/checkout/address-path';
 
 // NEXT_PUBLIC_SHIPPING_METHODS restricts the choice (e.g. "colissimo" to open
 // the shop without Mondial Relay). Keep it in sync with SHIPPING_METHODS on the
-// API side, which rejects a disabled method. Default: both.
-const ENABLED_METHODS = (process.env.NEXT_PUBLIC_SHIPPING_METHODS ?? 'mondial_relay,colissimo')
+// API side, which rejects a disabled method. Default: all three.
+const ENABLED_METHODS = (process.env.NEXT_PUBLIC_SHIPPING_METHODS ?? 'mondial_relay,colissimo,colissimo_europe')
   .split(',')
   .map((method) => method.trim());
 const SHIPPING_METHODS = (
   [
     { method: 'mondial_relay', i18nKey: 'mondialRelay' },
     { method: 'colissimo', i18nKey: 'colissimo' },
-  ] as { method: ShippingMethod; i18nKey: 'mondialRelay' | 'colissimo' }[]
+    { method: 'colissimo_europe', i18nKey: 'colissimoEurope' },
+  ] as { method: ShippingMethod; i18nKey: 'mondialRelay' | 'colissimo' | 'colissimoEurope' }[]
 ).filter(({ method }) => ENABLED_METHODS.includes(method));
 
 export default function PanierPage() {
@@ -74,9 +76,9 @@ export default function PanierPage() {
                 {t('shippingMethod.christmasNotice')}
               </p>
             )}
-            <FranceOnlyNotice className="mb-4" />
+            <DeliveryZoneNotice className="mb-4" />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
               {SHIPPING_METHODS.map(({ method, i18nKey }) => (
                 <button
                   key={method}
@@ -98,6 +100,7 @@ export default function PanierPage() {
                     )}
                   </p>
                   <p className="text-base">{t(`shippingMethod.${i18nKey}.description`)}</p>
+                  <p className="text-sm">{t(`shippingMethod.${i18nKey}.zone`)}</p>
                 </button>
               ))}
             </div>
@@ -131,7 +134,7 @@ export default function PanierPage() {
             <button
               type="button"
               disabled={items.length === 0 || shippingMethod === null}
-              onClick={() => router.push(`/${locale}/commande/adresse`)}
+              onClick={() => shippingMethod && router.push(`/${locale}${checkoutAddressPath(shippingMethod)}`)}
               className="btn-primary-full block text-center w-full disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {t('summary.checkout')}

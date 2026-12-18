@@ -16,10 +16,11 @@ emailjs_public_key  = "xxxxxxxxxxxxxxx"
 # Every paid or failed order emails the team. Required with "smtp".
 # team_notify_email = "equipe@exemple.fr"
 
-# Colissimo only while there is no real Mondial Relay Brand Id (the BDTEST
-# sandbox brand must never reach customers). Also set
-# NEXT_PUBLIC_SHIPPING_METHODS=colissimo on the picaron-prod Cloudflare project.
-shipping_methods = ["colissimo"]
+# Colissimo (France and Europe) only while there is no real Mondial Relay Brand
+# Id (the BDTEST sandbox brand must never reach customers). Also set
+# NEXT_PUBLIC_SHIPPING_METHODS=colissimo,colissimo_europe on the picaron-prod
+# Cloudflare project.
+shipping_methods = ["colissimo", "colissimo_europe"]
 
 # Back-office API (admin function): fill in once Cloudflare Access protects the
 # back-office. Until then it answers 500 to everything. The AUD tag must be the

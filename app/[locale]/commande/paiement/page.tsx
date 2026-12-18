@@ -5,11 +5,11 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import MockPaymentForm from '@/components/checkout/MockPaymentForm';
-import FranceOnlyNotice from '@/components/checkout/FranceOnlyNotice';
+import DeliveryZoneNotice from '@/components/checkout/DeliveryZoneNotice';
 import OrderSummaryCard from '@/components/checkout/OrderSummaryCard';
 import StripePaymentForm from '@/components/checkout/StripePaymentForm';
 import { ApiError, createPaymentIntent, getOrder } from '@/lib/checkout/api-client';
-import type { OrderSummary, PaymentIntentResponse } from '@/lib/checkout/order';
+import { SHIPPING_ZONES, type OrderSummary, type PaymentIntentResponse } from '@/lib/checkout/order';
 import { formatPriceCents } from '@/lib/products';
 
 type ReadyIntent = Extract<PaymentIntentResponse, { alreadyPaid: false }>;
@@ -87,7 +87,7 @@ function PaymentContent() {
           <>
             <p className="text-center text-ink">{t('orderRef', { ref: state.order.reference })}</p>
             <OrderSummaryCard order={state.order} locale={locale} />
-            <FranceOnlyNotice className="text-center" />
+            <DeliveryZoneNotice zone={SHIPPING_ZONES[state.order.shippingMethod]} className="text-center" />
 
             {paymentError && (
               <p role="alert" className="error-text text-center" data-testid="payment-error">

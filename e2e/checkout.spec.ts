@@ -1,4 +1,4 @@
-// Scenarios A (Mondial Relay) and B (Colissimo) from
+// Scenarios A (Mondial Relay), B (Colissimo) and Colissimo Europe from
 // shop update plan/LOCAL-TEST-GUIDE.md, run in the offline test mode.
 
 import { expect, test, type Page } from '@playwright/test';
@@ -13,6 +13,13 @@ const ADDRESS = {
   phone: '0612345678',
 };
 
+// "Colissimo" alone must not match the "Colissimo Europe" button.
+const METHOD_BUTTONS = {
+  'Mondial Relay': /^Mondial Relay/,
+  Colissimo: /^Colissimo(?! Europe)/,
+  'Colissimo Europe': /^Colissimo Europe/,
+};
+
 async function addBoucaniersAndChoose(page: Page, method: 'Mondial Relay' | 'Colissimo') {
   await page.goto('/fr/boutique');
   await page.getByRole('button', { name: 'Ajouter le jeu au panier' }).click();
@@ -21,13 +28,14 @@ async function addBoucaniersAndChoose(page: Page, method: 'Mondial Relay' | 'Col
   // Each carrier shows its fee before it is chosen (lib/shipping.ts).
   await expect(page.getByTestId('shipping-fee-mondial_relay')).toContainText('7,99');
   await expect(page.getByTestId('shipping-fee-colissimo')).toContainText('10,48');
-  await page.getByRole('button', { name: new RegExp(method) }).click();
+  await expect(page.getByTestId('shipping-fee-colissimo_europe')).toContainText('22,19');
+  await page.getByRole('button', { name: METHOD_BUTTONS[method] }).click();
   // One game: 69 € + the chosen carrier's game fee.
   const [fee, total] = method === 'Mondial Relay' ? ['7,99', '76,99'] : ['10,48', '79,48'];
   await expect(page.getByTestId('cart-shipping')).toContainText(fee);
   await expect(page.getByTestId('cart-total')).toContainText(total);
   await page.getByRole('button', { name: 'Passer commande' }).click();
-  await expect(page).toHaveURL(/\/fr\/commande\/adresse/);
+  await expect(page).toHaveURL(/\/fr\/commande\/adresse$/);
 }
 
 async function fillAddress(page: Page, prefix: 'billing' | 'delivery', overrides: Partial<typeof ADDRESS> = {}) {
@@ -62,7 +70,9 @@ test('A — Mondial Relay: successful payment', async ({ page }) => {
 
   await fillAddress(page, 'billing');
   const submit = page.getByRole('button', { name: 'Continuer vers le paiement' });
-  await expect(submit).toBeDisabled(); // no relay point yet
+  await submit.click(); // no relay point yet: blocked, with a message
+  await expect(page.getByText('Choisissez un point relais pour continuer.')).toBeVisible();
+  await expect(page).toHaveURL(/\/fr\/commande\/adresse$/);
 
   await page.getByRole('button', { name: 'Rechercher' }).click();
   await page.getByRole('button', { name: 'Choisir ce point relais' }).first().click();
@@ -129,7 +139,7 @@ test('English: the whole purchase stays in English', async ({ page }) => {
   await page.goto('/en/boutique');
   await page.getByRole('button', { name: 'Add the game to cart' }).click();
   await page.goto('/en/panier');
-  await page.getByRole('button', { name: /Colissimo/ }).click();
+  await page.getByRole('button', { name: METHOD_BUTTONS.Colissimo }).click();
   await page.getByRole('button', { name: 'Proceed to checkout' }).click();
   await expect(page).toHaveURL(/\/en\/commande\/adresse/);
 
@@ -153,9 +163,9 @@ test('the shipping fee follows the carrier and the free novel', async ({ page })
   await page.goto('/fr/panier');
   // One game and one novel: the novel ships free with the game.
   await expect(page.getByTestId('cart-free-novels')).toContainText('1 nouvelle livrée gratuitement');
-  await page.getByRole('button', { name: /Mondial Relay/ }).click();
+  await page.getByRole('button', { name: METHOD_BUTTONS['Mondial Relay'] }).click();
   await expect(page.getByTestId('cart-shipping')).toContainText('7,99');
-  await page.getByRole('button', { name: /Colissimo/ }).click();
+  await page.getByRole('button', { name: METHOD_BUTTONS.Colissimo }).click();
   await expect(page.getByTestId('cart-shipping')).toContainText('10,48');
   await expect(page.getByTestId('cart-total')).toContainText('89,48');
 
@@ -173,27 +183,79 @@ test('the address page shows an error when the API rejects the order', async ({ 
   );
   await page.getByRole('button', { name: 'Continuer vers le paiement' }).click();
   await expect(page.getByText(/La commande n.a pas pu être créée/)).toBeVisible();
-  await expect(page).toHaveURL(/\/fr\/commande\/adresse/);
+  await expect(page).toHaveURL(/\/fr\/commande\/adresse$/);
 });
 
-test('France only: notice on the shop pages, overseas postal codes refused', async ({ page }) => {
+test('France zone: notice on the shop pages, overseas and foreign addresses blocked on "next"', async ({ page }) => {
   await page.goto('/fr/boutique');
-  await expect(page.getByTestId('france-only-notice')).toContainText('France métropolitaine uniquement');
-  await expect(page.getByTestId('france-only-notice').getByRole('link', { name: 'contactez-nous' })).toHaveAttribute(
-    'href',
-    '/fr/contact'
-  );
+  const notice = page.getByTestId('delivery-zone-notice').first();
+  await expect(notice).toContainText('Livraison en Union européenne');
+  await expect(notice.getByRole('link', { name: 'contactez-nous' })).toHaveAttribute('href', '/fr/contact');
 
   await addBoucaniersAndChoose(page, 'Colissimo');
-  await expect(page.getByTestId('france-only-notice')).toBeVisible();
+  await expect(page.getByTestId('delivery-zone-notice')).toContainText('France métropolitaine (Corse comprise) et à Monaco');
+  const submit = page.getByRole('button', { name: 'Continuer vers le paiement' });
 
   await fillAddress(page, 'delivery', { postalCode: '97400', city: 'Saint-Denis' });
   await page.locator('#delivery-postalCode').blur();
-  await expect(page.getByText(/Nous livrons uniquement en France métropolitaine/)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Continuer vers le paiement' })).toBeDisabled();
+  await expect(page.getByText('Ce mode de livraison est réservé à la France métropolitaine et à Monaco.')).toBeVisible();
+  await expect(page.getByTestId('delivery-zone-alert')).toHaveCount(0);
+  // "Next" is refused: the zone notice is repeated as an alert at the top, with the contact link.
+  await submit.click();
+  const alert = page.getByTestId('delivery-zone-alert');
+  await expect(alert).toBeVisible();
+  await expect(alert.getByRole('link', { name: 'contactez-nous' })).toHaveAttribute('href', '/fr/contact');
+  await expect(page).toHaveURL(/\/fr\/commande\/adresse$/);
+
+  // Another country is refused too; Monaco is accepted.
+  await page.locator('#delivery-postalCode').fill('1000');
+  await page.locator('#delivery-country').selectOption({ label: 'Autre pays…' });
+  await expect(alert).toBeVisible();
+  await page.locator('#delivery-country').selectOption('MC');
+  await page.locator('#delivery-postalCode').fill('98000');
+  await expect(alert).toHaveCount(0);
 
   // Corsica is mainland France for delivery: no error.
+  await page.locator('#delivery-country').selectOption('FR');
   await page.locator('#delivery-postalCode').fill('20000');
-  await expect(page.getByText(/Nous livrons uniquement en France métropolitaine/)).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Continuer vers le paiement' })).toBeEnabled();
+  await expect(page.getByText('Ce mode de livraison est réservé à la France métropolitaine et à Monaco.')).toHaveCount(0);
+  await continueToPayment(page);
+});
+
+test('Colissimo Europe: its own address page, EU countries only, then a paid order', async ({ page }) => {
+  await page.goto('/fr/boutique');
+  await page.getByRole('button', { name: 'Ajouter le jeu au panier' }).click();
+  await page.goto('/fr/panier');
+  await page.getByRole('button', { name: METHOD_BUTTONS['Colissimo Europe'] }).click();
+  await expect(page.getByTestId('cart-total')).toContainText('91,19'); // 69 € + 22,19 €
+  await page.getByRole('button', { name: 'Passer commande' }).click();
+  await expect(page).toHaveURL(/\/fr\/commande\/adresse-europe$/);
+  await expect(page.getByTestId('delivery-zone-notice')).toContainText('Colissimo Europe livre uniquement');
+
+  const submit = page.getByRole('button', { name: 'Continuer vers le paiement' });
+  // Switzerland is not in the European Union: not in the list, so "Other country".
+  await expect(page.locator('#delivery-country option', { hasText: 'Suisse' })).toHaveCount(0);
+  await expect(page.locator('#delivery-country option', { hasText: 'France' })).toHaveCount(0);
+  await fillAddress(page, 'delivery', { postalCode: '8001', city: 'Zurich' });
+  await page.locator('#delivery-country').selectOption({ label: 'Autre pays…' });
+  await submit.click();
+  await expect(page.getByTestId('delivery-zone-alert')).toContainText('Suisse');
+  await expect(page).toHaveURL(/\/fr\/commande\/adresse-europe$/);
+
+  // The Canary Islands are in Spain but outside the EU customs territory.
+  await page.locator('#delivery-country').selectOption('ES');
+  await page.locator('#delivery-postalCode').fill('35001');
+  await submit.click();
+  await expect(page.getByTestId('delivery-zone-alert')).toBeVisible();
+
+  await page.locator('#delivery-country').selectOption('BE');
+  await page.locator('#delivery-postalCode').fill('1000');
+  await page.locator('#delivery-city').fill('Bruxelles');
+  await expect(page.getByTestId('delivery-zone-alert')).toHaveCount(0);
+  const publicId = await continueToPayment(page);
+  await expect(page.getByText(/Livraison à domicile Colissimo Europe/)).toBeVisible();
+  await expect(page.getByText(/Bruxelles, Belgique/)).toBeVisible();
+  await page.getByRole('button', { name: 'Simuler un paiement accepté' }).click();
+  await expect(page).toHaveURL(/\/fr\/commande\/succes/);
+  expect(await orderStatus(page, publicId)).toBe('paid');
 });

@@ -43,6 +43,7 @@ test('English Colissimo email', () => {
       livraison_ligne2: null,
       livraison_code_postal: '69001',
       livraison_ville: 'Lyon',
+      livraison_pays: 'FR',
     },
     'https://picaron.fr'
   );

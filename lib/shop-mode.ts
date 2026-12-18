@@ -45,9 +45,12 @@ export const CART_PAGES_INDEXING = { index: false, follow: !isHiddenCartShop };
  * Payment Links charge it, read in the Stripe Dashboard on 2026-12-03. The
  * product data sent to Google (ProductJsonLd) must match what customers pay.
  * Stripe also offers "Livraison postale en Europe" (15,60 €), left out while
- * the shop and the CGV say mainland France only.
+ * the old shop says mainland France only (FranceOnlyNotice).
  */
-export const LEGACY_GAME_SHIPPING_CENTS: Record<ShippingMethod, number> = {
+/** The methods for mainland France: the product data sent to Google lists France only. */
+export type FranceShippingMethod = Exclude<ShippingMethod, 'colissimo_europe'>;
+
+export const LEGACY_GAME_SHIPPING_CENTS: Record<FranceShippingMethod, number> = {
   mondial_relay: 700,
   colissimo: 1248,
 };

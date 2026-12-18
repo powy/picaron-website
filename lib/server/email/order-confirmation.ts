@@ -1,6 +1,7 @@
 // Task 9 — content of the order confirmation email (FR/EN). Pure function:
 // sending is done by mailer.ts, triggered from handlePaymentEvent().
 
+import { countryName } from '../../checkout/address';
 import { formatOrderReference } from '../../checkout/order';
 import { formatPriceCents, type ProductId } from '../../products';
 import type { OrderRow } from '../orders/get-order';
@@ -21,7 +22,9 @@ const COPY = {
     total: 'Total',
     relay: 'Livraison en point relais Mondial Relay',
     colissimo: 'Livraison à domicile Colissimo',
+    colissimo_europe: 'Livraison à domicile Colissimo Europe',
     delivery: 'Livraison en France : préparation de la commande prévue sous 7 jours (délai indicatif), puis acheminement par le transporteur.',
+    deliveryEurope: 'Livraison dans l\'Union européenne : préparation de la commande prévue sous 7 jours (délai indicatif), puis acheminement par le transporteur.',
     questions: 'Des questions ? Répondez simplement à cet email ou écrivez-nous à contact@picaron.fr.',
     viewOrder: 'Voir ma commande',
   },
@@ -34,7 +37,9 @@ const COPY = {
     total: 'Total',
     relay: 'Delivery to a Mondial Relay pickup point',
     colissimo: 'Home delivery by Colissimo',
+    colissimo_europe: 'Home delivery by Colissimo Europe',
     delivery: 'Delivery in France: your order is expected to be prepared within 7 days (indicative), then delivered by the carrier.',
+    deliveryEurope: 'Delivery in the European Union: your order is expected to be prepared within 7 days (indicative), then delivered by the carrier.',
     questions: 'Questions? Just reply to this email or write to contact@picaron.fr.',
     viewOrder: 'View my order',
   },
@@ -68,9 +73,12 @@ export function buildOrderConfirmationEmail(order: OrderRow, siteUrl: string): E
     order.mode_livraison === 'mondial_relay'
       ? [copy.relay, `${order.point_relais_nom} — ${order.point_relais_adresse}, ${order.point_relais_code_postal} ${order.point_relais_ville}`]
       : [
-          copy.colissimo,
-          `${order.livraison_nom} — ${[order.livraison_ligne1, order.livraison_ligne2].filter(Boolean).join(', ')}, ${order.livraison_code_postal} ${order.livraison_ville}`,
+          order.mode_livraison === 'colissimo_europe' ? copy.colissimo_europe : copy.colissimo,
+          `${order.livraison_nom} — ${[order.livraison_ligne1, order.livraison_ligne2].filter(Boolean).join(', ')}, ${order.livraison_code_postal} ${order.livraison_ville}${
+            order.livraison_pays && order.livraison_pays !== 'FR' ? `, ${countryName(order.livraison_pays, lang)}` : ''
+          }`,
         ];
+  const deliveryNote = order.mode_livraison === 'colissimo_europe' ? copy.deliveryEurope : copy.delivery;
   const orderUrl = `${siteUrl}/${lang}/commande/succes?order=${order.public_id}`;
 
   const text = [
@@ -83,7 +91,7 @@ export function buildOrderConfirmationEmail(order: OrderRow, siteUrl: string): E
     `${copy.total} : ${price(totalCents(order))}`,
     '',
     ...shipping,
-    copy.delivery,
+    deliveryNote,
     '',
     `${copy.viewOrder} : ${orderUrl}`,
     '',
@@ -98,7 +106,7 @@ export function buildOrderConfirmationEmail(order: OrderRow, siteUrl: string): E
   <ul>${lines.map((line) => `<li>${escapeHtml(line)}</li>`).join('')}</ul>
   <p><strong>${escapeHtml(copy.total)} : ${escapeHtml(price(totalCents(order)))}</strong></p>
   <p><strong>${escapeHtml(shipping[0])}</strong><br>${escapeHtml(shipping[1])}</p>
-  <p>${escapeHtml(copy.delivery)}</p>
+  <p>${escapeHtml(deliveryNote)}</p>
   <p><a href="${escapeHtml(orderUrl)}" style="color: #8b1a1a;">${escapeHtml(copy.viewOrder)}</a></p>
   <p style="font-size: 13px;">${escapeHtml(copy.questions)}</p>
 </body></html>`;

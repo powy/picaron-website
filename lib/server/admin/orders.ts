@@ -7,7 +7,7 @@ import type {
   AdminOrderList,
   AdminOrderListItem,
 } from '../../admin/order';
-import { formatOrderReference, type OrderStatus } from '../../checkout/order';
+import { formatOrderReference, isHomeDelivery, type OrderStatus } from '../../checkout/order';
 import type { AppEnv } from '../config';
 import type { Queryable } from '../db';
 import { shippingCents, totalCents, type OrderRow } from '../orders/get-order';
@@ -207,7 +207,7 @@ function toDetail(
           }
         : null,
     delivery:
-      row.mode_livraison === 'colissimo' && row.livraison_ligne1
+      isHomeDelivery(row.mode_livraison) && row.livraison_ligne1
         ? {
             name: row.livraison_nom ?? '',
             line1: row.livraison_ligne1,
