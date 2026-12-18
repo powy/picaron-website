@@ -24,9 +24,11 @@ export default function DeliveryZoneNotice({
 }) {
   const t = useTranslations('deliveryZone');
   const locale = useParams().locale as string;
+  // No font size: the site's paragraph size (app/globals.css), the same as the
+  // CGV line beside it, and the same in the notice and in its alert repeat.
   const style = alert
-    ? 'text-base font-semibold text-pirate-red border-2 border-pirate-red bg-pirate-red/10 rounded-lg p-4'
-    : 'text-sm text-ink';
+    ? 'font-semibold text-pirate-red border-2 border-pirate-red bg-pirate-red/10 rounded-lg p-4'
+    : 'text-ink';
   return (
     <p
       className={`${style} ${className}`}
@@ -36,6 +38,12 @@ export default function DeliveryZoneNotice({
       {t.rich(zone, {
         link: (chunks) => (
           <Link href={`/${locale}/contact`} className="link-pirate">
+            {chunks}
+          </Link>
+        ),
+        // Article 8 of the CGV lists every area served and not served.
+        zones: (chunks) => (
+          <Link href={`/${locale}/cgv#livraison`} className="link-pirate">
             {chunks}
           </Link>
         ),
