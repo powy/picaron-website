@@ -14,10 +14,10 @@ const PRODUCT_NAMES: Record<ProductId, { fr: string; en: string }> = {
 
 const COPY = {
   fr: {
-    subject: (ref: string) => `Confirmation de votre commande ${ref} — Picaron`,
+    subject: (ref: string) => `Picaron - Confirmation de votre commande ${ref}`,
     hello: 'Bonjour',
     thanks: 'Merci pour votre commande ! Votre paiement a bien été reçu.',
-    order: 'Commande',
+    order: 'Commande Picaron',
     shipping: 'Livraison',
     total: 'Total',
     relay: 'Livraison en point relais Mondial Relay',
@@ -26,13 +26,13 @@ const COPY = {
     delivery: 'Livraison en France : préparation de la commande prévue sous 7 jours (délai indicatif), puis acheminement par le transporteur.',
     deliveryEurope: 'Livraison dans l\'Union européenne : préparation de la commande prévue sous 7 jours (délai indicatif), puis acheminement par le transporteur.',
     questions: 'Des questions ? Répondez simplement à cet email ou écrivez-nous à contact@picaron.fr.',
-    viewOrder: 'Voir ma commande',
+    withdrawal: 'Droit de rétractation : vous avez 14 jours après la réception pour changer d\'avis. Pour l\'exercer, écrivez-nous à contact@picaron.fr.',
   },
   en: {
-    subject: (ref: string) => `Your order ${ref} is confirmed — Picaron`,
+    subject: (ref: string) => `Picaron - Your order ${ref} is confirmed`,
     hello: 'Hello',
     thanks: 'Thank you for your order! Your payment has been received.',
-    order: 'Order',
+    order: 'Picaron order',
     shipping: 'Shipping',
     total: 'Total',
     relay: 'Delivery to a Mondial Relay pickup point',
@@ -41,7 +41,7 @@ const COPY = {
     delivery: 'Delivery in France: your order is expected to be prepared within 7 days (indicative), then delivered by the carrier.',
     deliveryEurope: 'Delivery in the European Union: your order is expected to be prepared within 7 days (indicative), then delivered by the carrier.',
     questions: 'Questions? Just reply to this email or write to contact@picaron.fr.',
-    viewOrder: 'View my order',
+    withdrawal: 'Right of withdrawal: you have 14 days after receiving your order to change your mind. To use it, write to contact@picaron.fr.',
   },
 };
 
@@ -57,7 +57,7 @@ export interface EmailMessage {
   html: string;
 }
 
-export function buildOrderConfirmationEmail(order: OrderRow, siteUrl: string): EmailMessage {
+export function buildOrderConfirmationEmail(order: OrderRow): EmailMessage {
   const lang = order.langue === 'en' ? 'en' : 'fr';
   const copy = COPY[lang];
   const reference = formatOrderReference(order.id);
@@ -79,36 +79,37 @@ export function buildOrderConfirmationEmail(order: OrderRow, siteUrl: string): E
           }`,
         ];
   const deliveryNote = order.mode_livraison === 'colissimo_europe' ? copy.deliveryEurope : copy.delivery;
-  const orderUrl = `${siteUrl}/${lang}/commande/succes?order=${order.public_id}`;
 
   const text = [
     `${copy.hello} ${order.adresse_nom},`,
     '',
     copy.thanks,
     '',
-    `${copy.order} ${reference}`,
+    copy.order,
+    reference,
     ...lines.map((line) => `- ${line}`),
     `${copy.total} : ${price(totalCents(order))}`,
     '',
     ...shipping,
     deliveryNote,
     '',
-    `${copy.viewOrder} : ${orderUrl}`,
-    '',
     copy.questions,
+    '',
+    copy.withdrawal,
   ].join('\n');
 
   const html = `<!doctype html>
 <html lang="${lang}"><body style="font-family: Georgia, serif; color: #2b1d0e; max-width: 560px; margin: 0 auto;">
-  <h1 style="color: #8b1a1a;">${escapeHtml(copy.order)} ${reference}</h1>
+  <h1 style="color: #8b1a1a; margin-bottom: 4px;">${escapeHtml(copy.order)}</h1>
+  <p style="margin-top: 0;"><strong>${reference}</strong></p>
   <p>${escapeHtml(copy.hello)} ${escapeHtml(order.adresse_nom)},</p>
   <p>${escapeHtml(copy.thanks)}</p>
   <ul>${lines.map((line) => `<li>${escapeHtml(line)}</li>`).join('')}</ul>
   <p><strong>${escapeHtml(copy.total)} : ${escapeHtml(price(totalCents(order)))}</strong></p>
   <p><strong>${escapeHtml(shipping[0])}</strong><br>${escapeHtml(shipping[1])}</p>
   <p>${escapeHtml(deliveryNote)}</p>
-  <p><a href="${escapeHtml(orderUrl)}" style="color: #8b1a1a;">${escapeHtml(copy.viewOrder)}</a></p>
   <p style="font-size: 13px;">${escapeHtml(copy.questions)}</p>
+  <p style="font-size: 13px;">${escapeHtml(copy.withdrawal)}</p>
 </body></html>`;
 
   return { to: order.email_client, subject: copy.subject(reference), text, html };

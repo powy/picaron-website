@@ -59,7 +59,10 @@ async function orderStatus(page: Page, publicId: string) {
 
 async function expectMailpitEmail(page: Page, publicId: string) {
   if (!process.env.E2E_MAILPIT) return;
-  const response = await page.request.get(`http://localhost:8025/api/v1/search?query=${encodeURIComponent(publicId)}`);
+  // The email gives the order number (PIC-000042), not the public id of the order page.
+  const { reference } = await (await page.request.get(`/api/orders/${publicId}`)).json();
+  const query = encodeURIComponent(`subject:"${reference}"`);
+  const response = await page.request.get(`http://localhost:8025/api/v1/search?query=${query}`);
   const { messages_count } = await response.json();
   expect(messages_count).toBe(1);
 }

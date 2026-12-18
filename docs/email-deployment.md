@@ -161,7 +161,8 @@ Docs: [Generate API keys for API and SMTP sending](https://www.scaleway.com/en/d
    **Allow**, permission set **TransactionalEmailEmailSmtpCreate** only, scope **Specific projects** → the
    Project of step 3.
 3. **API keys** → **Generate API key**: bearer the `picaron-smtp` application, description `smtp staging`,
-   expiration **Never** (or a date you will remember), Object Storage **No, skip for now**.
+   expiration one year, the longest the console offers (put the renewal in your calendar: once it
+   expires, customers get no email), Object Storage **No, skip for now**.
 4. Copy the **secret key** now: it is shown once. The access key is not needed.
 5. Later, for production: a second key, `smtp prod`. One key per environment lets you revoke one alone.
 
@@ -236,10 +237,10 @@ curl <api_url>/health
    SMOKE_EMAIL=<your address> STRIPE_SECRET_KEY=sk_test_... node scripts/smoke-test.mjs <api_url> paid
    ```
 
-2. In your inbox, the confirmation "Confirmation de votre commande PIC-… — Picaron":
+2. In your inbox, the confirmation "Picaron - Confirmation de votre commande PIC-…":
    - not in spam; `From` Picaron <commandes@picaron.fr>;
    - amounts: Boucaniers 69,00 €, Livraison 10,48 € (Colissimo), Total 79,48 €;
-   - "Voir ma commande" opens the order on the staging site;
+   - the withdrawal right (14 days, through `contact@`) is there, and the email has no link;
    - Gmail → **Show original**: `SPF: PASS`, `DKIM: PASS` with domain `picaron.fr`, `DMARC: PASS`.
 3. Reply to it: the reply reaches the inbox behind `commandes@` (step 2).
 4. In `team_notify_email`: "[staging] Commande PIC-… PAYÉE — 79,48 € (Colissimo)". Reply-To is your
