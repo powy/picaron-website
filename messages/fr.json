@@ -283,7 +283,7 @@
     "nextSteps": "Prochaines étapes :",
     "steps": {
       "email": "Vous allez recevoir un email de validation de votre commande",
-      "delivery": "Livraison en France : préparation de la commande prévue sous 7 jours (délai indicatif), puis acheminement par le transporteur."
+      "delivery": "Préparation de la commande prévue sous 7 jours (délai indicatif)."
     },
     "orderRef": "Référence de commande: {ref}",
     "backHome": "Retour à l'accueil",

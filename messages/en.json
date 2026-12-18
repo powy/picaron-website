@@ -283,7 +283,7 @@
     "nextSteps": "Next steps:",
     "steps": {
       "email": "You will receive an email validating your order",
-      "delivery": "Delivery in France: your order is expected to be prepared within 7 days (indicative), then delivered by the carrier."
+      "delivery": "Your order is expected to be prepared within 7 days (indicative)."
     },
     "orderRef": "Order reference: {ref}",
     "backHome": "Back to home",
