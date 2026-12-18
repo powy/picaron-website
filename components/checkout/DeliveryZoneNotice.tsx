@@ -5,6 +5,9 @@ import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import type { DeliveryZone } from '@/lib/checkout/address';
 
+// text-[1em]: the size of the sentence, whatever it is (app/globals.css gives every link its own).
+const LINK_STYLE = 'link-pirate text-[1em]';
+
 /**
  * Where we deliver; anywhere else, customers contact us (also stated in the CGV).
  * - all: the shop and the cart (France, Monaco and the European Union);
@@ -37,18 +40,18 @@ export default function DeliveryZoneNotice({
     >
       {t.rich(zone, {
         link: (chunks) => (
-          <Link href={`/${locale}/contact`} className="link-pirate">
+          <Link href={`/${locale}/contact`} className={LINK_STYLE}>
             {chunks}
           </Link>
         ),
         // Article 8 of the CGV lists every area served and not served.
         zones: (chunks) => (
-          <Link href={`/${locale}/cgv#livraison`} className="link-pirate">
+          <Link href={`/${locale}/cgv#livraison`} className={LINK_STYLE}>
             {chunks}
           </Link>
         ),
         cart: (chunks) => (
-          <Link href={`/${locale}/panier`} className="link-pirate">
+          <Link href={`/${locale}/panier`} className={LINK_STYLE}>
             {chunks}
           </Link>
         ),

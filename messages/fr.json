@@ -120,7 +120,7 @@
     "submit": "S'inscrire"
   },
   "deliveryZone": {
-    "all": "Livraison en Union européenne, hors outre-mer et quelques territoires (<zones>détail des zones</zones>). Pour toute autre destination, <link>contactez-nous</link>.",
+    "all": "Nous livrons en France métropolitaine et dans l'Union européenne (<zones>détail des zones</zones>). Pour une autre destination, <link>contactez-nous</link>.",
     "france": "Ce mode de livraison est réservé à la France métropolitaine (Corse comprise) et à Monaco : l'outre-mer n'est pas desservi. Pour un autre pays de l'Union européenne, choisissez Colissimo Europe dans le <cart>panier</cart>. Pour toute autre destination, <link>contactez-nous</link>.",
     "europe": "Colissimo Europe livre dans les pays de l'Union européenne autres que la France, Açores et Madère compris. Ne sont pas desservis : l'outre-mer français, les Canaries, Ceuta et Melilla, les îles Åland, le Groenland et les îles Féroé, Saint-Marin, le Vatican, le mont Athos, le nord de Chypre, et tous les pays hors Union européenne (Suisse, Royaume-Uni, Norvège…) (<zones>détail des zones</zones>). Pour la France métropolitaine et Monaco, choisissez une livraison France dans le <cart>panier</cart>. Pour toute autre destination, <link>contactez-nous</link>."
   },
@@ -189,8 +189,7 @@
     },
     "shippingMethod": {
       "title": "Mode de livraison",
-      "deliveryEstimate": "Livraison en France et dans l'Union européenne : préparation de la commande prévue sous 7 jours (délai indicatif), puis acheminement par le transporteur.",
-      "christmasNotice": "Pour être livré avant Noël, commandez avant le 19 décembre.",
+      "deliveryEstimate": "Votre commande est préparée sous 7 jours environ, puis remise au transporteur.",
       "mondialRelay": {
         "name": "Mondial Relay",
         "description": "Livraison en point relais",

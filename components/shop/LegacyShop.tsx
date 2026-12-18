@@ -4,11 +4,9 @@
 // opens a Stripe Payment Link, and Stripe takes the address and the payment.
 // The v3 shop with its own cart is CartShop.tsx.
 
-import { useState, useEffect, useSyncExternalStore } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { useTranslations } from 'next-intl';
 import FranceOnlyNotice from '@/components/checkout/FranceOnlyNotice';
-import { isChristmasNoticeVisible } from '@/lib/christmas-notice';
 import { PRODUCTS, formatPriceCents } from '@/lib/products';
 
 // Stripe Payment Links (live), the same as on v2.
@@ -19,19 +17,6 @@ const PAYMENT_LINKS = {
 } as const;
 
 export default function LegacyShop({ locale }: { locale: string }) {
-  const t = useTranslations('cart');
-  // Server snapshot is false: the static HTML must not depend on the build date.
-  const showChristmasNotice = useSyncExternalStore(
-    () => () => {},
-    () => isChristmasNoticeVisible(new Date()),
-    () => false
-  );
-  const christmasNotice = showChristmasNotice && (
-    <p className="text-base font-semibold text-pirate-red text-center" data-testid="christmas-notice">
-      {t('shippingMethod.christmasNotice')}
-    </p>
-  );
-
   // State pour gérer l'image agrandie dans le lightbox
   const [zoomedImage, setZoomedImage] = useState<string | null>(null);
 
@@ -122,7 +107,6 @@ export default function LegacyShop({ locale }: { locale: string }) {
                 <p className="text-sm text-gray-500 text-center">
                   Paiement sécurisé par Stripe
                 </p>
-                {christmasNotice}
                 <FranceOnlyNotice />
               </div>
             </div>
@@ -204,7 +188,6 @@ export default function LegacyShop({ locale }: { locale: string }) {
                 <p className="text-sm text-gray-500 text-center">
                   Paiement sécurisé par Stripe
                 </p>
-                {christmasNotice}
               </div>
             </div>
 
