@@ -160,7 +160,9 @@
         "name": "Armand ou Les Rêveurs du Nouveau Monde"
       }
     },
-    "addToCart": "Ajouter au panier",
+    "addGame": "Ajouter le jeu au panier",
+    "addNovel": "Ajouter la nouvelle au panier",
+    "addGameAndNovel": "Ajouter le jeu et la nouvelle au panier",
     "quantity": "Quantité",
     "remove": "Retirer",
     "unitPrice": "Prix unitaire",
@@ -178,7 +180,7 @@
     },
     "shippingMethod": {
       "title": "Mode de livraison",
-      "deliveryEstimate": "Livraison en France, prévue sous 7 jours indicatifs.",
+      "deliveryEstimate": "Livraison en France : préparation de la commande prévue sous 7 jours (délai indicatif), puis acheminement par le transporteur.",
       "christmasNotice": "Pour être livré avant Noël, commandez avant le 19 décembre.",
       "mondialRelay": {
         "name": "Mondial Relay",
@@ -260,9 +262,8 @@
     "thanks": "Merci pour votre achat de Boucaniers !",
     "nextSteps": "Prochaines étapes :",
     "steps": {
-      "email": "Vous allez recevoir un email de confirmation",
-      "delivery": "Livraison en France, prévue sous 7 jours indicatifs.",
-      "tracking": "Vous recevrez un email avec le suivi de livraison"
+      "email": "Vous allez recevoir un email de validation de votre commande",
+      "delivery": "Livraison en France : préparation de la commande prévue sous 7 jours (délai indicatif), puis acheminement par le transporteur."
     },
     "orderRef": "Référence de commande: {ref}",
     "backHome": "Retour à l'accueil",

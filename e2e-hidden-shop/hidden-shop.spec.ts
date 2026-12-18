@@ -16,7 +16,7 @@ const LIVE_PAYMENT_LINKS = [
 
 async function addGameAndOpenCart(page: Page) {
   await page.goto(HIDDEN_SHOP);
-  await page.getByRole('button', { name: 'Ajouter au panier' }).first().click();
+  await page.getByRole('button', { name: 'Ajouter le jeu au panier' }).click();
   await page.getByRole('link', { name: 'Voir le panier et commander' }).click();
   await expect(page).toHaveURL(/\/fr\/panier$/);
 }
@@ -47,7 +47,7 @@ test.describe('the live shop does not change', () => {
     for (const link of LIVE_PAYMENT_LINKS) {
       await expect(page.locator(`a[href="${link}"]`).first()).toBeVisible();
     }
-    await expect(page.getByRole('button', { name: 'Ajouter au panier' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /au panier/ })).toHaveCount(0);
   });
 
   test('a customer back from Stripe sees the confirmation, without any order API call', async ({ page }) => {

@@ -12,11 +12,11 @@ import { PRODUCTS, ProductId, formatPriceCents } from '@/lib/products';
 
 interface CartPreviewProps {
   locale: string;
-  /** Product just added from the shop page: its line is briefly highlighted. */
-  highlightId?: ProductId | null;
+  /** Products just added from the shop page: their lines are briefly highlighted. */
+  highlightIds?: readonly ProductId[];
 }
 
-export default function CartPreview({ locale, highlightId = null }: CartPreviewProps) {
+export default function CartPreview({ locale, highlightIds = [] }: CartPreviewProps) {
   const t = useTranslations('cart.preview');
   const { items, itemCount, subtotalCents } = useCart();
 
@@ -48,7 +48,7 @@ export default function CartPreview({ locale, highlightId = null }: CartPreviewP
                 key={item.productId}
                 item={item}
                 locale={locale}
-                highlighted={item.productId === highlightId}
+                highlighted={highlightIds.includes(item.productId)}
               />
             ))}
           </ul>

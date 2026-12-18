@@ -13,6 +13,15 @@ import ProductShortcuts from '@/components/shop/ProductShortcuts';
 
 const ADDED_FEEDBACK_MS = 1500;
 
+// Each "add" button puts one or more products in the cart, like the v2 shop's
+// "game only" / "game and novel" / "novel only" buttons.
+const ADD_BUTTONS = {
+  game: { products: ['boucaniers'], label: 'addGame' },
+  gameAndNovel: { products: ['boucaniers', 'armand'], label: 'addGameAndNovel' },
+  novel: { products: ['armand'], label: 'addNovel' },
+} as const satisfies Record<string, { products: readonly ProductId[]; label: string }>;
+type AddButton = keyof typeof ADD_BUTTONS;
+
 export default function CartShop() {
   const params = useParams();
   const locale = params.locale as string;
@@ -22,18 +31,27 @@ export default function CartShop() {
 
   // Brief "added" feedback on the button and in the cart preview, instead of
   // a popup that would cover the product sheet.
-  const [justAdded, setJustAdded] = useState<ProductId | null>(null);
+  const [justAdded, setJustAdded] = useState<AddButton | null>(null);
   const addedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const handleAdd = (productId: ProductId) => {
-    addItem(productId, 1);
-    setJustAdded(productId);
+  const handleAdd = (button: AddButton) => {
+    for (const productId of ADD_BUTTONS[button].products) addItem(productId, 1);
+    setJustAdded(button);
     if (addedTimer.current) clearTimeout(addedTimer.current);
     addedTimer.current = setTimeout(() => setJustAdded(null), ADDED_FEEDBACK_MS);
   };
   useEffect(() => () => {
     if (addedTimer.current) clearTimeout(addedTimer.current);
   }, []);
-  const addLabel = (productId: ProductId) => (justAdded === productId ? `✓ ${tPreview('added')}` : t('addToCart'));
+  const renderAddButton = (button: AddButton) => (
+    <button
+      key={button}
+      onClick={() => handleAdd(button)}
+      className="btn-primary-full"
+      aria-live="polite"
+    >
+      {justAdded === button ? `✓ ${tPreview('added')}` : t(ADD_BUTTONS[button].label)}
+    </button>
+  );
 
   // State pour gérer l'image agrandie dans le lightbox
   const [zoomedImage, setZoomedImage] = useState<string | null>(null);
@@ -104,15 +122,10 @@ export default function CartShop() {
                 {formatPriceCents(PRODUCTS.boucaniers.priceCents, locale)}
               </p>
 
-              {/* Bouton d'ajout au panier */}
+              {/* Boutons d'ajout au panier */}
               <div className="stack-y-4 mb-6">
-                <button
-                  onClick={() => handleAdd('boucaniers')}
-                  className="btn-primary-full"
-                  aria-live="polite"
-                >
-                  {addLabel('boucaniers')}
-                </button>
+                {renderAddButton('game')}
+                {renderAddButton('gameAndNovel')}
                 <FranceOnlyNotice />
               </div>
             </div>
@@ -129,7 +142,7 @@ export default function CartShop() {
                 recrutez, pillez et commercez en prenant garde aux Compagnies des Indes.
                 Le dénouement n&apos;est jamais certain et chaque tour donne le frisson !
               </p>
-              <p>Livraison en France, prévue sous 7 jours indicatifs. Livraison à l'international : Nous contacter directement.</p>
+              <p>Livraison en France : préparation de la commande prévue sous 7 jours (délai indicatif), puis acheminement par le transporteur. Livraison à l'international : Nous contacter directement.</p>
 
               {/* Liens vers les pages légales */}
               <div className="text-sm text-ink stack-y-1">
@@ -195,13 +208,8 @@ export default function CartShop() {
               </p>
 
               <div className="stack-y-4 mb-6">
-                <button
-                  onClick={() => handleAdd('armand')}
-                  className="btn-primary-full"
-                  aria-live="polite"
-                >
-                  {addLabel('armand')}
-                </button>
+                {renderAddButton('gameAndNovel')}
+                {renderAddButton('novel')}
               </div>
             </div>
 
@@ -211,7 +219,7 @@ export default function CartShop() {
                 <em>Armand ou Les Rêveurs du Nouveau Monde</em> se plonge dans la vie et les pensées des contemporains du siècle des Lumières, sentant les préludes des chamboulements de l&apos;Ancien Monde quand le Nouveau éclot déjà. Cette nouvelle illustrée introduit le jeu de société Boucaniers. Texte et illustrations par VINCENT TELLIER.
               </p>
 
-               <p>Livraison en France, prévue sous 7 jours indicatifs. Livraison à l'international : Nous contacter directement.</p>
+               <p>Livraison en France : préparation de la commande prévue sous 7 jours (délai indicatif), puis acheminement par le transporteur. Livraison à l'international : Nous contacter directement.</p>
 
               {/* Liens vers les pages légales */}
               <div className="text-sm text-ink stack-y-1">
@@ -233,7 +241,7 @@ export default function CartShop() {
       </div>
 
         <div className="hidden lg:block lg:sticky lg:top-20 stack-y-6">
-          <CartPreview locale={locale} highlightId={justAdded} />
+          <CartPreview locale={locale} highlightIds={justAdded ? ADD_BUTTONS[justAdded].products : []} />
           <ProductShortcuts locale={locale} />
         </div>
       </div>
