@@ -443,7 +443,7 @@
   },
   "privacy": {
     "title": "Politique de confidentialité",
-    "updatedOn": "18 décembre 2026",
+    "updatedOn": "19 décembre 2026",
     "sections": {
       "controller": {
         "title": "1. Responsable du traitement",
@@ -479,7 +479,7 @@
         "list": {
           "cloudflare": "<b>Cloudflare, Inc.</b> (hébergement du site et de l'espace de gestion, connexion des associés, mesure d'audience) : adresse IP et données techniques de navigation ; email des associés. <url>https://www.cloudflare.com/privacypolicy/</url>",
           "scaleway": "<b>Scaleway SAS</b> (serveur de commande et base de données, à Paris) : toutes les données des commandes. <url>https://www.scaleway.com/fr/politique-confidentialite/</url>",
-          "stripe": "<b>Stripe Payments Europe, Limited</b> (paiement) : données de carte, email, montant et référence de la commande. Stripe utilise aussi ces données pour prévenir la fraude, en tant que responsable de traitement. <url>https://stripe.com/fr/privacy</url>",
+          "stripe": "<b>Stripe Payments Europe, Limited</b> (paiement) : données de carte, nom, email, montant et référence de la commande. Stripe utilise aussi ces données pour prévenir la fraude, en tant que responsable de traitement. <url>https://stripe.com/fr/privacy</url>",
           "mondialRelay": "<b>Mondial Relay SASU</b>, 1 avenue de l'Horizon, 59650 Villeneuve-d'Ascq (choix du point relais et livraison) : le code postal ou la ville recherchés et votre adresse IP, puis pour l'expédition les informations de livraison. Délégué à la protection des données : dpo@mondialrelay.fr. <url>https://terms.inpost-group.com/fr/politique-de-confidentialite-compte-inpost</url>",
           "colissimo": "<b>La Poste SA – Colissimo</b> (livraison à domicile) : les informations de livraison. <url>https://www.laposte.fr/politique-de-protection-des-donnees</url>",
           "email": "<b>Envoi des emails de commande</b> (confirmation de commande, notification à Picaron) : un prestataire d'envoi d'emails (SMTP) et, selon les cas, EmailJS ; ils reçoivent l'email, le nom, les adresses et le contenu de la commande.",

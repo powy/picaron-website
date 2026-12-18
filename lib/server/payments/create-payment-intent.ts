@@ -48,6 +48,7 @@ export async function createPaymentIntentForOrder(
     publicId: order.public_id,
     amountCents,
     email: order.email_client,
+    customerName: order.adresse_nom,
     reference: formatOrderReference(order.id),
   });
   // Compare-and-set: two concurrent calls (double click, React dev double

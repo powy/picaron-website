@@ -21,14 +21,19 @@ export interface PaymentIntentResult {
   clientSecret: string;
 }
 
+/** What the payment provider is told about an order: the privacy policy lists it. */
+export interface PayableOrder {
+  publicId: string;
+  amountCents: number;
+  email: string;
+  /** Name of the billing address. */
+  customerName: string;
+  reference: string;
+}
+
 export interface PaymentProvider {
   name: PaymentProviderName;
-  createPaymentIntent(order: {
-    publicId: string;
-    amountCents: number;
-    email: string;
-    reference: string;
-  }): Promise<PaymentIntentResult>;
+  createPaymentIntent(order: PayableOrder): Promise<PaymentIntentResult>;
   retrievePaymentIntent(id: string): Promise<PaymentIntentResult>;
   /** Verifies the webhook signature and normalizes the event. Throws WebhookSignatureError. */
   parseWebhook(rawBody: string, signatureHeader: string | null): PaymentEvent;

@@ -443,7 +443,7 @@
   },
   "privacy": {
     "title": "Privacy policy",
-    "updatedOn": "18 December 2026",
+    "updatedOn": "19 December 2026",
     "sections": {
       "controller": {
         "title": "1. Data controller",
@@ -479,7 +479,7 @@
         "list": {
           "cloudflare": "<b>Cloudflare, Inc.</b> (hosting of the website and the management area, partners' login, audience measurement): IP address and technical browsing data; partners' email. <url>https://www.cloudflare.com/privacypolicy/</url>",
           "scaleway": "<b>Scaleway SAS</b> (order server and database, in Paris): all order data. <url>https://www.scaleway.com/en/privacy-policy/</url>",
-          "stripe": "<b>Stripe Payments Europe, Limited</b> (payment): card data, email, amount and order reference. Stripe also uses this data to prevent fraud, as a controller. <url>https://stripe.com/privacy</url>",
+          "stripe": "<b>Stripe Payments Europe, Limited</b> (payment): card data, name, email, amount and order reference. Stripe also uses this data to prevent fraud, as a controller. <url>https://stripe.com/privacy</url>",
           "mondialRelay": "<b>Mondial Relay SASU</b>, 1 avenue de l'Horizon, 59650 Villeneuve-d'Ascq, France (pickup point choice and delivery): the postcode or town searched and your IP address, then the delivery information for shipping. Data protection officer: dpo@mondialrelay.fr. <url>https://terms.inpost-group.com/fr/politique-de-confidentialite-compte-inpost</url>",
           "colissimo": "<b>La Poste SA – Colissimo</b> (home delivery): the delivery information. <url>https://www.laposte.fr/politique-de-protection-des-donnees</url>",
           "email": "<b>Sending order emails</b> (order confirmation, notification to Picaron): an email sending provider (SMTP) and, in some cases, EmailJS; they receive the email, name, addresses and content of the order.",
