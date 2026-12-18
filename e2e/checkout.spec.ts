@@ -1,7 +1,7 @@
 // Scenarios A (Mondial Relay), B (Colissimo) and Colissimo Europe from
 // shop update plan/LOCAL-TEST-GUIDE.md, run in the offline test mode.
 
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const ADDRESS = {
   lastName: 'Dupont',
@@ -194,6 +194,11 @@ test('France zone: notice on the shop pages, overseas and foreign addresses bloc
   const notice = page.getByTestId('delivery-zone-notice').first();
   await expect(notice).toContainText('Livraison en Union européenne');
   await expect(notice.getByRole('link', { name: 'contactez-nous' })).toHaveAttribute('href', '/fr/contact');
+  // The detail of the areas served and not served is in the CGV (article 8).
+  await expect(notice.getByRole('link', { name: 'détail des zones' })).toHaveAttribute('href', '/fr/cgv#livraison');
+  // Same size as the CGV line above it (it used to be smaller).
+  const fontSize = (locator: Locator) => locator.evaluate((element) => getComputedStyle(element).fontSize);
+  expect(await fontSize(notice)).toBe(await fontSize(page.getByText(/En commandant, vous acceptez nos/).first()));
 
   await addBoucaniersAndChoose(page, 'Colissimo');
   await expect(page.getByTestId('delivery-zone-notice')).toContainText('France métropolitaine (Corse comprise) et à Monaco');
@@ -201,13 +206,15 @@ test('France zone: notice on the shop pages, overseas and foreign addresses bloc
 
   await fillAddress(page, 'delivery', { postalCode: '97400', city: 'Saint-Denis' });
   await page.locator('#delivery-postalCode').blur();
-  await expect(page.getByText('Ce mode de livraison est réservé à la France métropolitaine et à Monaco.')).toBeVisible();
+  await expect(page.getByText('Ce mode de livraison est réservé à la France métropolitaine et à Monaco (outre-mer non desservi).')).toBeVisible();
   await expect(page.getByTestId('delivery-zone-alert')).toHaveCount(0);
   // "Next" is refused: the zone notice is repeated as an alert at the top, with the contact link.
   await submit.click();
   const alert = page.getByTestId('delivery-zone-alert');
   await expect(alert).toBeVisible();
   await expect(alert.getByRole('link', { name: 'contactez-nous' })).toHaveAttribute('href', '/fr/contact');
+  // The alert repeats the notice at the same size.
+  expect(await fontSize(alert)).toBe(await fontSize(page.getByTestId('delivery-zone-notice')));
   await expect(page).toHaveURL(/\/fr\/commande\/adresse$/);
 
   // Another country is refused too; Monaco is accepted.
@@ -221,7 +228,7 @@ test('France zone: notice on the shop pages, overseas and foreign addresses bloc
   // Corsica is mainland France for delivery: no error.
   await page.locator('#delivery-country').selectOption('FR');
   await page.locator('#delivery-postalCode').fill('20000');
-  await expect(page.getByText('Ce mode de livraison est réservé à la France métropolitaine et à Monaco.')).toHaveCount(0);
+  await expect(page.getByText('Ce mode de livraison est réservé à la France métropolitaine et à Monaco (outre-mer non desservi).')).toHaveCount(0);
   await continueToPayment(page);
 });
 
@@ -233,7 +240,7 @@ test('Colissimo Europe: its own address page, EU countries only, then a paid ord
   await expect(page.getByTestId('cart-total')).toContainText('91,19'); // 69 € + 22,19 €
   await page.getByRole('button', { name: 'Passer commande' }).click();
   await expect(page).toHaveURL(/\/fr\/commande\/adresse-europe$/);
-  await expect(page.getByTestId('delivery-zone-notice')).toContainText('Colissimo Europe livre uniquement');
+  await expect(page.getByTestId('delivery-zone-notice')).toContainText('Colissimo Europe livre dans les pays de l\'Union européenne autres que la France');
 
   const submit = page.getByRole('button', { name: 'Continuer vers le paiement' });
   // Switzerland is not in the European Union: not in the list, so "Other country".

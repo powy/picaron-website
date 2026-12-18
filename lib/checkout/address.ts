@@ -119,14 +119,19 @@ const POSTAL_CODE_FORMATS: Record<string, RegExp> = {
 export const MAINLAND_POSTAL_CODE_REGEX = /^(0[1-9]|[1-8]\d|9[0-5])\d{3}$/;
 const MONACO_POSTAL_CODE_REGEX = /^980\d{2}$/;
 
-// Places inside an EU country but outside the EU customs or VAT territory: a
-// parcel needs a customs declaration, so they are refused like a non-EU country.
-const EUROPE_EXCLUDED_POSTAL_CODES: Record<string, RegExp> = {
+// Places outside the EU customs or VAT territory that use the postal codes of an
+// EU country: a parcel needs a customs declaration, so they are refused like a
+// non-EU country (customers contact us). Checked on the digits, before the
+// format, so that they get the "outside the zone" message. Keep in step with the
+// list in the CGV (article 8). Azores and Madeira are inside: accepted.
+export const EUROPE_EXCLUDED_POSTAL_CODES: Record<string, RegExp> = {
   ES: /^(35|38|51|52)\d{3}$/, // Canary Islands, Ceuta, Melilla
   FI: /^22\d{3}$/, // Åland
   DE: /^(27498|78266)$/, // Heligoland, Büsingen
-  IT: /^(22061|23041)$/, // Campione d'Italia, Livigno
+  IT: /^(22061|23041|4789\d|00120)$/, // Campione d'Italia, Livigno, San Marino, Vatican
   GR: /^6308[67]$/, // Mount Athos
+  DK: /^(39\d{2}|\d{3})$/, // Greenland (39xx), Faroe Islands (3 digits)
+  CY: /^99\d{3}$/, // Northern Cyprus ("99xxx Mersin 10")
 };
 
 export type AddressErrorKey = 'required' | 'invalidEmail' | 'invalidPostalCode' | 'outsideFrance' | 'outsideEurope';
@@ -140,12 +145,13 @@ export function isOutsideZoneError(error: AddressErrorKey | undefined): boolean 
   return error === 'outsideFrance' || error === 'outsideEurope';
 }
 
-/** True when the postal code, valid for the country, is inside the zone. */
-function isPostalCodeInZone(country: string, postalCode: string): boolean {
-  const digits = postalCode.replace(/\D/g, '');
-  if (country === 'FR') return MAINLAND_POSTAL_CODE_REGEX.test(digits);
-  if (country === 'MC') return MONACO_POSTAL_CODE_REGEX.test(digits);
-  return !EUROPE_EXCLUDED_POSTAL_CODES[country]?.test(digits);
+const digitsOf = (postalCode: string) => postalCode.replace(/\D/g, '');
+
+/** France zone: mainland France or Monaco, for a postal code in the right format. */
+function isFranceZonePostalCode(country: string, postalCode: string): boolean {
+  if (country === 'FR') return MAINLAND_POSTAL_CODE_REGEX.test(digitsOf(postalCode));
+  if (country === 'MC') return MONACO_POSTAL_CODE_REGEX.test(digitsOf(postalCode));
+  return true;
 }
 
 export function validateAddress(
@@ -171,9 +177,11 @@ export function validateAddress(
     errors.country = OUTSIDE_ZONE_ERROR[zone];
   }
   if (postalCode && countryInZone) {
-    if (!POSTAL_CODE_FORMATS[country].test(postalCode)) {
+    if (EUROPE_EXCLUDED_POSTAL_CODES[country]?.test(digitsOf(postalCode))) {
+      errors.postalCode = OUTSIDE_ZONE_ERROR[zone];
+    } else if (!POSTAL_CODE_FORMATS[country].test(postalCode)) {
       errors.postalCode = 'invalidPostalCode';
-    } else if (!isPostalCodeInZone(country, postalCode)) {
+    } else if (!isFranceZonePostalCode(country, postalCode)) {
       errors.postalCode = OUTSIDE_ZONE_ERROR[zone];
     }
   }

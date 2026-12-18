@@ -76,8 +76,24 @@ test('the Europe zone refuses places outside the EU customs territory (Canary Is
     ['ES', '51001'],
     ['FI', '22100'],
     ['IT', '23041'],
+    ['IT', '47890'], // San Marino
+    ['IT', '00120'], // Vatican
+    ['DK', '3900'], // Greenland
+    ['DK', 'FO-100'], // Faroe Islands
+    ['CY', '99010'], // Northern Cyprus
   ]) {
     assert.equal(errorsFor(country, code, 'europe').postalCode, 'outsideEurope', `${country} ${code}`);
+  }
+});
+
+test('the Azores, Madeira and mainland Denmark are inside the EU zone', () => {
+  for (const [country, code] of [
+    ['PT', '9500-321'], // Ponta Delgada, Azores
+    ['PT', '9000-018'], // Funchal, Madeira
+    ['DK', '1050'], // Copenhagen
+    ['IT', '00184'], // Rome
+  ]) {
+    assert.deepEqual(errorsFor(country, code, 'europe'), {}, `${country} ${code}`);
   }
 });
 

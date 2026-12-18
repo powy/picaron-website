@@ -120,9 +120,9 @@
     "submit": "S'inscrire"
   },
   "deliveryZone": {
-    "all": "Livraison en Union européenne. Pour toute autre destination, <link>contactez-nous</link>.",
-    "france": "Ce mode de livraison est réservé à la France métropolitaine (Corse comprise) et à Monaco. Pour un autre pays de l'Union européenne, choisissez Colissimo Europe dans le <cart>panier</cart>. Pour toute autre destination, <link>contactez-nous</link>.",
-    "europe": "Colissimo Europe livre uniquement dans les pays de l'Union européenne, hors France. Pour la France métropolitaine et Monaco, choisissez une livraison France dans le <cart>panier</cart>. Pour toute autre destination (Suisse, Royaume-Uni, outre-mer, Canaries…), <link>contactez-nous</link>."
+    "all": "Livraison en Union européenne, hors outre-mer et quelques territoires (<zones>détail des zones</zones>). Pour toute autre destination, <link>contactez-nous</link>.",
+    "france": "Ce mode de livraison est réservé à la France métropolitaine (Corse comprise) et à Monaco : l'outre-mer n'est pas desservi. Pour un autre pays de l'Union européenne, choisissez Colissimo Europe dans le <cart>panier</cart>. Pour toute autre destination, <link>contactez-nous</link>.",
+    "europe": "Colissimo Europe livre dans les pays de l'Union européenne autres que la France, Açores et Madère compris. Ne sont pas desservis : l'outre-mer français, les Canaries, Ceuta et Melilla, les îles Åland, le Groenland et les îles Féroé, Saint-Marin, le Vatican, le mont Athos, le nord de Chypre, et tous les pays hors Union européenne (Suisse, Royaume-Uni, Norvège…) (<zones>détail des zones</zones>). Pour la France métropolitaine et Monaco, choisissez une livraison France dans le <cart>panier</cart>. Pour toute autre destination, <link>contactez-nous</link>."
   },
   "franceOnly": {
     "text": "Livraison en France métropolitaine uniquement. Pour toute autre destination, <link>contactez-nous</link>."
@@ -194,17 +194,17 @@
       "mondialRelay": {
         "name": "Mondial Relay",
         "description": "Livraison en point relais",
-        "zone": "France métropolitaine"
+        "zone": "France métropolitaine (hors outre-mer)"
       },
       "colissimo": {
         "name": "Colissimo",
         "description": "Livraison à domicile",
-        "zone": "France métropolitaine et Monaco"
+        "zone": "France métropolitaine et Monaco (hors outre-mer)"
       },
       "colissimoEurope": {
         "name": "Colissimo Europe",
         "description": "Livraison à domicile",
-        "zone": "Union européenne, hors France"
+        "zone": "Union européenne hors France, sauf quelques territoires"
       }
     },
     "empty": {
@@ -252,8 +252,8 @@
       "required": "Ce champ est requis",
       "invalidEmail": "Adresse email invalide",
       "invalidPostalCode": "Code postal invalide pour ce pays",
-      "outsideFrance": "Ce mode de livraison est réservé à la France métropolitaine et à Monaco.",
-      "outsideEurope": "Colissimo Europe livre uniquement dans l'Union européenne, hors France."
+      "outsideFrance": "Ce mode de livraison est réservé à la France métropolitaine et à Monaco (outre-mer non desservi).",
+      "outsideEurope": "Cette adresse n'est pas desservie par Colissimo Europe."
     },
     "otherCountry": "Autre pays…",
     "outsideZoneSummary": "Cette adresse est en dehors de la zone de livraison : voir le message en haut de la page.",

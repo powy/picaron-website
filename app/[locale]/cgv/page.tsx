@@ -83,7 +83,7 @@ export default function CGV() {
             </p>
           </section>
 
-          <section>
+          <section id="livraison" className="scroll-mt-24">
             <h2 className="heading-section-on-light">8. Livraison</h2>
             <p>La livraison est assurée, selon les modes de livraison proposés lors de la commande :</p>
             <ul className="list-disc ml-6">
@@ -92,19 +92,39 @@ export default function CGV() {
                 Mondial Relay (points relais situés en France métropolitaine) ;
               </li>
               <li>
-                dans les autres pays de l&apos;Union européenne : à domicile par Colissimo Europe, à l&apos;exception
-                des territoires situés hors du territoire douanier ou fiscal de l&apos;Union (notamment les îles
-                Canaries, Ceuta, Melilla, les îles Åland et le mont Athos).
+                dans les autres pays de l&apos;Union européenne, y compris les Açores et Madère : à domicile par
+                Colissimo Europe.
               </li>
             </ul>
             <p className="mt-4">
-              L&apos;adresse de livraison et l&apos;adresse de facturation doivent se trouver dans la zone du mode de
-              livraison choisi. Les départements, régions et collectivités d&apos;outre-mer, la Suisse, le Royaume-Uni
-              et les autres pays hors Union européenne ne sont pas desservis depuis le site : pour ces destinations,
-              le client doit nous contacter via le{' '}
+              Ne sont pas desservis depuis le site, car situés hors de l&apos;Union européenne ou hors de son
+              territoire douanier ou fiscal :
+            </p>
+            <ul className="list-disc ml-6">
+              <li>
+                l&apos;outre-mer français : Guadeloupe, Martinique, Guyane, La Réunion, Mayotte, Saint-Pierre-et-Miquelon,
+                Saint-Barthélemy, Saint-Martin, Nouvelle-Calédonie, Polynésie française, Wallis-et-Futuna et Terres
+                australes et antarctiques françaises ;
+              </li>
+              <li>Espagne : îles Canaries, Ceuta et Melilla ;</li>
+              <li>Finlande : îles Åland ;</li>
+              <li>Danemark : Groenland et îles Féroé ;</li>
+              <li>Italie : Livigno et Campione d&apos;Italia ;</li>
+              <li>Allemagne : Heligoland et Büsingen am Hochrhein ;</li>
+              <li>Grèce : mont Athos ;</li>
+              <li>Chypre : la partie nord de l&apos;île ;</li>
+              <li>
+                tous les pays hors Union européenne, notamment la Suisse, le Royaume-Uni, la Norvège, l&apos;Islande,
+                Andorre, le Liechtenstein, Saint-Marin et le Vatican.
+              </li>
+            </ul>
+            <p className="mt-4">
+              Pour ces destinations, le client doit nous contacter via le{' '}
               <a href="https://picaron.fr/fr/contact" className="text-pirate-red underline">
                 formulaire de contact
-              </a>.
+              </a>{' '}
+              avant de commander. L&apos;adresse de livraison et l&apos;adresse de facturation doivent se trouver dans
+              la zone du mode de livraison choisi.
             </p>
             <p className="mt-4">
               Lorsque le produit est indiqué comme étant en stock au moment de la commande, le délai indicatif
