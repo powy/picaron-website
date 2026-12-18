@@ -109,13 +109,13 @@ export default function CGV() {
               <li>Espagne : îles Canaries, Ceuta et Melilla ;</li>
               <li>Finlande : îles Åland ;</li>
               <li>Danemark : Groenland et îles Féroé ;</li>
-              <li>Italie : Saint-Marin, le Vatican, Livigno et Campione d&apos;Italia ;</li>
+              <li>Italie : Livigno et Campione d&apos;Italia ;</li>
               <li>Allemagne : Heligoland et Büsingen am Hochrhein ;</li>
               <li>Grèce : mont Athos ;</li>
               <li>Chypre : la partie nord de l&apos;île ;</li>
               <li>
                 tous les pays hors Union européenne, notamment la Suisse, le Royaume-Uni, la Norvège, l&apos;Islande,
-                Andorre et le Liechtenstein.
+                Andorre, le Liechtenstein, Saint-Marin et le Vatican.
               </li>
             </ul>
             <p className="mt-4">
