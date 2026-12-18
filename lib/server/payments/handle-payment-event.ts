@@ -153,7 +153,7 @@ async function sendConfirmationOnce(deps: PaymentEventDeps, orderId: number): Pr
   if (!order) return false;
 
   try {
-    if (deps.customerConfirmation !== false) await deps.sendEmail(buildOrderConfirmationEmail(order, deps.siteUrl));
+    if (deps.customerConfirmation !== false) await deps.sendEmail(buildOrderConfirmationEmail(order));
     if (deps.teamNotification) await notifyTeam(deps, order, 'paid');
     return true;
   } catch (error) {

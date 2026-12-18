@@ -20,15 +20,17 @@ const order = {
   point_relais_ville: 'Paris',
 } as unknown as OrderRow;
 
-test('French email with reference, total, relay and link', () => {
-  const email = buildOrderConfirmationEmail(order, 'http://localhost:3000');
+test('French email with reference, total, relay and withdrawal right, without any link', () => {
+  const email = buildOrderConfirmationEmail(order);
   assert.equal(email.to, 'jean@exemple.fr');
-  assert.match(email.subject, /PIC-000042/);
+  assert.equal(email.subject, 'Picaron - Confirmation de votre commande PIC-000042');
+  assert.match(email.text, /Commande Picaron\nPIC-000042\n/);
   assert.match(email.text, /Boucaniers × 2/);
   assert.match(email.text, /Livraison — 20,00/);
   assert.match(email.text, /Total : 158,00/);
   assert.match(email.text, /Tabac Test — 1 rue du Relais, 75001 Paris/);
-  assert.match(email.text, /http:\/\/localhost:3000\/fr\/commande\/succes\?order=11111111/);
+  assert.match(email.text, /14 jours après la réception .* contact@picaron\.fr/);
+  assert.doesNotMatch(email.text + email.html, /https?:\/\/|href=/);
   assert.match(email.html, /Jean &lt;Dupont&gt;/, 'HTML is escaped');
 });
 
@@ -44,10 +46,12 @@ test('English Colissimo email', () => {
       livraison_code_postal: '69001',
       livraison_ville: 'Lyon',
       livraison_pays: 'FR',
-    },
-    'https://picaron.fr'
+    }
   );
-  assert.match(email.subject, /is confirmed/);
+  assert.equal(email.subject, 'Picaron - Your order PIC-000042 is confirmed');
+  assert.match(email.text, /Picaron order\nPIC-000042\n/);
   assert.match(email.text, /Home delivery by Colissimo/);
   assert.match(email.text, /3 avenue Foch, 69001 Lyon/);
+  assert.match(email.text, /14 days after receiving your order .* contact@picaron\.fr/);
+  assert.doesNotMatch(email.text + email.html, /https?:\/\/|href=/);
 });
