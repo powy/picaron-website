@@ -3,8 +3,8 @@
 // exactly the same rules.
 
 export interface AddressFormData {
-  lastName: string;
   firstName: string;
+  lastName: string;
   address: string;
   addressComplement: string;
   postalCode: string;
@@ -17,8 +17,8 @@ export interface AddressFormData {
 export type AddressFieldKey = keyof AddressFormData;
 
 export const DEFAULT_ADDRESS: AddressFormData = {
-  lastName: '',
   firstName: '',
+  lastName: '',
   address: '',
   addressComplement: '',
   postalCode: '',
@@ -29,8 +29,8 @@ export const DEFAULT_ADDRESS: AddressFormData = {
 };
 
 export const ADDRESS_FIELDS: { key: AddressFieldKey; type: string; required: boolean }[] = [
-  { key: 'lastName', type: 'text', required: true },
   { key: 'firstName', type: 'text', required: true },
+  { key: 'lastName', type: 'text', required: true },
   { key: 'address', type: 'text', required: true },
   { key: 'addressComplement', type: 'text', required: false },
   { key: 'postalCode', type: 'text', required: true },

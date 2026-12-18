@@ -15,7 +15,7 @@ const ADDRESS = {
 
 async function addBoucaniersAndChoose(page: Page, method: 'Mondial Relay' | 'Colissimo') {
   await page.goto('/fr/boutique');
-  await page.getByRole('button', { name: 'Ajouter au panier' }).first().click();
+  await page.getByRole('button', { name: 'Ajouter le jeu au panier' }).click();
   await page.goto('/fr/panier');
   await expect(page.getByTestId('cart-shipping')).toContainText('Choisissez un mode de livraison');
   // Each carrier shows its fee before it is chosen (lib/shipping.ts).
@@ -127,7 +127,7 @@ test('Abandon: the order stays pending and the payment can be resumed', async ({
 
 test('English: the whole purchase stays in English', async ({ page }) => {
   await page.goto('/en/boutique');
-  await page.getByRole('button', { name: 'Add to cart' }).first().click();
+  await page.getByRole('button', { name: 'Add the game to cart' }).click();
   await page.goto('/en/panier');
   await page.getByRole('button', { name: /Colissimo/ }).click();
   await page.getByRole('button', { name: 'Proceed to checkout' }).click();
@@ -148,9 +148,8 @@ test('English: the whole purchase stays in English', async ({ page }) => {
 
 test('the shipping fee follows the carrier and the free novel', async ({ page }) => {
   await page.goto('/fr/boutique');
-  const addButtons = page.getByRole('button', { name: 'Ajouter au panier' });
-  await addButtons.first().click();
-  await addButtons.last().click();
+  // "Game and novel" puts one of each in the cart (one button per product sheet).
+  await page.getByRole('button', { name: 'Ajouter le jeu et la nouvelle au panier' }).first().click();
   await page.goto('/fr/panier');
   // One game and one novel: the novel ships free with the game.
   await expect(page.getByTestId('cart-free-novels')).toContainText('1 nouvelle livrée gratuitement');

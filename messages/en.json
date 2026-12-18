@@ -160,7 +160,9 @@
         "name": "Armand or the Dreamers of the New World"
       }
     },
-    "addToCart": "Add to cart",
+    "addGame": "Add the game to cart",
+    "addNovel": "Add the novella to cart",
+    "addGameAndNovel": "Add the game and the novella to cart",
     "quantity": "Quantity",
     "remove": "Remove",
     "unitPrice": "Unit price",
@@ -178,7 +180,7 @@
     },
     "shippingMethod": {
       "title": "Shipping method",
-      "deliveryEstimate": "Delivery in France, expected within 7 days (indicative).",
+      "deliveryEstimate": "Delivery in France: your order is expected to be prepared within 7 days (indicative), then delivered by the carrier.",
       "christmasNotice": "To be delivered for Christmas, order before 19 December.",
       "mondialRelay": {
         "name": "Mondial Relay",
@@ -260,9 +262,8 @@
     "thanks": "Thank you for your purchase of Boucaniers!",
     "nextSteps": "Next steps:",
     "steps": {
-      "email": "You will receive a confirmation email",
-      "delivery": "Delivery in France, expected within 7 days (indicative).",
-      "tracking": "You will receive an email with delivery tracking"
+      "email": "You will receive an email validating your order",
+      "delivery": "Delivery in France: your order is expected to be prepared within 7 days (indicative), then delivered by the carrier."
     },
     "orderRef": "Order reference: {ref}",
     "backHome": "Back to home",

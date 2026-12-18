@@ -24,7 +24,7 @@ test('mobile: the shortcuts sit above the products', async ({ page }) => {
 
 test('the cart keeps both products, even at 0', async ({ page }) => {
   await page.goto('/fr/boutique');
-  await page.getByRole('button', { name: 'Ajouter au panier' }).first().click();
+  await page.getByRole('button', { name: 'Ajouter le jeu au panier' }).click();
   await page.goto('/fr/panier');
 
   // The novel was not added, but it is offered in the cart.
