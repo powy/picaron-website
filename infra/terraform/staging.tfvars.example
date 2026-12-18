@@ -19,7 +19,7 @@ emailjs_public_key  = "xxxxxxxxxxxxxxx"
 
 # Shipping methods accepted by the API. Also set NEXT_PUBLIC_SHIPPING_METHODS
 # on Cloudflare. Staging can keep both (Mondial Relay uses the BDTEST sandbox brand).
-shipping_methods = ["mondial_relay", "colissimo"]
+shipping_methods = ["mondial_relay", "colissimo", "colissimo_europe"]
 
 # Back-office API (admin function): fill in once Cloudflare Access protects the
 # back-office. Until then it answers 500 to everything. Use an Access

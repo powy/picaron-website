@@ -56,6 +56,10 @@
       "title": "Adresse de facturation",
       "description": "Renseignez votre adresse de facturation pour finaliser votre commande."
     },
+    "commandeAdresseEurope": {
+      "title": "Adresse de livraison en Europe",
+      "description": "Renseignez votre adresse de livraison dans l'Union européenne pour finaliser votre commande."
+    },
     "commandePaiement": {
       "title": "Paiement",
       "description": "Réglez votre commande en toute sécurité."
@@ -114,6 +118,11 @@
     "title": "Restez informé",
     "placeholder": "Votre email",
     "submit": "S'inscrire"
+  },
+  "deliveryZone": {
+    "all": "Livraison en Union européenne. Pour toute autre destination, <link>contactez-nous</link>.",
+    "france": "Ce mode de livraison est réservé à la France métropolitaine (Corse comprise) et à Monaco. Pour un autre pays de l'Union européenne, choisissez Colissimo Europe dans le <cart>panier</cart>. Pour toute autre destination, <link>contactez-nous</link>.",
+    "europe": "Colissimo Europe livre uniquement dans les pays de l'Union européenne, hors France. Pour la France métropolitaine et Monaco, choisissez une livraison France dans le <cart>panier</cart>. Pour toute autre destination (Suisse, Royaume-Uni, outre-mer, Canaries…), <link>contactez-nous</link>."
   },
   "franceOnly": {
     "text": "Livraison en France métropolitaine uniquement. Pour toute autre destination, <link>contactez-nous</link>."
@@ -180,15 +189,22 @@
     },
     "shippingMethod": {
       "title": "Mode de livraison",
-      "deliveryEstimate": "Livraison en France : préparation de la commande prévue sous 7 jours (délai indicatif), puis acheminement par le transporteur.",
+      "deliveryEstimate": "Livraison en France et dans l'Union européenne : préparation de la commande prévue sous 7 jours (délai indicatif), puis acheminement par le transporteur.",
       "christmasNotice": "Pour être livré avant Noël, commandez avant le 19 décembre.",
       "mondialRelay": {
         "name": "Mondial Relay",
-        "description": "Livraison en point relais"
+        "description": "Livraison en point relais",
+        "zone": "France métropolitaine"
       },
       "colissimo": {
         "name": "Colissimo",
-        "description": "Livraison à domicile"
+        "description": "Livraison à domicile",
+        "zone": "France métropolitaine et Monaco"
+      },
+      "colissimoEurope": {
+        "name": "Colissimo Europe",
+        "description": "Livraison à domicile",
+        "zone": "Union européenne, hors France"
       }
     },
     "empty": {
@@ -235,13 +251,18 @@
     "errors": {
       "required": "Ce champ est requis",
       "invalidEmail": "Adresse email invalide",
-      "invalidPostalCode": "Code postal invalide (5 chiffres)",
-      "notMainlandFrance": "Nous livrons uniquement en France métropolitaine. Pour une autre destination, contactez-nous."
+      "invalidPostalCode": "Code postal invalide pour ce pays",
+      "outsideFrance": "Ce mode de livraison est réservé à la France métropolitaine et à Monaco.",
+      "outsideEurope": "Colissimo Europe livre uniquement dans l'Union européenne, hors France."
     },
+    "otherCountry": "Autre pays…",
+    "outsideZoneSummary": "Cette adresse est en dehors de la zone de livraison : voir le message en haut de la page.",
+    "incompleteSummary": "Complétez les champs signalés pour continuer.",
     "relay": {
       "title": "Point relais Mondial Relay",
       "chooseCta": "Choisissez votre point relais ci-dessous.",
       "selectedLabel": "Point relais sélectionné",
+      "required": "Choisissez un point relais pour continuer.",
       "mock": {
         "notice": "Mode test : points relais fictifs (pas de connexion à Mondial Relay).",
         "postalCodeLabel": "Code postal",
@@ -279,6 +300,7 @@
     "total": "Total",
     "relayLabel": "Point relais Mondial Relay",
     "colissimoLabel": "Livraison à domicile Colissimo",
+    "colissimoEuropeLabel": "Livraison à domicile Colissimo Europe",
     "backShop": "Retour à la boutique",
     "itemsSubtotal": "Sous-total articles",
     "shipping": "Livraison"

@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { formatPriceCents } from '@/lib/products';
 import type { OrderSummary } from '@/lib/checkout/order';
+import { countryName } from '@/lib/checkout/address';
 
 /** Items, total and delivery of a created order (payment + success pages). */
 export default function OrderSummaryCard({ order, locale }: { order: OrderSummary; locale: string }) {
@@ -38,8 +39,9 @@ export default function OrderSummaryCard({ order, locale }: { order: OrderSummar
       )}
       {order.delivery && (
         <p className="text-base text-ink">
-          <strong>{t('colissimoLabel')}</strong> : {order.delivery.name} — {order.delivery.postalCode}{' '}
-          {order.delivery.city}
+          <strong>{t(order.shippingMethod === 'colissimo_europe' ? 'colissimoEuropeLabel' : 'colissimoLabel')}</strong> :{' '}
+          {order.delivery.name} — {order.delivery.postalCode} {order.delivery.city}
+          {order.delivery.country !== 'FR' && `, ${countryName(order.delivery.country, locale)}`}
         </p>
       )}
     </div>

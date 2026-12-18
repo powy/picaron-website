@@ -25,6 +25,7 @@ const order: OrderRow = {
   livraison_ligne2: null,
   livraison_code_postal: '69001',
   livraison_ville: 'Lyon',
+  livraison_pays: 'FR',
   stripe_payment_intent_id: 'pi_1',
   email_confirmation_envoye_le: null,
 };

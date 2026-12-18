@@ -55,7 +55,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS commandes_public_id_key ON commandes (public_i
 ALTER TABLE commandes ADD COLUMN IF NOT EXISTS mode_livraison VARCHAR(20) NOT NULL DEFAULT 'mondial_relay';
 ALTER TABLE commandes DROP CONSTRAINT IF EXISTS commandes_mode_livraison_check;
 ALTER TABLE commandes ADD CONSTRAINT commandes_mode_livraison_check
-  CHECK (mode_livraison IN ('mondial_relay', 'colissimo'));
+  CHECK (mode_livraison IN ('mondial_relay', 'colissimo', 'colissimo_europe'));
 
 -- 'failed' : paiement refusé (webhook payment_intent.payment_failed). Le
 -- client peut réessayer ; un paiement réussi ensuite repasse en 'paid'.
@@ -73,7 +73,7 @@ ALTER TABLE commandes ALTER COLUMN point_relais_adresse DROP NOT NULL;
 ALTER TABLE commandes ALTER COLUMN point_relais_code_postal DROP NOT NULL;
 ALTER TABLE commandes ALTER COLUMN point_relais_ville DROP NOT NULL;
 
--- Adresse de livraison : uniquement pour Colissimo.
+-- Adresse de livraison : uniquement pour Colissimo (France ou Europe).
 ALTER TABLE commandes ADD COLUMN IF NOT EXISTS livraison_nom VARCHAR(255);
 ALTER TABLE commandes ADD COLUMN IF NOT EXISTS livraison_ligne1 VARCHAR(255);
 ALTER TABLE commandes ADD COLUMN IF NOT EXISTS livraison_ligne2 VARCHAR(255);
@@ -86,7 +86,7 @@ ALTER TABLE commandes ADD COLUMN IF NOT EXISTS livraison_telephone VARCHAR(30);
 ALTER TABLE commandes DROP CONSTRAINT IF EXISTS commandes_livraison_coherente_check;
 ALTER TABLE commandes ADD CONSTRAINT commandes_livraison_coherente_check CHECK (
   (mode_livraison = 'mondial_relay' AND point_relais_id IS NOT NULL)
-  OR (mode_livraison = 'colissimo' AND livraison_ligne1 IS NOT NULL)
+  OR (mode_livraison IN ('colissimo', 'colissimo_europe') AND livraison_ligne1 IS NOT NULL)
 );
 
 -- Frais de port facturés (inclus dans montant_total), calculés par le

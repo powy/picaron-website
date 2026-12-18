@@ -44,15 +44,15 @@ test('invalid addresses reuse the front-end rules', () => {
   assert.equal(details['billingAddress.postalCode'], 'invalidPostalCode');
 });
 
-test('France only: overseas addresses and relay points outside mainland France are rejected', () => {
+test('France zone: overseas addresses and relay points outside mainland France are rejected', () => {
   const overseas = errorsOf({ ...mondialRelay, billingAddress: { ...ADDRESS, postalCode: '97400' } });
-  assert.equal(overseas['billingAddress.postalCode'], 'notMainlandFrance');
-  assert.equal(errorsOf({ ...mondialRelay, relay: { ...RELAY, CP: '98000' } })['relay.CP'], 'notMainlandFrance');
-  assert.equal(errorsOf({ ...mondialRelay, relay: { ...RELAY, Pays: 'BE' } })['relay.Pays'], 'notMainlandFrance');
+  assert.equal(overseas['billingAddress.postalCode'], 'outsideFrance');
+  assert.equal(errorsOf({ ...mondialRelay, relay: { ...RELAY, CP: '98000' } })['relay.CP'], 'outsideFrance');
+  assert.equal(errorsOf({ ...mondialRelay, relay: { ...RELAY, Pays: 'BE' } })['relay.Pays'], 'outsideFrance');
   const colissimo = { ...mondialRelay, shippingMethod: 'colissimo', relay: undefined };
   assert.equal(
     errorsOf({ ...colissimo, deliveryAddress: { ...ADDRESS, postalCode: '97100' } })['deliveryAddress.postalCode'],
-    'notMainlandFrance'
+    'outsideFrance'
   );
   assert.equal(validateOrderRequest({ ...mondialRelay, relay: { ...RELAY, CP: '20000', Pays: 'FR' } }).relay?.CP, '20000');
 });
@@ -94,7 +94,36 @@ test('the total comes from the server catalog, not the client', () => {
   assert.deepEqual(lines[0], { produit: 'boucaniers', quantite: 2, prix_unitaire_centimes: 6900 });
 });
 
-test('country is forced to France', () => {
-  const order = validateOrderRequest({ ...mondialRelay, billingAddress: { ...ADDRESS, country: 'Narnia' } });
-  assert.equal(order.billingAddress.country, 'France');
+test('France zone: Monaco is accepted, other countries are not', () => {
+  const monaco = { ...ADDRESS, country: 'MC', postalCode: '98000', city: 'Monaco' };
+  assert.equal(validateOrderRequest({ ...mondialRelay, billingAddress: monaco }).billingAddress.country, 'MC');
+  const belgium = { ...ADDRESS, country: 'BE', postalCode: '1000' };
+  assert.equal(errorsOf({ ...mondialRelay, billingAddress: belgium })['billingAddress.country'], 'outsideFrance');
+  assert.equal(errorsOf({ ...mondialRelay, billingAddress: { ...ADDRESS, country: 'Narnia' } })['billingAddress.country'], 'outsideFrance');
+});
+
+test('the old "France" country name is still understood', () => {
+  const order = validateOrderRequest({ ...mondialRelay, billingAddress: { ...ADDRESS, country: 'France' } });
+  assert.equal(order.billingAddress.country, 'FR');
+});
+
+test('Colissimo Europe: EU addresses only, never France, Switzerland or the Canary Islands', () => {
+  const belgium = { ...ADDRESS, country: 'be', postalCode: '1000', city: 'Bruxelles' };
+  const europe = {
+    ...mondialRelay,
+    shippingMethod: 'colissimo_europe',
+    relay: undefined,
+    deliveryAddress: belgium,
+    billingAddress: belgium,
+  };
+  const order = validateOrderRequest(europe);
+  assert.equal(order.deliveryAddress?.country, 'BE');
+  assert.equal(order.billingAddress.country, 'BE');
+  for (const country of ['FR', 'CH', 'GB']) {
+    const details = errorsOf({ ...europe, deliveryAddress: { ...belgium, country } });
+    assert.equal(details['deliveryAddress.country'], 'outsideEurope', country);
+  }
+  const canaries = { ...belgium, country: 'ES', postalCode: '35001' };
+  assert.equal(errorsOf({ ...europe, deliveryAddress: canaries })['deliveryAddress.postalCode'], 'outsideEurope');
+  assert.ok('deliveryAddress' in errorsOf({ ...europe, deliveryAddress: undefined }));
 });

@@ -39,9 +39,10 @@ export default function CGV() {
           <section>
             <h2 className="heading-section-on-light">3. Champ d&apos;application</h2>
             <p>
-              Les présentes CGV s&apos;appliquent aux ventes réalisées à destination de la France métropolitaine,
-              auprès de consommateurs particuliers. Pour toute livraison hors de France métropolitaine, le client est
-              invité à nous contacter via le formulaire de contact avant de commander.
+              Les présentes CGV s&apos;appliquent aux ventes réalisées auprès de consommateurs particuliers, à
+              destination de la France métropolitaine (Corse comprise), de Monaco et des autres pays de l&apos;Union
+              européenne, dans les conditions de l&apos;article 8. Pour toute autre destination, le client est invité à
+              nous contacter via le formulaire de contact avant de commander.
             </p>
           </section>
 
@@ -58,7 +59,9 @@ export default function CGV() {
             <h2 className="heading-section-on-light">5. Prix</h2>
             <p>
               Les prix sont indiqués en euros (€), toutes taxes comprises (TTC), hors frais de livraison.
-              Les frais de livraison sont précisés avant validation de la commande.
+              Les frais de livraison dépendent du mode de livraison choisi et de la destination ; ils sont
+              précisés dans le panier, avant validation de la commande.
+              Aucun droit de douane n&apos;est dû pour une livraison dans l&apos;Union européenne.
               Picaron SARL se réserve le droit de modifier ses prix à tout moment, mais le produit sera facturé
               sur la base du tarif en vigueur au moment de la commande.
             </p>
@@ -82,13 +85,31 @@ export default function CGV() {
 
           <section>
             <h2 className="heading-section-on-light">8. Livraison</h2>
-            <p>
-              La livraison est assurée en France métropolitaine uniquement. Pour toute autre destination, y compris
-              dans l&apos;Union européenne, le client doit nous contacter via le formulaire de contact.
+            <p>La livraison est assurée, selon les modes de livraison proposés lors de la commande :</p>
+            <ul className="list-disc ml-6">
+              <li>
+                en France métropolitaine (Corse comprise) et à Monaco : à domicile par Colissimo, ou en point relais
+                Mondial Relay (points relais situés en France métropolitaine) ;
+              </li>
+              <li>
+                dans les autres pays de l&apos;Union européenne : à domicile par Colissimo Europe, à l&apos;exception
+                des territoires situés hors du territoire douanier ou fiscal de l&apos;Union (notamment les îles
+                Canaries, Ceuta, Melilla, les îles Åland et le mont Athos).
+              </li>
+            </ul>
+            <p className="mt-4">
+              L&apos;adresse de livraison et l&apos;adresse de facturation doivent se trouver dans la zone du mode de
+              livraison choisi. Les départements, régions et collectivités d&apos;outre-mer, la Suisse, le Royaume-Uni
+              et les autres pays hors Union européenne ne sont pas desservis depuis le site : pour ces destinations,
+              le client doit nous contacter via le{' '}
+              <a href="https://picaron.fr/fr/contact" className="text-pirate-red underline">
+                formulaire de contact
+              </a>.
             </p>
             <p className="mt-4">
               Lorsque le produit est indiqué comme étant en stock au moment de la commande, le délai indicatif
-              de livraison est de 15 jours ouvrés à compter de la validation de la commande.
+              de livraison est de 15 jours ouvrés à compter de la validation de la commande en France métropolitaine
+              et à Monaco, et de 20 jours ouvrés vers les autres pays de l&apos;Union européenne.
             </p>
             <p className="mt-4">
               En cas de rupture temporaire de stock ou de difficulté logistique, le client sera informé dans les meilleurs délais.
@@ -182,7 +203,14 @@ export default function CGV() {
               Les coordonnées du médiateur seront ajoutées dès désignation par Picaron SARL.
             </p>
             <p className="mt-4">
-              À défaut de solution amiable, les tribunaux français seront seuls compétents conformément à la loi.
+              Les présentes CGV sont soumises au droit français. Le client qui réside dans un autre pays de
+              l&apos;Union européenne conserve la protection que lui accordent les dispositions impératives de la loi
+              de son pays de résidence.
+            </p>
+            <p className="mt-4">
+              À défaut de solution amiable, le litige est porté devant les tribunaux compétents : le client
+              consommateur peut saisir les tribunaux de son lieu de résidence ou ceux du siège de Picaron SARL, et ne
+              peut être assigné que devant les tribunaux de son lieu de résidence.
             </p>
           </section>
 

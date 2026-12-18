@@ -3,11 +3,18 @@
 // confirmation. Always French: it is for us. Pure function; sending is done by
 // handlePaymentEvent() through mailer.ts.
 
-import { formatOrderReference } from '../../checkout/order';
+import { countryName } from '../../checkout/address';
+import { formatOrderReference, type ShippingMethod } from '../../checkout/order';
 import { formatPriceCents, type ProductId } from '../../products';
 import type { OrderRow } from '../orders/get-order';
 import { shippingCents, totalCents } from '../orders/get-order';
 import type { EmailMessage } from './order-confirmation';
+
+const METHOD_NAMES: Record<ShippingMethod, string> = {
+  mondial_relay: 'Mondial Relay',
+  colissimo: 'Colissimo',
+  colissimo_europe: 'Colissimo Europe',
+};
 
 export type TeamNotificationKind = 'paid' | 'failed';
 
@@ -33,7 +40,7 @@ export function buildTeamNotificationEmail(
   const reference = formatOrderReference(order.id);
   const price = (cents: number) => formatPriceCents(cents, 'fr');
   const total = price(totalCents(order));
-  const method = order.mode_livraison === 'mondial_relay' ? 'Mondial Relay' : 'Colissimo';
+  const method = METHOD_NAMES[order.mode_livraison];
   // Anything but production is a test order: say so in the subject.
   const envTag = context.appEnv === 'production' ? '' : `[${context.appEnv}] `;
 
@@ -50,10 +57,11 @@ export function buildTeamNotificationEmail(
           `${order.point_relais_adresse}, ${order.point_relais_code_postal} ${order.point_relais_ville}`,
         ]
       : [
-          'Livraison à domicile Colissimo :',
+          `Livraison à domicile ${method} :`,
           order.livraison_nom ?? '',
           [order.livraison_ligne1, order.livraison_ligne2].filter(Boolean).join(', '),
           `${order.livraison_code_postal} ${order.livraison_ville}`,
+          countryName(order.livraison_pays ?? 'FR', 'fr'),
         ];
 
   const text = [

@@ -7,7 +7,7 @@ export const ADDRESS = {
   addressComplement: '',
   postalCode: '75002',
   city: 'Paris',
-  country: 'France',
+  country: 'FR',
   email: 'jean@exemple.fr',
   phone: '0612345678',
 };

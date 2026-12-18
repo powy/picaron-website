@@ -35,7 +35,7 @@ test('emailRouting: emailjs = team notification only, smtp = customer + team', (
 
 test('SHIPPING_METHODS restricts the accepted shipping methods (Colissimo-only launch)', () => {
   const env = { ...base, APP_ENV: 'local', PAYMENT_PROVIDER: 'mock' };
-  assert.deepEqual(loadConfig(env).shippingMethods, ['mondial_relay', 'colissimo']);
+  assert.deepEqual(loadConfig(env).shippingMethods, ['mondial_relay', 'colissimo', 'colissimo_europe']);
   assert.deepEqual(loadConfig({ ...env, SHIPPING_METHODS: 'colissimo' }).shippingMethods, ['colissimo']);
   assert.throws(() => loadConfig({ ...env, SHIPPING_METHODS: 'pigeon' }), /SHIPPING_METHODS/);
 });

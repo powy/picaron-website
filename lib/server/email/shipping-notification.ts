@@ -21,6 +21,7 @@ const COPY = {
     track: 'Suivre mon colis',
     relay: 'Il vous attendra au point relais Mondial Relay :',
     colissimo: 'Il sera livré à votre adresse par Colissimo.',
+    colissimo_europe: 'Il sera livré à votre adresse par Colissimo, puis par la poste de votre pays.',
     questions: 'Des questions ? Répondez simplement à cet email ou écrivez-nous à contact@picaron.fr.',
   },
   en: {
@@ -31,6 +32,7 @@ const COPY = {
     track: 'Track my parcel',
     relay: 'It will wait for you at this Mondial Relay pickup point:',
     colissimo: 'Colissimo will deliver it to your address.',
+    colissimo_europe: 'Colissimo, then your national postal service, will deliver it to your address.',
     questions: 'Questions? Just reply to this email or write to contact@picaron.fr.',
   },
 };
@@ -39,6 +41,7 @@ const TRACKING_PAGES: Record<ShippingMethod, (order: ShippedOrder) => string> = 
   mondial_relay: (order) =>
     `https://www.mondialrelay.fr/suivi-de-colis/?numeroExpedition=${encodeURIComponent(order.numero_suivi)}&codePostal=${encodeURIComponent(order.adresse_code_postal)}`,
   colissimo: (order) => `https://www.laposte.fr/outils/suivre-vos-envois?code=${encodeURIComponent(order.numero_suivi)}`,
+  colissimo_europe: (order) => `https://www.laposte.fr/outils/suivre-vos-envois?code=${encodeURIComponent(order.numero_suivi)}`,
 };
 
 export function buildShippingEmail(order: ShippedOrder): EmailMessage {
@@ -52,7 +55,7 @@ export function buildShippingEmail(order: ShippedOrder): EmailMessage {
           copy.relay,
           `${order.point_relais_nom} — ${order.point_relais_adresse}, ${order.point_relais_code_postal} ${order.point_relais_ville}`,
         ]
-      : [copy.colissimo];
+      : [order.mode_livraison === 'colissimo_europe' ? copy.colissimo_europe : copy.colissimo];
 
   const text = [
     `${copy.hello} ${order.adresse_nom},`,

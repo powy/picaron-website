@@ -8,7 +8,7 @@ import { useCart } from '@/lib/cart-context';
 import { PRODUCTS, ProductId, formatPriceCents } from '@/lib/products';
 import CartPreview from '@/components/cart/CartPreview';
 import CartPreviewBar from '@/components/cart/CartPreviewBar';
-import FranceOnlyNotice from '@/components/checkout/FranceOnlyNotice';
+import DeliveryZoneNotice from '@/components/checkout/DeliveryZoneNotice';
 import ProductShortcuts from '@/components/shop/ProductShortcuts';
 
 const ADDED_FEEDBACK_MS = 1500;
@@ -126,7 +126,6 @@ export default function CartShop() {
               <div className="stack-y-4 mb-6">
                 {renderAddButton('game')}
                 {renderAddButton('gameAndNovel')}
-                <FranceOnlyNotice />
               </div>
             </div>
 
@@ -142,7 +141,7 @@ export default function CartShop() {
                 recrutez, pillez et commercez en prenant garde aux Compagnies des Indes.
                 Le dénouement n&apos;est jamais certain et chaque tour donne le frisson !
               </p>
-              <p>Livraison en France : préparation de la commande prévue sous 7 jours (délai indicatif), puis acheminement par le transporteur. Livraison à l'international : Nous contacter directement.</p>
+              <p>Livraison en France et dans l&apos;Union européenne : préparation de la commande prévue sous 7 jours (délai indicatif), puis acheminement par le transporteur.</p>
 
               {/* Liens vers les pages légales */}
               <div className="text-sm text-ink stack-y-1">
@@ -157,6 +156,7 @@ export default function CartShop() {
                   </a>
                 </p>
               </div>
+              <DeliveryZoneNotice />
             </div>
           </div>
         </div>
@@ -219,7 +219,7 @@ export default function CartShop() {
                 <em>Armand ou Les Rêveurs du Nouveau Monde</em> se plonge dans la vie et les pensées des contemporains du siècle des Lumières, sentant les préludes des chamboulements de l&apos;Ancien Monde quand le Nouveau éclot déjà. Cette nouvelle illustrée introduit le jeu de société Boucaniers. Texte et illustrations par VINCENT TELLIER.
               </p>
 
-               <p>Livraison en France : préparation de la commande prévue sous 7 jours (délai indicatif), puis acheminement par le transporteur. Livraison à l'international : Nous contacter directement.</p>
+              <p>Livraison en France et dans l&apos;Union européenne : préparation de la commande prévue sous 7 jours (délai indicatif), puis acheminement par le transporteur.</p>
 
               {/* Liens vers les pages légales */}
               <div className="text-sm text-ink stack-y-1">
@@ -234,6 +234,7 @@ export default function CartShop() {
                   </a>
                 </p>
               </div>
+              <DeliveryZoneNotice />
             </div>
           </div>
         </div>

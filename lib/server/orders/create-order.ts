@@ -2,9 +2,16 @@
 // trust the front), prices the cart from lib/products.ts (a client-sent
 // amount is ignored), and inserts the order as 'pending'.
 
-import { MAINLAND_POSTAL_CODE_REGEX, validateAddress, type AddressFormData } from '../../checkout/address';
 import {
+  MAINLAND_POSTAL_CODE_REGEX,
+  validateAddress,
+  type AddressFormData,
+  type DeliveryZone,
+} from '../../checkout/address';
+import {
+  isHomeDelivery,
   SHIPPING_METHODS,
+  SHIPPING_ZONES,
   type CreateOrderRequest,
   type ParcelShopData,
   type ShippingMethod,
@@ -54,7 +61,12 @@ const DEFAULT_MAX_LENGTH = 120;
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-function parseAddress(value: unknown, prefix: string, errors: Record<string, string>): AddressFormData | null {
+function parseAddress(
+  value: unknown,
+  prefix: string,
+  zone: DeliveryZone,
+  errors: Record<string, string>
+): AddressFormData | null {
   if (!isRecord(value)) {
     errors[prefix] = 'required';
     return null;
@@ -72,9 +84,12 @@ function parseAddress(value: unknown, prefix: string, errors: Record<string, str
     address[key] = field.trim();
   }
   if (Object.keys(errors).some((key) => key.startsWith(`${prefix}.`))) return null;
-  // Delivery is France-only for now (see AddressFields.tsx), whatever was sent.
-  address.country = 'France';
-  for (const [key, error] of Object.entries(validateAddress(address))) {
+  // Country codes are stored upper case (VARCHAR(2), scripts/db/schema.sql).
+  // Before Colissimo Europe the form sent "France": a page still open from then
+  // can keep ordering.
+  address.country = address.country.toUpperCase() === 'FRANCE' ? 'FR' : address.country.toUpperCase();
+  // The zone comes from the shipping method: every address must be inside it.
+  for (const [key, error] of Object.entries(validateAddress(address, zone))) {
     errors[`${prefix}.${key}`] = error;
   }
   return address;
@@ -96,9 +111,9 @@ function parseRelay(value: unknown, errors: Record<string, string>): ParcelShopD
   }
   if (typeof value.Adresse2 === 'string' && value.Adresse2.trim()) relay.Adresse2 = value.Adresse2.trim();
   if (typeof value.Pays === 'string' && value.Pays.trim()) relay.Pays = value.Pays.trim();
-  // France-only: the widget is restricted to FR, but never trust the front.
-  if (relay.CP && !MAINLAND_POSTAL_CODE_REGEX.test(relay.CP)) errors['relay.CP'] = 'notMainlandFrance';
-  if (relay.Pays && !['FR', 'FRA', 'FRANCE'].includes(relay.Pays.toUpperCase())) errors['relay.Pays'] = 'notMainlandFrance';
+  // Mainland France only: the widget is restricted to FR, but never trust the front.
+  if (relay.CP && !MAINLAND_POSTAL_CODE_REGEX.test(relay.CP)) errors['relay.CP'] = 'outsideFrance';
+  if (relay.Pays && !['FR', 'FRA', 'FRANCE'].includes(relay.Pays.toUpperCase())) errors['relay.Pays'] = 'outsideFrance';
   return relay;
 }
 
@@ -134,13 +149,15 @@ export function validateOrderRequest(input: unknown): ValidOrder {
   }
 
   const shippingMethod = body.shippingMethod as ShippingMethod;
-  if (!SHIPPING_METHODS.includes(shippingMethod)) errors.shippingMethod = 'invalid';
+  const validMethod = SHIPPING_METHODS.includes(shippingMethod);
+  if (!validMethod) errors.shippingMethod = 'invalid';
 
-  const billingAddress = parseAddress(body.billingAddress, 'billingAddress', errors);
+  const zone: DeliveryZone = validMethod ? SHIPPING_ZONES[shippingMethod] : 'france';
+  const billingAddress = parseAddress(body.billingAddress, 'billingAddress', zone, errors);
   let deliveryAddress: AddressFormData | null = null;
   let relay: ParcelShopData | null = null;
-  if (shippingMethod === 'colissimo') {
-    deliveryAddress = parseAddress(body.deliveryAddress, 'deliveryAddress', errors);
+  if (validMethod && isHomeDelivery(shippingMethod)) {
+    deliveryAddress = parseAddress(body.deliveryAddress, 'deliveryAddress', zone, errors);
   } else if (shippingMethod === 'mondial_relay') {
     relay = parseRelay(body.relay, errors);
   }
@@ -180,7 +197,7 @@ export async function createOrder(db: Queryable, input: unknown): Promise<{ publ
        livraison_email, livraison_telephone, frais_livraison
      ) VALUES (
        'pending', $1, $2, $3, $4, $5, $6,
-       $7, $8, $9, $10, $11, 'FR',
+       $7, $8, $9, $10, $11, $26,
        $12, $13, $14, $15, $16,
        $17, $18, $19, $20, $21, $22,
        $23, $24, $25
@@ -208,10 +225,11 @@ export async function createOrder(db: Queryable, input: unknown): Promise<{ publ
       delivery?.addressComplement || null,
       delivery?.postalCode ?? null,
       delivery?.city ?? null,
-      delivery ? 'FR' : null,
+      delivery?.country ?? null,
       delivery?.email ?? null,
       delivery?.phone ?? null,
       (shippingCents / 100).toFixed(2),
+      billing.country,
     ]
   );
 

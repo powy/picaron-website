@@ -95,6 +95,7 @@ export const STATUS_LABELS: Record<OrderStatus, string> = {
 export const DELIVERY_LABELS: Record<ShippingMethod, string> = {
   mondial_relay: 'Mondial Relay',
   colissimo: 'Colissimo',
+  colissimo_europe: 'Colissimo Europe',
 };
 
 export const PRODUCT_LABELS: Record<ProductId, string> = {

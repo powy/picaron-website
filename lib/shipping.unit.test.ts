@@ -15,6 +15,12 @@ test('colissimo: one game fee per copy of the game', () => {
   assert.equal(computeShippingCents([game(3)], 'colissimo'), 3 * 1048);
 });
 
+test('colissimo_europe: one game fee per copy, one novel fee per paid novel', () => {
+  assert.equal(computeShippingCents([game(1)], 'colissimo_europe'), 2219);
+  assert.equal(computeShippingCents([novel(1)], 'colissimo_europe'), 1499);
+  assert.equal(computeShippingCents([game(1), novel(2)], 'colissimo_europe'), 2219 + 1499);
+});
+
 test('novels alone pay one novel fee each', () => {
   assert.equal(computeShippingCents([novel(1)], 'mondial_relay'), 415);
   assert.equal(computeShippingCents([novel(3)], 'mondial_relay'), 3 * 415);

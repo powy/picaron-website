@@ -25,6 +25,7 @@ const order: ShippedOrder = {
   livraison_ligne2: null,
   livraison_code_postal: null,
   livraison_ville: null,
+  livraison_pays: null,
   stripe_payment_intent_id: null,
   email_confirmation_envoye_le: null,
   numero_suivi: '12345678',
@@ -42,6 +43,7 @@ const colissimo: ShippedOrder = {
   livraison_ligne1: '8 rue du Port',
   livraison_code_postal: '13002',
   livraison_ville: 'Marseille',
+  livraison_pays: 'FR',
   numero_suivi: '6A12345678901',
 };
 
