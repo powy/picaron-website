@@ -1,6 +1,26 @@
 import Stripe from 'stripe';
-import type { PaymentEvent, PaymentIntentResult, PaymentProvider } from './provider';
+import type { PayableOrder, PaymentEvent, PaymentIntentResult, PaymentProvider } from './provider';
 import { WebhookSignatureError } from './provider';
+
+/**
+ * The description is what the partners read in Stripe's list of payments: it
+ * names the order and the customer. Any new personal data sent here must be
+ * added to the privacy policy (messages: privacy, Stripe).
+ */
+export function paymentIntentParams(order: PayableOrder): Stripe.PaymentIntentCreateParams {
+  return {
+    amount: order.amountCents,
+    currency: 'eur',
+    automatic_payment_methods: { enabled: true },
+    receipt_email: order.email,
+    description: `Commande ${order.reference} - ${order.customerName}`,
+    metadata: {
+      order_public_id: order.publicId,
+      order_reference: order.reference,
+      customer_name: order.customerName,
+    },
+  };
+}
 
 export function createStripeProvider(secretKey: string, webhookSecret: string): PaymentProvider {
   const stripe = new Stripe(secretKey);
@@ -15,14 +35,7 @@ export function createStripeProvider(secretKey: string, webhookSecret: string): 
 
     async createPaymentIntent(order) {
       const intent = await stripe.paymentIntents.create(
-        {
-          amount: order.amountCents,
-          currency: 'eur',
-          automatic_payment_methods: { enabled: true },
-          receipt_email: order.email,
-          description: `Commande ${order.reference}`,
-          metadata: { order_public_id: order.publicId, order_reference: order.reference },
-        },
+        paymentIntentParams(order),
         // A double click or a retried request returns the same intent
         // instead of creating a second one for the same order.
         { idempotencyKey: `order-${order.publicId}` }
