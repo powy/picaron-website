@@ -105,6 +105,7 @@ function PaymentContent() {
               <StripePaymentForm
                 clientSecret={state.intent.clientSecret}
                 locale={locale}
+                customerName={state.intent.customerName}
                 returnUrl={`${window.location.origin}${successUrl}`}
                 payLabel={t('pay', { amount: formatPriceCents(state.intent.amountCents, locale) })}
                 onSucceeded={handleSucceeded}

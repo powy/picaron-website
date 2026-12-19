@@ -31,6 +31,7 @@ export async function createPaymentIntentForOrder(
   if (order.statut === 'cancelled') throw new OrderNotPayableError(order.statut);
 
   const amountCents = totalCents(order);
+  const customerName = order.adresse_nom;
 
   // Reuse the existing intent (page reload, retry after a decline): Stripe
   // lets a failed PaymentIntent be confirmed again with another card.
@@ -41,14 +42,14 @@ export async function createPaymentIntentForOrder(
     existing !== null && existing.startsWith('mock_pi_') === (provider.name === 'mock');
   if (existing && existingMatchesProvider) {
     const intent = await provider.retrievePaymentIntent(existing);
-    return { alreadyPaid: false, provider: provider.name, paymentIntentId: intent.id, clientSecret: intent.clientSecret, amountCents };
+    return { alreadyPaid: false, provider: provider.name, paymentIntentId: intent.id, clientSecret: intent.clientSecret, amountCents, customerName };
   }
 
   const intent = await provider.createPaymentIntent({
     publicId: order.public_id,
     amountCents,
     email: order.email_client,
-    customerName: order.adresse_nom,
+    customerName,
     reference: formatOrderReference(order.id),
   });
   // Compare-and-set: two concurrent calls (double click, React dev double
@@ -63,7 +64,7 @@ export async function createPaymentIntentForOrder(
     const current = await findOrderByPublicId(db, publicId);
     if (!current?.stripe_payment_intent_id) throw new OrderNotFoundError();
     const winner = await provider.retrievePaymentIntent(current.stripe_payment_intent_id);
-    return { alreadyPaid: false, provider: provider.name, paymentIntentId: winner.id, clientSecret: winner.clientSecret, amountCents };
+    return { alreadyPaid: false, provider: provider.name, paymentIntentId: winner.id, clientSecret: winner.clientSecret, amountCents, customerName };
   }
-  return { alreadyPaid: false, provider: provider.name, paymentIntentId: intent.id, clientSecret: intent.clientSecret, amountCents };
+  return { alreadyPaid: false, provider: provider.name, paymentIntentId: intent.id, clientSecret: intent.clientSecret, amountCents, customerName };
 }

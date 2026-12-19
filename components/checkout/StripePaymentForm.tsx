@@ -17,6 +17,7 @@ const getStripe = () => (stripePromise ??= loadStripe(process.env.NEXT_PUBLIC_ST
 interface StripePaymentFormProps {
   clientSecret: string;
   locale: string;
+  customerName: string;
   returnUrl: string;
   payLabel: string;
   onSucceeded: () => void;
@@ -34,7 +35,7 @@ export default function StripePaymentForm(props: StripePaymentFormProps) {
   );
 }
 
-function PaymentForm({ returnUrl, payLabel, onSucceeded, onFailed }: StripePaymentFormProps) {
+function PaymentForm({ customerName, returnUrl, payLabel, onSucceeded, onFailed }: StripePaymentFormProps) {
   const t = useTranslations('payment');
   const stripe = useStripe();
   const elements = useElements();
@@ -48,7 +49,11 @@ function PaymentForm({ returnUrl, payLabel, onSucceeded, onFailed }: StripePayme
     // page); plain card payments resolve here without a redirect.
     const { error, paymentIntent } = await stripe.confirmPayment({
       elements,
-      confirmParams: { return_url: returnUrl },
+      confirmParams: {
+        return_url: returnUrl,
+        // The card form does not ask for the name: the order already has it.
+        payment_method_data: { billing_details: { name: customerName } },
+      },
       redirect: 'if_required',
     });
     if (error) {

@@ -70,6 +70,8 @@ export type PaymentIntentResponse =
       paymentIntentId: string;
       clientSecret: string;
       amountCents: number;
+      /** Name of the billing address, for the card's billing details at Stripe. */
+      customerName: string;
     };
 
 export type MockPaymentOutcome = 'succeeded' | 'declined' | 'insufficient_funds';
