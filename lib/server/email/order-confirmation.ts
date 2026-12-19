@@ -23,8 +23,7 @@ const COPY = {
     relay: 'Livraison en point relais Mondial Relay',
     colissimo: 'Livraison à domicile Colissimo',
     colissimo_europe: 'Livraison à domicile Colissimo Europe',
-    delivery: 'Livraison en France : préparation de la commande prévue sous 7 jours (délai indicatif), puis acheminement par le transporteur.',
-    deliveryEurope: 'Livraison dans l\'Union européenne : préparation de la commande prévue sous 7 jours (délai indicatif), puis acheminement par le transporteur.',
+    delivery: 'Préparation de la commande prévue sous 7 jours (délai indicatif).',
     questions: 'Des questions ? Répondez simplement à cet email ou écrivez-nous à contact@picaron.fr.',
     withdrawal: 'Droit de rétractation : vous avez 14 jours après la réception pour changer d\'avis. Pour l\'exercer, écrivez-nous à contact@picaron.fr.',
   },
@@ -38,8 +37,7 @@ const COPY = {
     relay: 'Delivery to a Mondial Relay pickup point',
     colissimo: 'Home delivery by Colissimo',
     colissimo_europe: 'Home delivery by Colissimo Europe',
-    delivery: 'Delivery in France: your order is expected to be prepared within 7 days (indicative), then delivered by the carrier.',
-    deliveryEurope: 'Delivery in the European Union: your order is expected to be prepared within 7 days (indicative), then delivered by the carrier.',
+    delivery: 'Your order is expected to be prepared within 7 days (indicative).',
     questions: 'Questions? Just reply to this email or write to contact@picaron.fr.',
     withdrawal: 'Right of withdrawal: you have 14 days after receiving your order to change your mind. To use it, write to contact@picaron.fr.',
   },
@@ -78,7 +76,6 @@ export function buildOrderConfirmationEmail(order: OrderRow): EmailMessage {
             order.livraison_pays && order.livraison_pays !== 'FR' ? `, ${countryName(order.livraison_pays, lang)}` : ''
           }`,
         ];
-  const deliveryNote = order.mode_livraison === 'colissimo_europe' ? copy.deliveryEurope : copy.delivery;
 
   const text = [
     `${copy.hello} ${order.adresse_nom},`,
@@ -91,7 +88,7 @@ export function buildOrderConfirmationEmail(order: OrderRow): EmailMessage {
     `${copy.total} : ${price(totalCents(order))}`,
     '',
     ...shipping,
-    deliveryNote,
+    copy.delivery,
     '',
     copy.questions,
     '',
@@ -107,7 +104,7 @@ export function buildOrderConfirmationEmail(order: OrderRow): EmailMessage {
   <ul>${lines.map((line) => `<li>${escapeHtml(line)}</li>`).join('')}</ul>
   <p><strong>${escapeHtml(copy.total)} : ${escapeHtml(price(totalCents(order)))}</strong></p>
   <p><strong>${escapeHtml(shipping[0])}</strong><br>${escapeHtml(shipping[1])}</p>
-  <p>${escapeHtml(deliveryNote)}</p>
+  <p>${escapeHtml(copy.delivery)}</p>
   <p style="font-size: 13px;">${escapeHtml(copy.questions)}</p>
   <p style="font-size: 13px;">${escapeHtml(copy.withdrawal)}</p>
 </body></html>`;

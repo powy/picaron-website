@@ -120,7 +120,7 @@
     "submit": "Subscribe"
   },
   "deliveryZone": {
-    "all": "Delivery within the European Union, except overseas territories and a few other places (<zones>delivery areas</zones>). For any other destination, please <link>contact us</link>.",
+    "all": "We deliver to mainland France and the European Union (<zones>delivery areas</zones>). For any other destination, please <link>contact us</link>.",
     "france": "This shipping method is for mainland France (including Corsica) and Monaco only: French overseas territories are not served. For another European Union country, choose Colissimo Europe in the <cart>cart</cart>. For any other destination, please <link>contact us</link>.",
     "europe": "Colissimo Europe delivers to European Union countries other than France, including the Azores and Madeira. Not served: French overseas territories, the Canary Islands, Ceuta and Melilla, the Åland Islands, Greenland and the Faroe Islands, San Marino, the Vatican, Mount Athos, Northern Cyprus, and every country outside the European Union (Switzerland, United Kingdom, Norway…) (<zones>delivery areas</zones>). For mainland France and Monaco, choose a France delivery in the <cart>cart</cart>. For any other destination, please <link>contact us</link>."
   },
@@ -189,8 +189,7 @@
     },
     "shippingMethod": {
       "title": "Shipping method",
-      "deliveryEstimate": "Delivery in France and the European Union: your order is expected to be prepared within 7 days (indicative), then delivered by the carrier.",
-      "christmasNotice": "To be delivered for Christmas, order before 19 December.",
+      "deliveryEstimate": "Your order is prepared within about 7 days, then handed to the carrier.",
       "mondialRelay": {
         "name": "Mondial Relay",
         "description": "Delivery to a pickup point",
@@ -284,7 +283,7 @@
     "nextSteps": "Next steps:",
     "steps": {
       "email": "You will receive an email validating your order",
-      "delivery": "Delivery in France: your order is expected to be prepared within 7 days (indicative), then delivered by the carrier."
+      "delivery": "Your order is expected to be prepared within 7 days (indicative)."
     },
     "orderRef": "Order reference: {ref}",
     "backHome": "Back to home",

@@ -192,13 +192,22 @@ test('the address page shows an error when the API rejects the order', async ({ 
 test('France zone: notice on the shop pages, overseas and foreign addresses blocked on "next"', async ({ page }) => {
   await page.goto('/fr/boutique');
   const notice = page.getByTestId('delivery-zone-notice').first();
-  await expect(notice).toContainText('Livraison en Union européenne');
+  await expect(notice).toContainText('Nous livrons en France métropolitaine et dans l\'Union européenne');
   await expect(notice.getByRole('link', { name: 'contactez-nous' })).toHaveAttribute('href', '/fr/contact');
   // The detail of the areas served and not served is in the CGV (article 8).
   await expect(notice.getByRole('link', { name: 'détail des zones' })).toHaveAttribute('href', '/fr/cgv#livraison');
   // Same size as the CGV line above it (it used to be smaller).
   const fontSize = (locator: Locator) => locator.evaluate((element) => getComputedStyle(element).fontSize);
   expect(await fontSize(notice)).toBe(await fontSize(page.getByText(/En commandant, vous acceptez nos/).first()));
+
+  // In the cart, the delivery lines and their links have one size.
+  await page.goto('/fr/panier');
+  expect(await fontSize(page.getByTestId('delivery-zone-notice'))).toBe(
+    await fontSize(page.getByText('Votre commande est préparée sous 7 jours environ'))
+  );
+  expect(await fontSize(page.getByTestId('delivery-zone-notice').getByRole('link').first())).toBe(
+    await fontSize(page.getByTestId('delivery-zone-notice'))
+  );
 
   await addBoucaniersAndChoose(page, 'Colissimo');
   await expect(page.getByTestId('delivery-zone-notice')).toContainText('France métropolitaine (Corse comprise) et à Monaco');

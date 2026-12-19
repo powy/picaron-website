@@ -1,12 +1,11 @@
 'use client';
 
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useCart } from '@/lib/cart-context';
 import { PRODUCTS, ProductId, formatPriceCents } from '@/lib/products';
-import { isChristmasNoticeVisible } from '@/lib/christmas-notice';
 import { computeShippingCents, countFreeNovels } from '@/lib/shipping';
 import { CART_SHOP_PATH } from '@/lib/cart-shop-path';
 import { useShippingMethod, ShippingMethod } from '@/lib/use-shipping-method';
@@ -32,12 +31,6 @@ export default function PanierPage() {
   const params = useParams();
   const router = useRouter();
   const locale = params.locale as string;
-  // Server snapshot is false: the static HTML must not depend on the build date.
-  const showChristmasNotice = useSyncExternalStore(
-    () => () => {},
-    () => isChristmasNoticeVisible(new Date()),
-    () => false
-  );
   const t = useTranslations('cart');
   const { items, subtotalCents } = useCart();
   // Every product keeps its row, even at 0, so a visitor who missed the novel
@@ -70,13 +63,9 @@ export default function PanierPage() {
 
           <div>
             <h2 className="font-oldstyle text-2xl text-pirate-red mb-1">{t('shippingMethod.title')}</h2>
-            <p className="text-base text-ink mb-1">{t('shippingMethod.deliveryEstimate')}</p>
-            {showChristmasNotice && (
-              <p className="text-base font-semibold text-pirate-red mb-1" data-testid="christmas-notice">
-                {t('shippingMethod.christmasNotice')}
-              </p>
-            )}
-            <DeliveryZoneNotice className="mb-4" />
+            {/* text-base on both: they read as one text. */}
+            <DeliveryZoneNotice className="text-base mb-1" />
+            <p className="text-base text-ink mb-4">{t('shippingMethod.deliveryEstimate')}</p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
               {SHIPPING_METHODS.map(({ method, i18nKey }) => (
