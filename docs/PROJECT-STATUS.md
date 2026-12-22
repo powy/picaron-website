@@ -99,6 +99,7 @@ Terraform must run from one workstation only, otherwise the states diverge.
 | 2026-12-15 | The live Stripe shop stays on while the v3 shop is tested in real conditions beside it (`NEXT_PUBLIC_SHOP_MODE=hidden-cart`). No page, menu, sitemap or `robots.txt` gives the v3 address; its pages ask not to be indexed. The address is unlinked, not protected: anyone who has it can open it. The cart and its count stay out of the top bar until the v3 shop is proven. French first. |
 | 2026-12-18 | v3 shop delivers to the European Union. Mondial Relay and Colissimo cover mainland France and Monaco. A third method, Colissimo Europe (`colissimo_europe`), covers the other EU countries and has its own address page, `/commande/adresse-europe`. Places outside the EU customs territory (Canary Islands, Ceuta, Melilla, Åland…) are excluded, and so are Switzerland, the UK and overseas France. Every address of an order must be in its method's zone (`lib/checkout/address.ts`). The old Stripe shop (v2) is unchanged and still says mainland France only. |
 | 2026-12-22 | Delivery estimate back to 15 days, in both shops and in the confirmation email. It replaces the 7 days of 2026-12-02. |
+| 2026-12-22 | New Colissimo rates in the v3 shop. France: game 11,79 €, novel 5,79 €. Europe: game 23,39 €, novel 15,79 €. Mondial Relay is unchanged (`lib/shipping.ts`). |
 | Standing | Full-width images keep their native resolution. File size is reduced with AVIF/WebP and responsive `srcset`, not by capping the width. |
 
 ---

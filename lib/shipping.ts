@@ -7,12 +7,10 @@
 // - each novel pays the novel fee, except that every game brings one novel
 //   with free delivery.
 //
-// Amounts are the carriers' prices as of 2026-12, without handling or
-// packaging (box, paper, tape), which are still to be decided:
-// - game, 1.45 kg: Mondial Relay pickup point 7.99 €, La Poste Colissimo home 10.48 €;
-// - novel, about 150 g packed: Mondial Relay 4.15 €, Colissimo 6.84 €.
-// Colissimo Europe (international zone A, EU), 2026 counter prices to be
-// confirmed: game (2 kg tier) 22.19 €, novel (500 g tier) 14.99 €.
+// Colissimo amounts (France and Europe) were set by Picaron on 2026-12-22.
+// Mondial Relay amounts are the carrier's prices as of 2026-12, without
+// handling or packaging (box, paper, tape).
+// Weights: game 1.45 kg, novel about 150 g packed.
 
 import type { ShippingMethod } from './checkout/order';
 import { PRODUCTS, type ProductId } from './products';
@@ -26,8 +24,8 @@ export interface ShippingRate {
 
 export const SHIPPING_RATES: Record<ShippingMethod, ShippingRate> = {
   mondial_relay: { perGameCents: 799, perNovelCents: 415 },
-  colissimo: { perGameCents: 1048, perNovelCents: 684 },
-  colissimo_europe: { perGameCents: 2219, perNovelCents: 1499 },
+  colissimo: { perGameCents: 1179, perNovelCents: 579 },
+  colissimo_europe: { perGameCents: 2339, perNovelCents: 1579 },
 };
 
 type Items = { productId: ProductId; quantity: number }[];

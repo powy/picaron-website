@@ -98,9 +98,9 @@ test('Colissimo order stores the delivery address and the server-side total', as
   const order = await newOrder(colissimoOrder);
   const row = (await findOrderByPublicId(pool, order.publicId))!;
   assert.equal(row.mode_livraison, 'colissimo');
-  // 69 + 2 × 10 (novels) + 10.48 (game) + 6.84 (second novel; the first ships free with the game)
-  assert.equal(row.montant_total, '106.32');
-  assert.equal(row.frais_livraison, '17.32');
+  // 69 + 2 × 10 (novels) + 11.79 (game) + 5.79 (second novel; the first ships free with the game)
+  assert.equal(row.montant_total, '106.58');
+  assert.equal(row.frais_livraison, '17.58');
   assert.equal(row.livraison_ville, 'Lyon');
   assert.equal(row.point_relais_id, null);
   assert.equal(row.langue, 'en');
@@ -109,8 +109,8 @@ test('Colissimo order stores the delivery address and the server-side total', as
 test('novels bought alone pay the novel fee each', async () => {
   const order = await newOrder({ ...colissimoOrder, items: [{ productId: 'armand', quantity: 2 }] });
   const row = (await findOrderByPublicId(pool, order.publicId))!;
-  assert.equal(row.frais_livraison, '13.68');
-  assert.equal(row.montant_total, '33.68'); // 2 × 10 + 2 × 6.84 Colissimo novel fee
+  assert.equal(row.frais_livraison, '11.58');
+  assert.equal(row.montant_total, '31.58'); // 2 × 10 + 2 × 5.79 Colissimo novel fee
 });
 
 test('replaying the same event changes nothing and sends no second email', async () => {
