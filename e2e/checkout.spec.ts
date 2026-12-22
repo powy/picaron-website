@@ -203,7 +203,7 @@ test('France zone: notice on the shop pages, overseas and foreign addresses bloc
   // In the cart, the delivery lines and their links have one size.
   await page.goto('/fr/panier');
   expect(await fontSize(page.getByTestId('delivery-zone-notice'))).toBe(
-    await fontSize(page.getByText('Votre commande est préparée sous 7 jours environ'))
+    await fontSize(page.getByText('Votre commande est préparée sous 15 jours environ'))
   );
   expect(await fontSize(page.getByTestId('delivery-zone-notice').getByRole('link').first())).toBe(
     await fontSize(page.getByTestId('delivery-zone-notice'))
