@@ -79,7 +79,7 @@ function PaymentForm({ customerName, returnUrl, payLabel, onSucceeded, onFailed 
       >
         {processing ? t('processing') : payLabel}
       </button>
-      <p className="text-xs text-ink text-center">{t('secureNote')}</p>
+      <p className="text-xl text-ink text-center">{t('secureNote')}</p>
     </form>
   );
 }
