@@ -189,7 +189,7 @@
     },
     "shippingMethod": {
       "title": "Mode de livraison",
-      "deliveryEstimate": "Votre commande est préparée sous 15 jours environ, puis remise au transporteur.",
+      "deliveryEstimate": "Expédition prévue sous 15 jours.",
       "mondialRelay": {
         "name": "Mondial Relay",
         "description": "Livraison en point relais",
@@ -283,7 +283,7 @@
     "nextSteps": "Prochaines étapes :",
     "steps": {
       "email": "Vous allez recevoir un email de validation de votre commande",
-      "delivery": "Préparation de la commande prévue sous 15 jours (délai indicatif)."
+      "delivery": "Expédition prévue sous 15 jours."
     },
     "orderRef": "Référence de commande: {ref}",
     "backHome": "Retour à l'accueil",

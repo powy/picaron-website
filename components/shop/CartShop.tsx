@@ -141,7 +141,7 @@ export default function CartShop() {
                 recrutez, pillez et commercez en prenant garde aux Compagnies des Indes.
                 Le dénouement n&apos;est jamais certain et chaque tour donne le frisson !
               </p>
-              <p>Votre commande est préparée sous 15 jours environ, puis remise au transporteur.</p>
+              <p>Expédition prévue sous 15 jours.</p>
 
               {/* Liens vers les pages légales */}
               <div className="text-sm text-ink stack-y-1">
@@ -219,7 +219,7 @@ export default function CartShop() {
                 <em>Armand ou Les Rêveurs du Nouveau Monde</em> se plonge dans la vie et les pensées des contemporains du siècle des Lumières, sentant les préludes des chamboulements de l&apos;Ancien Monde quand le Nouveau éclot déjà. Cette nouvelle illustrée introduit le jeu de société Boucaniers. Texte et illustrations par VINCENT TELLIER.
               </p>
 
-              <p>Votre commande est préparée sous 15 jours environ, puis remise au transporteur.</p>
+              <p>Expédition prévue sous 15 jours.</p>
 
               {/* Liens vers les pages légales */}
               <div className="text-sm text-ink stack-y-1">
