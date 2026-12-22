@@ -35,12 +35,8 @@ export function LegacySuccess({ locale }: { locale: string }) {
                 <span>Vous allez recevoir un email de confirmation</span>
               </li>
               <li className="flex items-start gap-2">
-                <span>📦</span>
-                <span>Votre commande sera préparée dans les 48h</span>
-              </li>
-              <li className="flex items-start gap-2">
                 <span>🚚</span>
-                <span>Livraison en France, prévue sous 7 jours indicatifs.</span>
+                <span>Livraison en France, prévue sous 15 jours indicatifs.</span>
               </li>
               <li className="flex items-start gap-2">
                 <span>📧</span>

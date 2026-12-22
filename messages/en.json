@@ -189,7 +189,7 @@
     },
     "shippingMethod": {
       "title": "Shipping method",
-      "deliveryEstimate": "Your order is prepared within about 7 days, then handed to the carrier.",
+      "deliveryEstimate": "Your order is prepared within about 15 days, then handed to the carrier.",
       "mondialRelay": {
         "name": "Mondial Relay",
         "description": "Delivery to a pickup point",
@@ -283,7 +283,7 @@
     "nextSteps": "Next steps:",
     "steps": {
       "email": "You will receive an email validating your order",
-      "delivery": "Your order is expected to be prepared within 7 days (indicative)."
+      "delivery": "Your order is expected to be prepared within 15 days (indicative)."
     },
     "orderRef": "Order reference: {ref}",
     "backHome": "Back to home",
