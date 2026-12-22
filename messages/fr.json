@@ -122,7 +122,7 @@
   "deliveryZone": {
     "all": "Nous livrons en France métropolitaine et dans l'Union européenne (<zones>détail des zones</zones>). Pour une autre destination, <link>contactez-nous</link>.",
     "france": "Ce mode de livraison est réservé à la France métropolitaine (Corse comprise) et à Monaco : l'outre-mer n'est pas desservi. Pour un autre pays de l'Union européenne, choisissez Colissimo Europe dans le <cart>panier</cart>. Pour toute autre destination, <link>contactez-nous</link>.",
-    "europe": "Colissimo Europe livre dans les pays de l'Union européenne autres que la France, Açores et Madère compris. Ne sont pas desservis : l'outre-mer français, les Canaries, Ceuta et Melilla, les îles Åland, le Groenland et les îles Féroé, Saint-Marin, le Vatican, le mont Athos, le nord de Chypre, et tous les pays hors Union européenne (Suisse, Royaume-Uni, Norvège…) (<zones>détail des zones</zones>). Pour la France métropolitaine et Monaco, choisissez une livraison France dans le <cart>panier</cart>. Pour toute autre destination, <link>contactez-nous</link>."
+    "europe": "Colissimo Europe livre dans tous les pays de l'Union européenne, sauf la France. Les Açores et Madère sont aussi desservies. Ne sont pas desservis : l'outre-mer français, les Canaries, Ceuta et Melilla, les îles Åland, le Groenland et les îles Féroé, Saint-Marin, le Vatican, le mont Athos, le nord de Chypre, et tous les pays hors Union européenne (Suisse, Royaume-Uni, Norvège…) (<zones>détail des zones</zones>). Pour la France métropolitaine et Monaco, choisissez une livraison France dans le <cart>panier</cart>. Pour toute autre destination, <link>contactez-nous</link>."
   },
   "franceOnly": {
     "text": "Livraison en France métropolitaine uniquement. Pour toute autre destination, <link>contactez-nous</link>."
@@ -183,7 +183,7 @@
       "itemsSubtotal": "Sous-total articles",
       "shipping": "Livraison",
       "shippingPending": "Choisissez un mode de livraison",
-      "selectDelivery": "Sélectionnez un mode de livraison pour continuer.",
+      "selectDelivery": "Choisissez un mode de livraison pour passer commande.",
       "freeNovels": "{count, plural, one {# nouvelle livrée gratuitement avec le jeu} other {# nouvelles livrées gratuitement avec les jeux}}",
       "total": "Total"
     },
@@ -203,7 +203,7 @@
       "colissimoEurope": {
         "name": "Colissimo Europe",
         "description": "Livraison à domicile",
-        "zone": "Union européenne hors France, sauf quelques territoires"
+        "zone": "Union européenne (hors France)"
       }
     },
     "empty": {

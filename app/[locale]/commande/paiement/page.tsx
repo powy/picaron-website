@@ -87,7 +87,6 @@ function PaymentContent() {
           <>
             <p className="text-center text-ink">{t('orderRef', { ref: state.order.reference })}</p>
             <OrderSummaryCard order={state.order} locale={locale} />
-            <DeliveryZoneNotice zone={SHIPPING_ZONES[state.order.shippingMethod]} className="text-center" />
 
             {paymentError && (
               <p role="alert" className="error-text text-center" data-testid="payment-error">
@@ -114,10 +113,13 @@ function PaymentContent() {
             )}
 
             <div className="text-center">
-              <Link href={`/${locale}/commande/annulation?order=${publicId}`} className="link-pirate text-sm">
+              <Link href={`/${locale}/commande/annulation?order=${publicId}`} className="link-pirate text-xl">
                 {t('abandon')}
               </Link>
             </div>
+
+            {/* Last and smaller: it must not push the payment form down the page. */}
+            <DeliveryZoneNotice zone={SHIPPING_ZONES[state.order.shippingMethod]} className="text-center text-base" />
           </>
         )}
       </div>

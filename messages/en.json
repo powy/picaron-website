@@ -122,7 +122,7 @@
   "deliveryZone": {
     "all": "We deliver to mainland France and the European Union (<zones>delivery areas</zones>). For any other destination, please <link>contact us</link>.",
     "france": "This shipping method is for mainland France (including Corsica) and Monaco only: French overseas territories are not served. For another European Union country, choose Colissimo Europe in the <cart>cart</cart>. For any other destination, please <link>contact us</link>.",
-    "europe": "Colissimo Europe delivers to European Union countries other than France, including the Azores and Madeira. Not served: French overseas territories, the Canary Islands, Ceuta and Melilla, the Åland Islands, Greenland and the Faroe Islands, San Marino, the Vatican, Mount Athos, Northern Cyprus, and every country outside the European Union (Switzerland, United Kingdom, Norway…) (<zones>delivery areas</zones>). For mainland France and Monaco, choose a France delivery in the <cart>cart</cart>. For any other destination, please <link>contact us</link>."
+    "europe": "Colissimo Europe delivers to every European Union country except France. The Azores and Madeira are also served. Not served: French overseas territories, the Canary Islands, Ceuta and Melilla, the Åland Islands, Greenland and the Faroe Islands, San Marino, the Vatican, Mount Athos, Northern Cyprus, and every country outside the European Union (Switzerland, United Kingdom, Norway…) (<zones>delivery areas</zones>). For mainland France and Monaco, choose a France delivery in the <cart>cart</cart>. For any other destination, please <link>contact us</link>."
   },
   "franceOnly": {
     "text": "Delivery to mainland France only. For any other destination, please <link>contact us</link>."
@@ -183,7 +183,7 @@
       "itemsSubtotal": "Items subtotal",
       "shipping": "Shipping",
       "shippingPending": "Choose a delivery method",
-      "selectDelivery": "Select a delivery method to continue.",
+      "selectDelivery": "Choose a delivery method to proceed to checkout.",
       "freeNovels": "{count, plural, one {# novel delivered free with the game} other {# novels delivered free with the games}}",
       "total": "Total"
     },
@@ -203,7 +203,7 @@
       "colissimoEurope": {
         "name": "Colissimo Europe",
         "description": "Home delivery",
-        "zone": "European Union except France, with a few exceptions"
+        "zone": "European Union (except France)"
       }
     },
     "empty": {

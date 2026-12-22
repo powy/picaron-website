@@ -249,7 +249,7 @@ test('Colissimo Europe: its own address page, EU countries only, then a paid ord
   await expect(page.getByTestId('cart-total')).toContainText('92,39'); // 69 € + 23,39 €
   await page.getByRole('button', { name: 'Passer commande' }).click();
   await expect(page).toHaveURL(/\/fr\/commande\/adresse-europe$/);
-  await expect(page.getByTestId('delivery-zone-notice')).toContainText('Colissimo Europe livre dans les pays de l\'Union européenne autres que la France');
+  await expect(page.getByTestId('delivery-zone-notice')).toContainText('Colissimo Europe livre dans tous les pays de l\'Union européenne, sauf la France');
 
   const submit = page.getByRole('button', { name: 'Continuer vers le paiement' });
   // Switzerland is not in the European Union: not in the list, so "Other country".
