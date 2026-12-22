@@ -239,11 +239,11 @@ curl <api_url>/health
 
 2. In your inbox, the confirmation "Picaron - Confirmation de votre commande PIC-…":
    - not in spam; `From` Picaron <commandes@picaron.fr>;
-   - amounts: Boucaniers 69,00 €, Livraison 10,48 € (Colissimo), Total 79,48 €;
+   - amounts: Boucaniers 69,00 €, Livraison 11,09 € (Colissimo), Total 80,09 €;
    - the withdrawal right (14 days, through `contact@`) is there, and the email has no link;
    - Gmail → **Show original**: `SPF: PASS`, `DKIM: PASS` with domain `picaron.fr`, `DMARC: PASS`.
 3. Reply to it: the reply reaches the inbox behind `commandes@` (step 2).
-4. In `team_notify_email`: "[staging] Commande PIC-… PAYÉE — 79,48 € (Colissimo)". Reply-To is your
+4. In `team_notify_email`: "[staging] Commande PIC-… PAYÉE — 80,09 € (Colissimo)". Reply-To is your
    address.
 5. A failed payment: run the same command with `declined`. Only the team gets "[staging] Paiement ÉCHOUÉ …".
 6. Scaleway → **Transactional Email** → `picaron.fr` → email activity: the emails show as sent
