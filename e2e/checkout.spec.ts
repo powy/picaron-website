@@ -27,11 +27,11 @@ async function addBoucaniersAndChoose(page: Page, method: 'Mondial Relay' | 'Col
   await expect(page.getByTestId('cart-shipping')).toContainText('Choisissez un mode de livraison');
   // Each carrier shows its fee before it is chosen (lib/shipping.ts).
   await expect(page.getByTestId('shipping-fee-mondial_relay')).toContainText('7,99');
-  await expect(page.getByTestId('shipping-fee-colissimo')).toContainText('11,09');
+  await expect(page.getByTestId('shipping-fee-colissimo')).toContainText('11,79');
   await expect(page.getByTestId('shipping-fee-colissimo_europe')).toContainText('23,39');
   await page.getByRole('button', { name: METHOD_BUTTONS[method] }).click();
   // One game: 69 € + the chosen carrier's game fee.
-  const [fee, total] = method === 'Mondial Relay' ? ['7,99', '76,99'] : ['11,09', '80,09'];
+  const [fee, total] = method === 'Mondial Relay' ? ['7,99', '76,99'] : ['11,79', '80,79'];
   await expect(page.getByTestId('cart-shipping')).toContainText(fee);
   await expect(page.getByTestId('cart-total')).toContainText(total);
   await page.getByRole('button', { name: 'Passer commande' }).click();
@@ -169,12 +169,12 @@ test('the shipping fee follows the carrier and the free novel', async ({ page })
   await page.getByRole('button', { name: METHOD_BUTTONS['Mondial Relay'] }).click();
   await expect(page.getByTestId('cart-shipping')).toContainText('7,99');
   await page.getByRole('button', { name: METHOD_BUTTONS.Colissimo }).click();
-  await expect(page.getByTestId('cart-shipping')).toContainText('11,09');
-  await expect(page.getByTestId('cart-total')).toContainText('90,09');
+  await expect(page.getByTestId('cart-shipping')).toContainText('11,79');
+  await expect(page.getByTestId('cart-total')).toContainText('90,79');
 
-  // A second novel pays the novel fee: Colissimo 11,09 + 5,79, Mondial Relay 7,99 + 4,15.
+  // A second novel pays the novel fee: Colissimo 11,79 + 5,79, Mondial Relay 7,99 + 4,15.
   await page.getByRole('button', { name: 'Augmenter la quantité' }).last().click();
-  await expect(page.getByTestId('cart-shipping')).toContainText('16,88');
+  await expect(page.getByTestId('cart-shipping')).toContainText('17,58');
   await expect(page.getByTestId('shipping-fee-mondial_relay')).toContainText('12,14');
 });
 

@@ -11,8 +11,8 @@ test('mondial_relay: one game fee per copy of the game', () => {
 });
 
 test('colissimo: one game fee per copy of the game', () => {
-  assert.equal(computeShippingCents([game(1)], 'colissimo'), 1109);
-  assert.equal(computeShippingCents([game(3)], 'colissimo'), 3 * 1109);
+  assert.equal(computeShippingCents([game(1)], 'colissimo'), 1179);
+  assert.equal(computeShippingCents([game(3)], 'colissimo'), 3 * 1179);
 });
 
 test('colissimo_europe: one game fee per copy, one novel fee per paid novel', () => {
@@ -29,9 +29,9 @@ test('novels alone pay one novel fee each', () => {
 
 test('each game delivers one novel free', () => {
   assert.equal(computeShippingCents([game(1), novel(1)], 'mondial_relay'), 799);
-  assert.equal(computeShippingCents([game(2), novel(1)], 'colissimo'), 2 * 1109);
+  assert.equal(computeShippingCents([game(2), novel(1)], 'colissimo'), 2 * 1179);
   assert.equal(computeShippingCents([game(1), novel(3)], 'mondial_relay'), 799 + 2 * 415);
-  assert.equal(computeShippingCents([game(2), novel(3)], 'colissimo'), 2 * 1109 + 579);
+  assert.equal(computeShippingCents([game(2), novel(3)], 'colissimo'), 2 * 1179 + 579);
 });
 
 test('free novels are capped by the number of games and of novels', () => {

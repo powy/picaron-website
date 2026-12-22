@@ -98,9 +98,9 @@ test('Colissimo order stores the delivery address and the server-side total', as
   const order = await newOrder(colissimoOrder);
   const row = (await findOrderByPublicId(pool, order.publicId))!;
   assert.equal(row.mode_livraison, 'colissimo');
-  // 69 + 2 × 10 (novels) + 11.09 (game) + 5.79 (second novel; the first ships free with the game)
-  assert.equal(row.montant_total, '105.88');
-  assert.equal(row.frais_livraison, '16.88');
+  // 69 + 2 × 10 (novels) + 11.79 (game) + 5.79 (second novel; the first ships free with the game)
+  assert.equal(row.montant_total, '106.58');
+  assert.equal(row.frais_livraison, '17.58');
   assert.equal(row.livraison_ville, 'Lyon');
   assert.equal(row.point_relais_id, null);
   assert.equal(row.langue, 'en');

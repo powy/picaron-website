@@ -24,7 +24,7 @@ export interface ShippingRate {
 
 export const SHIPPING_RATES: Record<ShippingMethod, ShippingRate> = {
   mondial_relay: { perGameCents: 799, perNovelCents: 415 },
-  colissimo: { perGameCents: 1109, perNovelCents: 579 },
+  colissimo: { perGameCents: 1179, perNovelCents: 579 },
   colissimo_europe: { perGameCents: 2339, perNovelCents: 1579 },
 };
 
